@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireframe B – Editorial centered</title>
+<style>
+:root{--u:.25rem;--ink:#111;--mid:#777;--line:#ddd;--bg:#fafaf8;--dot:radial-gradient(circle,#111 1.2px,transparent 1.4px)}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.6 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.m{font:12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mid)}
+a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*6) calc(var(--u)*8);max-width:80rem;margin-inline:auto}
+header nav{display:flex;gap:calc(var(--u)*6)}
+header nav a{text-decoration:none;font:13px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+header nav a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+main{max-width:80rem;margin-inline:auto;padding-inline:calc(var(--u)*8)}
+.intro{text-align:center;padding-block:calc(var(--u)*24) calc(var(--u)*12)}
+h1{font-size:clamp(2rem,4.5vw,3.5rem);line-height:1.1;font-weight:500;max-width:18ch;margin-inline:auto}
+.intro p{max-width:50ch;margin:calc(var(--u)*6) auto 0;color:#444}
+.band{height:clamp(8rem,16vw,14rem);background:var(--dot) 0 0/12px 12px;position:relative;margin-block:calc(var(--u)*8)}
+.band span{position:absolute;inset:auto auto 8px 8px;background:var(--bg);padding:2px 6px}
+.cols{display:grid;grid-template-columns:5fr 7fr;gap:calc(var(--u)*16);margin-top:calc(var(--u)*24)}
+h2{margin-bottom:calc(var(--u)*6)}
+ul{list-style:none;padding:0}
+li{padding-block:calc(var(--u)*4);border-top:1px solid var(--line);display:grid;gap:var(--u)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*8)}
+.ph{aspect-ratio:1;border:1px dashed var(--mid);display:grid;place-items:center;margin-bottom:calc(var(--u)*2)}
+.about{max-width:50ch;margin:calc(var(--u)*24) auto 0;text-align:center}
+footer{max-width:80rem;margin:calc(var(--u)*24) auto 0;padding:calc(var(--u)*6) calc(var(--u)*8);display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+@media(max-width:52rem){
+header{padding:calc(var(--u)*4) calc(var(--u)*5);flex-wrap:wrap;gap:calc(var(--u)*3)}
+header nav{gap:calc(var(--u)*4)}
+main{padding-inline:calc(var(--u)*5)}
+.intro{padding-block:calc(var(--u)*12) calc(var(--u)*6)}
+.cols{grid-template-columns:1fr;gap:calc(var(--u)*12);margin-top:calc(var(--u)*12)}
+.grid{grid-template-columns:1fr}
+footer{padding-inline:calc(var(--u)*5)}
+}
+</style></head><body>
+<header><strong>Paul</strong><nav aria-label="Main"><a href="#" aria-current="page">Home</a><a href="#">Writing</a><a href="#">Projects</a><a href="#">About</a></nav></header>
+<main>
+<section class="intro"><p class="m">Personal site</p><h1>Thoughts, notes and things in progress.</h1><p>Short intro placeholder in one or two sentences. Calm, centered, editorial.</p></section>
+<div class="band" role="img" aria-label="Dot-matrix artwork placeholder"><span class="m">Dot-matrix band</span></div>
+<div class="cols">
+<section><h2 class="m">Writing</h2><ul>
+<li><span class="m">2026-11-12</span><a href="#">Draft article title one</a></li>
+<li><span class="m">2026-10-28</span><a href="#">Draft article title two</a></li>
+<li><span class="m">2026-10-03</span><a href="#">Draft article title three</a></li></ul></section>
+<section><h2 class="m">Projects</h2><div class="grid">
+<a href="#"><div class="ph m">Image</div>Project placeholder one</a>
+<a href="#"><div class="ph m">Image</div>Project placeholder two</a></div></section>
+</div>
+<section class="about"><p class="m">About</p><p>Two-line about teaser placeholder with a link to the full page.</p></section>
+</main>
+<footer class="m"><span>© Paul</span><span>RSS · Contact</span></footer>
+</body></html>
