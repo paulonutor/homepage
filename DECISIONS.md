@@ -40,3 +40,5 @@
 - **Dark theme (proposal, 2026-11-27, not yet approved):** page `#121211`, text `#F2F2EE`, muted text `#A9A9A3`, link `#8DA9FF`, unlit dot `#2B2B29`, chip `#FFD21F`; brighter signal dots and a re-tuned muted set (`wireframes/phase3/2d-dark.png`). Light stays the default; dark follows `prefers-color-scheme` unless decided otherwise.
 
 - **Dark theme re-tune (proposal, supersedes the dark values above, not yet approved):** text `#ECECE8`, muted text `#9E9E98`, link `#7F9FF5`, chip `#F0C94A`; calmer signal dots (orange `#EB6B45`, red `#E5545C`, pink `#DB5E9C`, yellow `#E8C23A`, green `#3DB88C`, cyan `#4AB4DA`, blue `#7894EE`, violet `#9D86E6`); cleaner muted set (coral `#C98A78`, rose `#C48AA4`, sand `#BCAA78`, sage `#7DB095`, sky `#7DABC6`, slate `#8496CB`, lilac `#A092D1`, stone `#96968F`). See `wireframes/phase3/2d-dark-retune.png`.
+
+- **Palette status (2026-11-27):** user said the re-tuned dark palette "looks better"; light 2D accepted earlier. Treated as direction accepted. Final hex tokens are still approved only as part of the Phase 3 token approval.
