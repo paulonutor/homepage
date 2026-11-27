@@ -19,3 +19,8 @@
 - **Pages:** About (personal intro, skills, compact timeline, link to CV) and a separate Work page for freelancing (services, how I work, selected projects, contact). Navigation: Home, Writing, Projects, About, Work (label to be confirmed).
 - **Automatic CV (future, approved as roadmap only):** CV data in a typed content collection feeding About, a `/cv` print-styled page and a generated `cv.pdf`. Build approach for the PDF (CI vs. local, Playwright) is undecided and needs approval.
 - **Colors:** discussion required before any build starts; palette is not decided (see Phase 3).
+
+## Phase 2 corrections (2026-11-27)
+
+- **Writing index:** no sidebar. Topics, if used, appear as an optional inline filter row above the list (`W-2-topics`); plain W-2 is the default.
+- **Article:** metadata is NOT a sidebar. It sits in a strip between the hero and the text; body stays a single centered column.
