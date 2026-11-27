@@ -61,3 +61,9 @@
 - **Measurement limits:** headless Chrome on one Apple M2 only; SVG layout/paint cost for large grids was not measured; no phone or Safari/Firefox testing.
 
 - **Asset preparation (user feedback, 2026-11-27):** source photos and videos may need tuning before dot rendering (crop to the hero aspect, levels/contrast, saturation, colour grade, trim/loop, downscale to the dot grid). Treat this as a defined pipeline step; whether it runs at build time or by hand is undecided.
+
+## Phase 4 – user choices (2026-11-27)
+
+- **Dot size:** 8 px cell for photo/video heroes (about 120 columns at the 60rem page width). Note: this is separate from the 1rem (16 px) cell used for the plain dot-field/knockout alignment; how the two relate is to be settled in Phase 5.
+- **Hero shape:** one 3:1 hero everywhere. Cropping assets to 3:1 is acceptable. Tower and waves need a different crop or replacement assets, since they do not read at 3:1.
+- **Rendering model:** the image is sampled down to the dot grid and redrawn as dots; it is not a mask over a full-resolution image.
