@@ -59,3 +59,5 @@
 - **Asset suitability (user feedback):** tower, kite and waves work well; not all assets do. Good candidates have clear colour areas, a simple composition and a clear silhouette. Busy, dark or low-contrast footage does not translate.
 - **Renderers (proposal, not yet approved):** inline SVG for small hero grids (up to about 48×22), Canvas for photos, video and dense grids, pre-rendered SVG/image for static artwork and no-JS fallback. All decorative, hidden from assistive tech, honour reduced motion, pause off-screen and when hidden, with a native pause button.
 - **Measurement limits:** headless Chrome on one Apple M2 only; SVG layout/paint cost for large grids was not measured; no phone or Safari/Firefox testing.
+
+- **Asset preparation (user feedback, 2026-11-27):** source photos and videos may need tuning before dot rendering (crop to the hero aspect, levels/contrast, saturation, colour grade, trim/loop, downscale to the dot grid). Treat this as a defined pipeline step; whether it runs at build time or by hand is undecided.
