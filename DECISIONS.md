@@ -46,3 +46,5 @@
 ## Phase 3 – Typography (2026-11-27)
 
 - **Approved:** T2. Space Grotesk (headings), Inter (body), Share Tech (nav, labels, dates, metadata). Fonts to be self-hosted; licenses to be verified before build.
+
+- **Small-screen hero (2026-11-27):** below about 36rem the title is NOT inside the dots. The dot field is shown on its own and the title sits below it, with no knockout panel. At wider widths the title stays in the knocked-out panel at the bottom-left. Applies to all page heroes.
