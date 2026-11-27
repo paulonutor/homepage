@@ -24,3 +24,5 @@
 
 - **Writing index:** no sidebar. Topics, if used, appear as an optional inline filter row above the list (`W-2-topics`); plain W-2 is the default.
 - **Article:** metadata is NOT a sidebar. It sits in a strip between the hero and the text; body stays a single centered column.
+
+- **Writing index (final for Phase 2):** plain list, no sidebar and no topic filter for now; topics can be added later.
