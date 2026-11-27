@@ -13,3 +13,9 @@
 - **Projects:** project index P-I-1 (equal cards); project detail leaning P-D-3 (full-width dot hero, centered reading column). Principle: projects are articles with extra information, so keep layouts consistent with the article page.
 - **About:** B-2 without a portrait photo; the dot-matrix hero image serves as the portrait. Wireframe on hold until the page contents are agreed.
 - Open: exact content width, optional-sidebar behavior on mobile, About contents. Phase 3 not started.
+
+## Scope additions (2026-11-27)
+
+- **Pages:** About (personal intro, skills, compact timeline, link to CV) and a separate Work page for freelancing (services, how I work, selected projects, contact). Navigation: Home, Writing, Projects, About, Work (label to be confirmed).
+- **Automatic CV (future, approved as roadmap only):** CV data in a typed content collection feeding About, a `/cv` print-styled page and a generated `cv.pdf`. Build approach for the PDF (CI vs. local, Playwright) is undecided and needs approval.
+- **Colors:** discussion required before any build starts; palette is not decided (see Phase 3).
