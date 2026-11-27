@@ -82,3 +82,7 @@
 - Not yet verified: real-time animation smoothness on devices (only still frames captured), reduced-motion and pause behaviour on this page.
 
 - **AI-generated heroes (2026-11-28):** Codex generated six flat illustrations at 2172×724 (3:1) from `lab/ai-image-prompts.md` (files in git-ignored `lab-assets/ai-*.png`; scaled copies and 120×40 fallbacks in `lab/prepared/hero/`). Rendered as 8 px round pixels (`lab/hero-ai.html`, `lab/screenshots/hero-ai.png`) they read clearly: record player, level meter, speaker, cassette and waveform ribbons are all identifiable; the landscape is the weakest. Assessment from headless screenshots only. Image-generation provenance and licensing of generated assets should be confirmed before production use.
+
+## Phase 4 closed incl. synthetic and AI images; Phase 5 started (2026-11-28)
+
+- User approved closing Phase 4 and starting Phase 5 with placeholder heroes: home = level meter (animated enhancement over a still), writing = waveform ribbons, projects = record player, About = kite, Work = cassette. Prototypes in `prototypes/`.
