@@ -17,3 +17,5 @@
 - **Phase 3 (2026-11-27):** palette direction 2D (light and dark) and type T2 chosen. Token proposal (spacing, type scale, layout, dot cell 1rem) and viewport specimens in `wireframes/phase3/system-*.png`. Approved. Phase 4 (dot-matrix lab) next.
 
 - **Phase 4 (2026-11-27):** dot-matrix lab built in `lab/` (photos, video, renderer comparison; screenshots in `lab/screenshots/`). Findings and a renderer recommendation are proposals awaiting user approval. Test media is in git-ignored `lab-assets/`; small derived copies are in `lab/assets/`.
+
+- **Phase 4 (2026-11-27):** round true-colour pixel mode preferred; tower, kite and waves are the suitable test assets. Awaiting explicit approval to close Phase 4.

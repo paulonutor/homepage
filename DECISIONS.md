@@ -52,3 +52,10 @@
 ## Phase 3 approved (2026-11-27)
 
 - Design system approved: palette 2D (light default, tuned dark variant, free signal dot palette, muted set for animation), type T2, tokens (0.25rem unit, 1.25 scale on 0.25rem line-height multiples, 1rem dot cell, 60rem page, 66ch measure, fluid gutter, content-driven breakpoints) and the small-screen hero rule. Final token values live in `wireframes/phase3/system-*.png` and the decisions above; `DESIGN.md` to be written when implementation starts.
+
+## Phase 4 – Dot-matrix lab findings (2026-11-27, pending final approval)
+
+- **Photo/video look:** "round pixels in true colour" (every cell a round dot in the sampled colour, reduced resolution) is the preferred mode. Halftone, display and palette modes are kept as options for graphic heroes.
+- **Asset suitability (user feedback):** tower, kite and waves work well; not all assets do. Good candidates have clear colour areas, a simple composition and a clear silhouette. Busy, dark or low-contrast footage does not translate.
+- **Renderers (proposal, not yet approved):** inline SVG for small hero grids (up to about 48×22), Canvas for photos, video and dense grids, pre-rendered SVG/image for static artwork and no-JS fallback. All decorative, hidden from assistive tech, honour reduced motion, pause off-screen and when hidden, with a native pause button.
+- **Measurement limits:** headless Chrome on one Apple M2 only; SVG layout/paint cost for large grids was not measured; no phone or Safari/Firefox testing.
