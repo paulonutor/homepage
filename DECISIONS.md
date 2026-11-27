@@ -86,3 +86,9 @@
 ## Phase 4 closed incl. synthetic and AI images; Phase 5 started (2026-11-28)
 
 - User approved closing Phase 4 and starting Phase 5 with placeholder heroes: home = level meter (animated enhancement over a still), writing = waveform ribbons, projects = record player, About = kite, Work = cassette. Prototypes in `prototypes/`.
+
+## Phase 5 cross-review (2026-11-28)
+
+- Codex reviewed `prototypes/` once (headless Chrome + reading). Fixed: pause control moved below the dots (no overlap with the title panel), decorative dot images get `alt=""`, `aria-current="page"` only on the displayed page (section highlight via `.is-current-section`), 44 px nav targets and padded footer links, placeholder `#` links replaced by text or real targets, meter colours moved to tokens (`--meter-low/mid/high`). hero.js fixes (stable button name, live reduced-motion handling) delegated to Codex.
+- Open for the build: self-host the fonts (small cold-load shift measured), per-column-count stills so dot and image grids match, dark-theme hero assets (light-background illustrations are luminance-inverted in dark mode as an interim), subject placement in generated art (centred subjects collide with the bottom-left title panel).
+- Not tested: screen readers, physical touch, Safari/Firefox, hidden-tab and Save-Data behaviour, device animation performance.
