@@ -1,0 +1,27 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>
+:root{--u:.25rem;--d:14px;--ink:#111;--mid:#777;--line:#ddd;--bg:#fafaf8;--dot:radial-gradient(circle,#111 1.5px,transparent 1.7px)}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.6 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.m{font:12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mid)}
+a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*6) calc(var(--u)*8);max-width:90rem;margin-inline:auto}
+header nav{display:flex;gap:calc(var(--u)*6)}
+header nav a{text-decoration:none;font:13px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+header nav a.c{text-decoration:underline;text-underline-offset:6px}
+main{max-width:90rem;margin-inline:auto;padding-inline:calc(var(--u)*8)}
+footer{max-width:90rem;margin:calc(var(--u)*24) auto 0;padding:calc(var(--u)*6) calc(var(--u)*8);display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.1;font-weight:500}
+h2{font-size:1.5rem;font-weight:500;line-height:1.25}
+.dots{background:var(--dot) 0 0/var(--d) var(--d)}
+.strip{height:calc(var(--d)*6)}
+.band{height:calc(var(--d)*14)}
+.panel{background:var(--bg);display:inline-block;padding:calc(var(--d)*2) calc(var(--d)*3)}
+.prose{max-width:66ch}.prose p+p{margin-top:calc(var(--u)*5)}
+.ph{border:1px dashed var(--mid);display:grid;place-items:center;aspect-ratio:4/3}
+ul{list-style:none;padding:0}
+.row{display:grid;grid-template-columns:8rem 1fr;gap:calc(var(--u)*6);padding-block:calc(var(--u)*5);border-top:1px solid var(--line)}
+.row p{color:#555;max-width:60ch;margin-top:var(--u)}
+.sp{margin-top:calc(var(--u)*12)}
+@media(max-width:52rem){header{padding:calc(var(--u)*4) calc(var(--u)*5);flex-wrap:wrap;gap:12px}header nav{gap:16px}main{padding-inline:calc(var(--u)*5)}footer{padding-inline:calc(var(--u)*5)}
+.row{grid-template-columns:1fr;gap:0}.two,.three{grid-template-columns:1fr!important}.rail{position:static!important}}
+</style><header><strong>Paul</strong><nav><a href="#">Home</a><a href="#" class=c>Writing</a><a href="#">Projects</a><a href="#">About</a></nav></header><main><div class="dots sp" style="height:calc(var(--d)*20);display:flex;align-items:flex-end;padding:var(--d)"><h1 class=panel style="line-height:calc(var(--d)*4);max-width:calc(var(--d)*38)">Draft article title one</h1></div><div class=two style="display:grid;grid-template-columns:12rem 1fr;gap:64px;margin-top:48px"><aside class=rail style="position:sticky;top:24px;align-self:start"><p class=m>2026-11-12</p><p class=m>6 min read</p><p class=m style="margin-top:16px">Tags</p></aside><div class=prose><p>Placeholder paragraph. This is draft body copy used to judge measure, rhythm and hierarchy; it carries no real content. Lines should land around sixty to seventy characters.</p><p>A second paragraph follows to show spacing between paragraphs and how the column sits within the page width on large and small screens.</p><h2 style="margin-top:40px">Subheading</h2><p>Placeholder paragraph. This is draft body copy used to judge measure, rhythm and hierarchy; it carries no real content. Lines should land around sixty to seventy characters.</p><p>A second paragraph follows to show spacing between paragraphs and how the column sits within the page width on large and small screens.</p></div></div></main><footer class=m><span>© Paul</span><span>RSS · Contact</span></footer></html>

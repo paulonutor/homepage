@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Phase 2 wireframes</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #111; background: #ededeb; font: 16px/1.5 system-ui, sans-serif; }
+  .review { max-width: 100rem; margin: auto; padding: clamp(1rem, 3vw, 3rem); }
+  .intro { margin-bottom: 3rem; }
+  .intro h1 { margin: 0 0 .5rem; font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 500; }
+  .intro p { margin: 0 0 1rem; }
+  .intro nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .intro a { color: inherit; text-underline-offset: .25em; }
+  .set + .set { margin-top: 4rem; }
+  .alternative { padding-block: 1.25rem 2.5rem; border-top: 1px solid #bdbdbb; }
+  .alternative h3 { margin: 0 0 1rem; font-size: 1rem; font-weight: 600; }
+  .alternative h3 span, figcaption { font: 12px/1.5 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; }
+  .alternative h3 span { margin-right: .75em; }
+  .frames { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
+  figure { margin: 0; min-width: 0; }
+  figcaption { margin-bottom: .5rem; color: #505050; }
+  .screen { position: relative; overflow: hidden; outline: 1px solid #d1d1cf; background: #fafaf8; }
+  iframe { display: block; border: 0; transform-origin: top left; max-width: none; background: #fafaf8; }
+  @media (max-width: 48rem) {
+    .frames { grid-template-columns: minmax(0, 1fr); }
+    figure:last-child { width: min(100%, 375px); }
+  }
+</style>
+<template id="page-style"><style>
+  :root {
+    --u: .25rem;
+    --ink: #111;
+    --mid: #555;
+    --line: #ddd;
+    --bg: #fafaf8;
+    --dot-size: 14px;
+    --gutter: calc(var(--u) * 8);
+    --gap: calc(var(--u) * 12);
+    --section: calc(var(--u) * 16);
+    --measure: 65ch;
+    --page: 90rem;
+    --dot: radial-gradient(circle, #111 1.5px, transparent 1.7px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.6 system-ui, sans-serif; }
+  h1, h2, h3, p, ul, dl, dd { margin: 0; }
+  h1, h2, h3 { font-weight: 500; line-height: 1.15; }
+  h1 { font-size: clamp(2rem, 4.5vw, 3.25rem); }
+  h2 { font-size: 1.375rem; }
+  h3 { font-size: 1.125rem; }
+  a { color: inherit; text-underline-offset: .22em; }
+  .mono { color: var(--mid); font: 12px/1.4 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .site-header, .site-footer, .shell { width: 100%; max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
+  .site-header, .site-footer { display: flex; justify-content: space-between; align-items: center; gap: calc(var(--u) * 3); padding-block: calc(var(--u) * 6); }
+  .site-header nav { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 6); color: var(--ink); font-size: 13px; }
+  .site-header nav a { text-decoration: none; }
+  .site-header nav [aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+  .site-footer { margin-top: var(--section); border-top: 1px solid var(--line); }
+  .prose { max-width: var(--measure); }
+  .lead { margin-top: calc(var(--u) * 3); color: #444; }
+  .dot { min-width: 0; background: var(--dot) 0 0 / var(--dot-size) var(--dot-size); }
+  .dot-title { display: flex; align-items: flex-end; min-height: 13.125rem; padding: var(--dot-size); }
+  .dot-title h1 { max-width: min(100%, 29rem); background: var(--bg); padding: var(--dot-size) calc(var(--dot-size) * 2); }
+  .dot-image { min-height: 14rem; }
+  .space-before { margin-top: var(--section); }
+  .stack > * + * { margin-top: calc(var(--u) * 3); }
+  .section-title { margin-bottom: calc(var(--u) * 5); }
+  .rows, .cards { padding: 0; list-style: none; }
+  .rows > li { padding-block: calc(var(--u) * 4); border-top: 1px solid var(--line); }
+  .rows > li .mono, .cards > li .mono { display: block; margin-top: calc(var(--u) * 2); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 6); }
+  .cards .placeholder { min-height: 8rem; background: #e8e8e6; margin-bottom: calc(var(--u) * 4); }
+  .project-note { max-width: var(--measure); margin-top: calc(var(--u) * 2); }
+  .directory, .feature, .detail-split { display: grid; gap: var(--gap); align-items: start; }
+  .directory { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .directory .dot-image { min-height: 21rem; }
+  .directory .rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, auto); column-gap: calc(var(--u) * 4); }
+  .directory .rows > li .mono { margin-top: 0; align-self: center; }
+  .directory .project-note { grid-column: 1 / -1; }
+  .feature { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
+  .feature .dot-title { min-height: 23.625rem; }
+  .feature .featured h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .feature .more { grid-column: 1 / -1; width: 100%; max-width: var(--measure); margin-inline: auto; }
+  .detail-split { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); }
+  .detail-rail .essay { grid-column: 1; }
+  .back { display: inline-block; margin-bottom: calc(var(--u) * 5); }
+  .essay > * + * { margin-top: calc(var(--u) * 4); }
+  .essay h2:not(:first-child) { margin-top: calc(var(--u) * 8); }
+  .rail { border-top: 1px solid var(--line); padding-top: calc(var(--u) * 4); }
+  .rail dl { display: grid; gap: calc(var(--u) * 4); }
+  .meta-strip { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3) var(--gap); border-block: 1px solid var(--line); padding-block: calc(var(--u) * 3); margin-top: calc(var(--u) * 6); }
+  .meta-strip > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: calc(var(--u) * 2); }
+  .detail-intro { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; }
+  .full-hero { max-width: var(--page); margin-inline: auto; min-height: 28.875rem; }
+  .reading { margin-inline: auto; }
+  @media (max-width: 52rem) {
+    :root { --gutter: calc(var(--u) * 5); --gap: calc(var(--u) * 6); --section: calc(var(--u) * 10); }
+    .site-header { flex-wrap: wrap; padding-block: calc(var(--u) * 4); }
+    .site-header nav { gap: calc(var(--u) * 4); }
+    .cards, .directory, .feature, .detail-split { grid-template-columns: minmax(0, 1fr); }
+    .dot-title h1 { padding-inline: var(--dot-size); }
+    .directory .dot-image, .dot-image { min-height: 8.75rem; }
+    .directory .dot-image { grid-row: 1; }
+    .directory .rows > li { grid-template-columns: minmax(0, 1fr); }
+    .directory .rows > li .mono { margin-top: calc(var(--u) * 2); }
+    .feature .dot-title, .full-hero { min-height: 15.75rem; }
+    .rail dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style></template>
+</head>
+<body>
+<main class="review">
+  <header class="intro">
+    <h1>Projects wireframes</h1>
+    <p>Phase 2 · Desktop and mobile at 1440 and 375 CSS pixels, scaled to fit.</p>
+    <nav aria-label="Wireframe sets"><a href="#project-index">Project index</a><a href="#project-detail">Project detail</a></nav>
+  </header>
+  <section class="set" id="project-index" aria-labelledby="index-heading"><h2 id="index-heading">Project index</h2></section>
+  <section class="set" id="project-detail" aria-labelledby="detail-heading"><h2 id="detail-heading">Project detail</h2></section>
+  <noscript><p>Enable JavaScript to load the desktop and mobile previews.</p></noscript>
+</main>
+
+<script>
+  const css = document.querySelector('#page-style').innerHTML;
+
+  const projects = [
+    { title: 'Project A · Reading log', category: 'Draft concept', note: 'A small place to keep track of what to read next and what to pick up again.' },
+    { title: 'Project B · Desk display', category: 'Draft concept', note: 'An at-a-glance display that leaves room for a single reminder.' },
+    { title: 'Project C · Field notes', category: 'Draft concept', note: 'A way to file short notes and find them again by topic.' }
+  ];
+
+  const introduction = 'A few example project ideas and the questions that would shape them.';
+  const summary = 'A reading log for saving titles and picking up a book again after a break.';
+  const indexLink = '<a class="mono back" href="#project-index" target="_parent">← All projects</a>';
+  const artwork = '<div class="dot dot-image" aria-hidden="true"></div>';
+  const dotTitle = (title, classes = '') => `<div class="dot dot-title ${classes}"><h1>${title}</h1></div>`;
+  const lead = text => `<p class="lead prose">${text}</p>`;
+
+  function projectItem(project, withImage = false) {
+    const title = project === projects[0]
+      ? `<a href="#P-D-1" target="_parent">${project.title}</a>`
+      : project.title;
+    return `<li>
+      ${withImage ? '<div class="placeholder" aria-hidden="true"></div>' : ''}
+      <h3>${title}</h3><p class="mono">${project.category}</p><p class="project-note">${project.note}</p>
+    </li>`;
+  }
+
+  const metadata = `<div><dt class="mono">Owner</dt><dd>Paul</dd></div>
+    <div><dt class="mono">Stage</dt><dd>Draft concept</dd></div>`;
+  const essay = `<section class="essay prose">
+    <h2>The idea</h2>
+    <p>The first view could be a short list of books, each with a title and a reading status. A book already in progress could carry one line to help the reader remember where they left off.</p>
+    <h2>Questions to explore</h2>
+    <p>Would sorting by the last book opened help someone return to it after a break? A draft with a handful of sample titles could test that before adding search or tags.</p>
+  </section>`;
+  const detailTitle = `<h1>${projects[0].title}</h1>`;
+
+  const alternatives = [
+    ['P-I-1', 'Equal project cards', 'project-index', `
+      <main class="shell">
+        ${dotTitle('Projects')}${lead(introduction)}
+        <section class="space-before">
+          <h2 class="mono section-title">Project ideas</h2>
+          <ul class="cards">${projects.map(project => projectItem(project, true)).join('')}</ul>
+        </section>
+      </main>`],
+    ['P-I-2', 'Project directory', 'project-index', `
+      <main class="shell">
+        <h1>Projects</h1>${lead(introduction)}
+        <div class="directory space-before">
+          <section>
+            <h2 class="mono section-title">Project ideas</h2>
+            <ul class="rows">${projects.map(project => projectItem(project)).join('')}</ul>
+          </section>
+          ${artwork}
+        </div>
+      </main>`],
+    ['P-I-3', 'Featured project', 'project-index', `
+      <main class="shell">
+        <div class="feature">
+          ${dotTitle('Projects')}
+          <section class="featured stack">
+            <p class="mono">Featured · Draft concept</p>
+            <h2><a href="#P-D-1" target="_parent">${projects[0].title}</a></h2>
+            <p class="prose">${projects[0].note}</p>
+          </section>
+          <section class="more">
+            <h2 class="mono section-title">More project ideas</h2>
+            <ul class="rows">${projects.slice(1).map(project => projectItem(project)).join('')}</ul>
+          </section>
+        </div>
+      </main>`],
+    ['P-D-1', 'Side metadata', 'project-detail', `
+      <main class="shell">
+        ${indexLink}${detailTitle}${lead(summary)}
+        <div class="detail-split detail-rail space-before">
+          <div class="prose">${artwork}</div>
+          <aside class="rail" aria-label="Project information"><dl>${metadata}</dl></aside>
+          ${essay}
+        </div>
+      </main>`],
+    ['P-D-2', 'Top metadata strip', 'project-detail', `
+      <main class="shell">
+        ${indexLink}
+        <div class="detail-split detail-intro">
+          <div>${detailTitle}${lead(summary)}</div>
+          ${artwork}
+        </div>
+        <dl class="meta-strip">${metadata}</dl>
+        <div class="space-before">${essay}</div>
+      </main>`],
+    ['P-D-3', 'Full-width hero and reading column', 'project-detail', `
+      <main>
+        ${dotTitle(projects[0].title, 'full-hero')}
+        <div class="shell space-before">
+          <div class="reading prose">
+            ${indexLink}
+            <p class="mono">Paul · Draft concept</p>
+            ${lead(summary)}
+            <div class="space-before">${essay}</div>
+          </div>
+        </div>
+      </main>`]
+  ];
+
+  const header = `<header class="site-header"><strong>Paul</strong>
+    <nav class="mono" aria-label="Main">
+      <span>Home</span><span>Writing</span><a href="#project-index" target="_parent" aria-current="page">Projects</a><span>About</span>
+    </nav></header>`;
+  const footer = '<footer class="site-footer mono"><span>© Paul</span><span>RSS · Contact</span></footer>';
+
+  for (const [id, label, set, content] of alternatives) {
+    const section = document.createElement('section');
+    section.id = id;
+    section.className = 'alternative';
+    section.innerHTML = `<h3><span>${id}</span>${label}</h3><div class="frames"></div>`;
+    document.getElementById(set).append(section);
+
+    for (const [device, width] of [['Desktop', 1440], ['Mobile', 375]]) {
+      const figure = document.createElement('figure');
+      figure.innerHTML = `<figcaption>${device} · ${width} px</figcaption><div class="screen"></div>`;
+      section.querySelector('.frames').append(figure);
+
+      const screen = figure.querySelector('.screen');
+      const frame = document.createElement('iframe');
+      frame.title = `${id} ${label}, ${device.toLowerCase()} at ${width} pixels`;
+      frame.style.width = `${width}px`;
+      frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>${label} · Projects</title>${css}</head>
+        <body>${header}${content}${footer}</body></html>`;
+
+      frame.addEventListener('load', () => {
+        const height = Math.ceil(frame.contentDocument.body.getBoundingClientRect().height);
+        frame.style.height = `${height}px`;
+        const fit = () => {
+          const scale = Math.min(1, screen.clientWidth / width);
+          frame.style.transform = `scale(${scale})`;
+          screen.style.height = `${Math.ceil(height * scale)}px`;
+        };
+        const observer = new ResizeObserver(fit);
+        observer.observe(figure);
+        fit();
+      });
+      screen.append(frame);
+    }
+  }
+</script>
+</body>
+</html>

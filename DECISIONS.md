@@ -5,3 +5,11 @@
 - **Approved (direction):** Wireframe B (top bar, editorial, writing + projects in two columns), with a more prominent dot-matrix hero and the title placed inside the hero or below it (as in A).
 - **Approved:** title sits inside the hero as a knocked-out panel with dots visible on all sides (`wireframes/b2-hero.html`).
 - Not yet approved: palette, tokens, typography. Phase 2 has not started.
+
+## Phase 2 – Page composition (user feedback, 2026-11-27)
+
+- **Writing index:** W-2 (list with excerpts, dot strip) plus an optional sidebar for categories/tags/topics.
+- **Article:** A-2 (knocked-out title hero, meta info in a side rail), with a narrower, more centered content area than the wireframe.
+- **Projects:** project index P-I-1 (equal cards); project detail leaning P-D-3 (full-width dot hero, centered reading column). Principle: projects are articles with extra information, so keep layouts consistent with the article page.
+- **About:** B-2 without a portrait photo; the dot-matrix hero image serves as the portrait. Wireframe on hold until the page contents are agreed.
+- Open: exact content width, optional-sidebar behavior on mobile, About contents. Phase 3 not started.
