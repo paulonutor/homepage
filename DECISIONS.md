@@ -30,3 +30,9 @@
 ## Phase 2 approved (2026-11-27)
 
 - All Phase 2 page compositions approved as final in `wireframes/phase2/rev/`: writing index (plain list), article (meta strip, centered column), project index (equal cards), project detail (consistent with article), About, Work. Content is placeholder.
+
+## Phase 3 – Color direction (2026-11-27)
+
+- **Approved direction:** "2D" (Teenage Engineering–inspired, restrained). UI colors: page `#F5F5F2`, text `#111111`, muted text `#505050`, link `#1D4FBF`, unlit dot `#DCDCD6`, chip `#FFD21F` (fill only, dark text).
+- **Dot colors:** not restricted; the full signal palette is allowed in static artwork. Animation, waveforms and ambient dot work use a separate muted set. Exact hex values are proposals pending final approval (`wireframes/phase3/2d-palette.png`).
+- Dots are decorative; dot colors never carry meaning alone and are never used for text or links. Contrast numbers are self-computed, not tool-verified.
