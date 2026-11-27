@@ -1,0 +1,34 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Wireframe</title><style>
+:root{--u:.25rem;--d:14px;--ink:#111;--mid:#777;--line:#ddd;--bg:#fafaf8;--dot:radial-gradient(circle,#111 1.5px,transparent 1.7px);--page:60rem}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.6 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.m{font:12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mid)}
+a{color:inherit}
+header,main,footer{max-width:var(--page);margin-inline:auto;padding-inline:calc(var(--u)*8)}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:calc(var(--u)*6)}
+header nav{display:flex;gap:calc(var(--u)*6)}
+header nav a{text-decoration:none;font:13px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+header nav a.c{text-decoration:underline;text-underline-offset:6px}
+footer{margin-top:calc(var(--u)*24);padding-block:calc(var(--u)*6);display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;font-weight:500}
+h2{font-size:1.375rem;font-weight:500;line-height:1.3}
+.dots{background:var(--dot) 0 0/var(--d) var(--d)}
+.hero{height:calc(var(--d)*18);display:flex;align-items:flex-end;padding:var(--d);margin-top:calc(var(--u)*4)}
+.hero h1{background:var(--bg);line-height:calc(var(--d)*4);padding:calc(var(--d)*2) calc(var(--d)*3);max-width:calc(var(--d)*34)}
+.prose{max-width:66ch}.prose p+p{margin-top:calc(var(--u)*5)}
+.lead{max-width:60ch;color:#444;margin-top:calc(var(--u)*8)}
+.sp{margin-top:calc(var(--u)*12)}
+ul{list-style:none;padding:0}
+.row{display:grid;grid-template-columns:7rem 1fr;gap:calc(var(--u)*6);padding-block:calc(var(--u)*5);border-top:1px solid var(--line)}
+.row p{color:#555;max-width:60ch;margin-top:var(--u)}
+.cols{display:grid;grid-template-columns:1fr 12rem;gap:calc(var(--u)*12)}
+.side{align-self:start;display:grid;gap:calc(var(--u)*2)}
+.side .m:first-child{margin-top:0}
+.rail{display:grid;grid-template-columns:9rem 1fr;gap:calc(var(--u)*10);align-items:start}
+.rail aside{display:grid;gap:calc(var(--u)*2);position:sticky;top:24px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*10)}
+.card{border-top:1px solid var(--line);padding-top:calc(var(--u)*4)}
+details.side summary{list-style:none;cursor:pointer}
+@media(max-width:52rem){header,main,footer{padding-inline:calc(var(--u)*5)}header{flex-wrap:wrap;gap:12px}header nav{gap:14px;flex-wrap:wrap}
+.row,.cols,.rail,.two{grid-template-columns:1fr;gap:calc(var(--u)*4)}.row{gap:0}.rail aside{position:static;grid-auto-flow:column;justify-content:start;gap:16px}.hero{height:calc(var(--d)*14)}.hero h1{line-height:calc(var(--d)*3);padding:var(--d) calc(var(--d)*2);font-size:1.75rem}}
+</style><header><strong>Paul</strong><nav><a href="#">Home</a><a href="#" class=c>Writing</a><a href="#">Projects</a><a href="#">About</a><a href="#">Work</a></nav></header><main><div class="hero dots"><h1>Writing</h1></div><p class=lead>Short intro placeholder.</p><div class="cols sp"><div><ul><li class=row><span class=m>2026-11-12</span><div><a href="#">Draft article title one</a><p>One or two lines of placeholder excerpt.</p></div></li><li class=row><span class=m>2026-10-28</span><div><a href="#">Draft article title two</a><p>Another short placeholder excerpt.</p></div></li><li class=row><span class=m>2026-10-03</span><div><a href="#">Draft article title three</a><p>A third excerpt placeholder.</p></div></li><li class=row><span class=m>2026-08-19</span><div><a href="#">Draft article title four</a><p>Older entry placeholder.</p></div></li></ul></div><aside class=side><p class=m>Topics</p><a href="#">Topic one</a><a href="#">Topic two</a><a href="#">Topic three</a><p class=m style="margin-top:12px">Tags</p><a href="#">tag-a</a><a href="#">tag-b</a></aside></div></main><footer class=m><span>© Paul</span><span>RSS · Contact</span></footer></html>
