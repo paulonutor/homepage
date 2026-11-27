@@ -48,3 +48,7 @@
 - **Approved:** T2. Space Grotesk (headings), Inter (body), Share Tech (nav, labels, dates, metadata). Fonts to be self-hosted; licenses to be verified before build.
 
 - **Small-screen hero (2026-11-27):** below about 36rem the title is NOT inside the dots. The dot field is shown on its own and the title sits below it, with no knockout panel. At wider widths the title stays in the knocked-out panel at the bottom-left. Applies to all page heroes.
+
+## Phase 3 approved (2026-11-27)
+
+- Design system approved: palette 2D (light default, tuned dark variant, free signal dot palette, muted set for animation), type T2, tokens (0.25rem unit, 1.25 scale on 0.25rem line-height multiples, 1rem dot cell, 60rem page, 66ch measure, fluid gutter, content-driven breakpoints) and the small-screen hero rule. Final token values live in `wireframes/phase3/system-*.png` and the decisions above; `DESIGN.md` to be written when implementation starts.

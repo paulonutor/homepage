@@ -14,4 +14,4 @@
 
 - **Phase 3 (2026-11-27):** first palette round (A paper/orange, B silver/blue, C fern) reviewed; user wants an old-tech hi-fi/industrial scheme (LEDs, dot-matrix, VFD, silver) with strong contrast. Second round: `wireframes/phase3/compare-colors.png` (VFD, amber LED, red LED, mono LCD). Awaiting choice.
 
-- **Phase 3 (2026-11-27):** palette direction 2D (light and dark) and type T2 chosen. Token proposal (spacing, type scale, layout, dot cell 1rem) and viewport specimens in `wireframes/phase3/system-*.png`. Awaiting approval of tokens before Phase 4.
+- **Phase 3 (2026-11-27):** palette direction 2D (light and dark) and type T2 chosen. Token proposal (spacing, type scale, layout, dot cell 1rem) and viewport specimens in `wireframes/phase3/system-*.png`. Approved. Phase 4 (dot-matrix lab) next.
