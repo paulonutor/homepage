@@ -67,3 +67,5 @@
 - **Dot size:** 8 px cell for photo/video heroes (about 120 columns at the 60rem page width). Note: this is separate from the 1rem (16 px) cell used for the plain dot-field/knockout alignment; how the two relate is to be settled in Phase 5.
 - **Hero shape:** one 3:1 hero everywhere. Cropping assets to 3:1 is acceptable. Tower and waves need a different crop or replacement assets, since they do not read at 3:1.
 - **Rendering model:** the image is sampled down to the dot grid and redrawn as dots; it is not a mask over a full-resolution image.
+
+- **No-JS / low-resource fallback (proposal, 2026-11-27, not yet approved):** the default markup is a tiny pre-rendered image at the dot-grid resolution (e.g. 120×40, a few KB), shown with `aspect-ratio: 3/1`, `image-rendering: pixelated` and a CSS radial-gradient mask sized to one cell, so it scales to any width with the ratio intact and needs no JavaScript. JS upgrades it to Canvas only when useful (not with reduced motion, Save-Data or low-power hints, or when off-screen/hidden). Browsers without mask support show crisp square pixels. Demo: `lab/static-fallback.html`.
