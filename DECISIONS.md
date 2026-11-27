@@ -73,3 +73,10 @@
 ## Phase 4 approved (2026-11-28)
 
 - User approved the no-JS/low-resource fallback approach and closing Phase 4 (lab results, 8 px photo dots, one 3:1 hero everywhere). 3:1 re-crops done (`lab/prepared/hero/`, screenshot `lab/screenshots/hero-3x1.png`): kite, fire and sax read well; portrait and cat acceptable; tower, waves, street and confetti are weak at 3:1. Phase 4 closed; Phase 5 next.
+
+## Phase 4 reopened: synthetic content (2026-11-28)
+
+- Evaluated flat illustration, geometric motion, bold type, a hi-fi record/level-meter scene, waveforms, gradients and a line-weight stress test, drawn on a 480×160 canvas and rendered through the same round-pixel pipeline (`lab/synthetic.html`, screenshot `lab/screenshots/synthetic.png`).
+- **Finding (own assessment, headless screenshots only):** synthetic content works better than photos. Flat shapes, bold type, thick lines, gradients and moving circles stay clean. Rule of thumb: features should be at least one dot cell wide (4 px in the 480-px source); 1–2 px lines fade out. Low-contrast dark-on-dark details (the record's grooves) get lost.
+- AI-generated photographic imagery would behave like photos (same suitability rules). I cannot generate images here; the user can supply some to test.
+- Not yet verified: real-time animation smoothness on devices (only still frames captured), reduced-motion and pause behaviour on this page.
