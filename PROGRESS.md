@@ -10,4 +10,4 @@
 - Phase 6 (Astro implementation) milestone: CV content collection and `/cv` print page.
 - Phase 7 (deployment) milestone: automatic `cv.pdf` generation in CI/build, pending approval of the approach.
 
-- **Phase 2 status (2026-11-27):** all templates wireframed in the centered 60rem layout (`wireframes/phase2/rev/`, screenshots in `screenshots-rev/`): writing index, article, project index, project detail, About, Work. Awaiting user approval to advance to Phase 3.
+- **Phase 2 status (2026-11-27):** all templates wireframed in the centered 60rem layout (`wireframes/phase2/rev/`, screenshots in `screenshots-rev/`): writing index, article, project index, project detail, About, Work. Approved. Phase 3 (design system) in progress: palette, type, spacing specimens.

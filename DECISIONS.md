@@ -26,3 +26,7 @@
 - **Article:** metadata is NOT a sidebar. It sits in a strip between the hero and the text; body stays a single centered column.
 
 - **Writing index (final for Phase 2):** plain list, no sidebar and no topic filter for now; topics can be added later.
+
+## Phase 2 approved (2026-11-27)
+
+- All Phase 2 page compositions approved as final in `wireframes/phase2/rev/`: writing index (plain list), article (meta strip, centered column), project index (equal cards), project detail (consistent with article), About, Work. Content is placeholder.
