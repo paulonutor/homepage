@@ -1,0 +1,20 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Share+Tech&family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap"><style>
+:root{--u:.25rem;--cell:1rem;--bg:#F5F5F2;--ink:#111;--muted:#505050;--link:#1D4FBF;--unlit:#DCDCD6;--line:#DCDCD6;
+--s-1:.8rem;--s0:1rem;--s1:1.25rem;--s2:1.563rem;--s3:1.953rem;--s4:2.441rem;
+--lh:1.5rem;--page:60rem;--measure:66ch;--gutter:clamp(1.25rem,5vw,2rem);--sp-sm:calc(var(--u)*4);--sp-md:calc(var(--u)*8);--sp-lg:calc(var(--u)*16);--sp-xl:calc(var(--u)*24)}
+
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:400 var(--s0)/var(--lh) Inter,sans-serif}
+.m{font:var(--s-1)/var(--lh) 'Share Tech',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header,main,footer{max-width:var(--page);margin-inline:auto;padding-inline:var(--gutter)}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--sp-sm);padding-block:var(--sp-md)}header nav{display:flex;gap:var(--sp-md)}
+.hero{position:relative;height:round(clamp(14rem,34vw,22rem),var(--cell));background:radial-gradient(circle,var(--ink) 1.5px,transparent 1.7px) 0 0/var(--cell) var(--cell);display:flex;align-items:flex-end;padding:var(--cell)}
+.hero h1{background:var(--bg);font:500 clamp(var(--s3),5vw,var(--s4))/calc(var(--cell)*3) 'Space Grotesk',sans-serif;padding:var(--cell) calc(var(--cell)*2);max-width:calc(var(--cell)*28)}
+.lead{max-width:60ch;margin-top:var(--sp-md);color:#333}
+section{margin-top:var(--sp-xl)}ul{list-style:none;padding:0;margin-top:var(--sp-sm)}
+li{display:grid;grid-template-columns:7rem 1fr;gap:var(--sp-md);padding-block:var(--sp-sm);border-top:1px solid var(--line)}
+a{color:var(--link);text-underline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--sp-md);margin-top:var(--sp-sm)}
+.ph{aspect-ratio:4/3;border:1px dashed #888;display:grid;place-items:center}
+footer{margin-top:var(--sp-xl);padding-block:var(--sp-md);border-top:1px solid var(--line);display:flex;justify-content:space-between}
+@media(max-width:36rem){li{grid-template-columns:1fr;gap:0}}
+</style><header><strong>Paul</strong><nav class=m><span>Home</span><span>Writing</span><span>Projects</span><span>About</span><span>Work</span></nav></header><main><div class=hero><h1>Thoughts, notes and things in progress.</h1></div><p class=lead>Short intro placeholder in one or two sentences.</p><section><p class=m>Writing</p><ul><li><span class=m>2026-11-12</span><a href="#">Draft article title one</a></li><li><span class=m>2026-10-28</span><a href="#">Draft article title two</a></li></ul></section><section><p class=m>Projects</p><div class=cards><div><div class="ph m">Image</div><p style="margin-top:8px">Project A</p></div><div><div class="ph m">Image</div><p style="margin-top:8px">Project B</p></div><div><div class="ph m">Image</div><p style="margin-top:8px">Project C</p></div></div></section></main><footer class=m><span>© Paul</span><span>RSS · Contact</span></footer></html>
