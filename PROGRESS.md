@@ -19,3 +19,5 @@
 - **Phase 4 (2026-11-27):** dot-matrix lab built in `lab/` (photos, video, renderer comparison; screenshots in `lab/screenshots/`). Findings and a renderer recommendation are proposals awaiting user approval. Test media is in git-ignored `lab-assets/`; small derived copies are in `lab/assets/`.
 
 - **Phase 4 (2026-11-27):** round true-colour pixel mode preferred; tower, kite and waves are the suitable test assets. Awaiting explicit approval to close Phase 4.
+
+- **Phase 4 closed (2026-11-28):** approved. 3:1 hero set prepared with `lab/prep/prep-assets.sh`; no-JS fallback approach approved. Phase 5 (high-fidelity prototypes) not yet started; waiting for go-ahead and hero asset choice.

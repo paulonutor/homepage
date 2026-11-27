@@ -69,3 +69,7 @@
 - **Rendering model:** the image is sampled down to the dot grid and redrawn as dots; it is not a mask over a full-resolution image.
 
 - **No-JS / low-resource fallback (proposal, 2026-11-27, not yet approved):** the default markup is a tiny pre-rendered image at the dot-grid resolution (e.g. 120×40, a few KB), shown with `aspect-ratio: 3/1`, `image-rendering: pixelated` and a CSS radial-gradient mask sized to one cell, so it scales to any width with the ratio intact and needs no JavaScript. JS upgrades it to Canvas only when useful (not with reduced motion, Save-Data or low-power hints, or when off-screen/hidden). Browsers without mask support show crisp square pixels. Demo: `lab/static-fallback.html`.
+
+## Phase 4 approved (2026-11-28)
+
+- User approved the no-JS/low-resource fallback approach and closing Phase 4 (lab results, 8 px photo dots, one 3:1 hero everywhere). 3:1 re-crops done (`lab/prepared/hero/`, screenshot `lab/screenshots/hero-3x1.png`): kite, fire and sax read well; portrait and cat acceptable; tower, waves, street and confetti are weak at 3:1. Phase 4 closed; Phase 5 next.
