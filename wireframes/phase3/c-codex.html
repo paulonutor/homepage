@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fern &amp; porcelain · Phase 3</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600&amp;family=Share+Tech&amp;family=Source+Serif+4:wght@400&amp;display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f7ef;
+      --ink: #203529;
+      --muted: #4d6253;
+      --accent: #286148;
+      --visited: #694668;
+      --line: #b7c8b5;
+      --matrix: #dfeadc;
+      --heading: "Bricolage Grotesque", system-ui, sans-serif;
+      --body: "Source Serif 4", Georgia, serif;
+      --label: "Share Tech", ui-monospace, monospace;
+
+      --unit: .25rem;
+      --s2: calc(var(--unit) * 2);
+      --s3: calc(var(--unit) * 3);
+      --s4: calc(var(--unit) * 4);
+      --s5: calc(var(--unit) * 5);
+      --s6: calc(var(--unit) * 6);
+      --s8: calc(var(--unit) * 8);
+      --s12: calc(var(--unit) * 12);
+      --s16: calc(var(--unit) * 16);
+      --s24: calc(var(--unit) * 24);
+      --ratio: 1.25;
+      --t-1: calc(var(--t0) / var(--ratio));
+      --t0: 1rem;
+      --t1: calc(var(--t0) * var(--ratio));
+      --t2: calc(var(--t1) * var(--ratio));
+      --t3: calc(var(--t2) * var(--ratio));
+      --t4: calc(var(--t3) * var(--ratio));
+      --page: 60rem;
+      --measure: 66ch;
+      --gutter: clamp(var(--s5), 4vw, var(--s8));
+      --pitch: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: var(--t0)/1.65 var(--body); }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1, h2, h3 { font-family: var(--heading); font-weight: 600; line-height: 1.1; }
+    h2 { font-size: var(--t2); }
+    .label { color: var(--muted); font: var(--t-1)/1.4 var(--label); letter-spacing: .09em; text-transform: uppercase; }
+    .page { width: 100%; max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
+    a, .link-sample { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+    a:visited, .link-sample.is-visited { color: var(--visited); }
+    a:hover, .link-sample.is-hover { color: var(--ink); text-decoration-thickness: .14em; }
+    :focus-visible, .is-focus { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    .masthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s5); padding-block: var(--s5); }
+    .masthead p { font-size: var(--t0); color: var(--ink); }
+    .masthead nav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+    .masthead a { display: inline-flex; min-block-size: var(--s8); align-items: center; }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-items: end;
+      justify-items: start;
+      min-height: calc(var(--pitch) * 18);
+      padding: var(--pitch);
+      background-color: var(--matrix);
+    }
+    .hero, .hero::before, .hero::after {
+      background-image: radial-gradient(circle, var(--dot-color) var(--dot-radius), transparent calc(var(--dot-radius) + .35px));
+      background-size: var(--pitch) var(--pitch);
+    }
+    .hero { --dot-color: var(--muted); --dot-radius: .85px; }
+    .hero::before, .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; }
+    .hero::before {
+      --dot-color: var(--accent);
+      --dot-radius: 1.65px;
+      clip-path: polygon(0 60%, 12% 43%, 25% 38%, 39% 46%, 51% 48%, 64% 37%, 75% 17%, 88% 10%, 100% 15%, 100% 74%, 89% 66%, 76% 70%, 64% 90%, 52% 100%, 0 100%);
+    }
+    .hero::after {
+      --dot-color: var(--ink);
+      --dot-radius: 2.35px;
+      clip-path: polygon(0 78%, 12% 64%, 25% 59%, 39% 67%, 51% 69%, 64% 57%, 75% 37%, 88% 30%, 100% 35%, 100% 54%, 89% 47%, 76% 52%, 64% 71%, 52% 82%, 39% 82%, 25% 76%, 12% 81%, 0 95%);
+    }
+    .title-panel { background: var(--paper); padding: var(--s5) var(--s6); max-width: 100%; }
+    .title-panel p { margin-block-end: var(--s2); }
+    h1 { font-size: var(--t4); letter-spacing: -.035em; }
+    .metadata { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); padding-block: var(--s5); border-bottom: 1px solid var(--line); }
+    .prose { width: 100%; max-width: var(--measure); margin: var(--s8) auto 0; }
+    .prose p + p { margin-block-start: var(--s4); }
+    .prose h2 { margin-block: var(--s6) var(--s3); }
+
+    .specimen { margin-block: var(--s16) var(--s24); }
+    .specimen section { border-top: 1px solid var(--line); padding-block: var(--s5) var(--s8); }
+    .specimen h2 { margin-block-end: var(--s4); }
+    .specimen h2 + .label { margin-block-end: var(--s4); }
+    .specimen p.label + p.label { margin-block-end: var(--s4); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr)); gap: var(--s4) var(--s3); }
+    .swatches dt { margin-block-end: var(--unit); color: var(--ink); }
+    .swatches dd:not(.chip) { letter-spacing: 0; }
+    .chip { height: var(--s6); margin-block-end: var(--s2); background: var(--chip); border: 1px solid var(--line); }
+    .scale { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--s4) var(--s3); }
+    .scale dt { display: flex; align-items: end; min-height: var(--t4); font: 600 var(--sample)/1 var(--heading); margin-block-end: var(--s2); }
+    .spacing { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); list-style: none; padding: 0; margin: 0; }
+    .spacing li::before { content: ""; display: block; width: var(--sample); max-width: 100%; height: var(--s2); margin-block-end: var(--s2); background: var(--accent); }
+    .states { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
+    .states dt { margin-block-end: var(--s2); }
+    .states dd + dd { margin-block-start: var(--s3); }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--s12);
+      padding-inline: var(--s3);
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--paper);
+      font: var(--t0)/1.2 var(--label);
+      text-align: start;
+    }
+    button.button { cursor: pointer; }
+    .button:hover, .button.is-hover { background: var(--ink); border-color: var(--ink); }
+    @media (max-width: 40rem) {
+      .hero { min-height: calc(var(--pitch) * 14); }
+      .title-panel { padding: var(--s4); }
+      h1 { font-size: var(--t3); }
+      .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .states { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (forced-colors: active) {
+      .button { border-color: ButtonText; }
+      :focus-visible, .is-focus { outline-color: Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page masthead">
+    <p class="label">Fern &amp; porcelain</p>
+    <nav aria-label="Specimen sections" class="label">
+      <a href="#article">Article</a>
+      <a href="#palette">Palette</a>
+      <a href="#typography">Type</a>
+      <a href="#states">States</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <article id="article" aria-labelledby="title" tabindex="-1">
+      <header>
+        <div class="hero">
+          <div class="title-panel">
+            <p class="label">Field notes</p>
+            <h1 id="title">The longer way home</h1>
+          </div>
+        </div>
+        <p class="label metadata"><time datetime="2026-11-12">12 Nov 2026</time><span>3 min read</span><span>Walking</span></p>
+      </header>
+      <div class="prose">
+        <p>At the railway bridge, the footpath splits. The left fork reaches the tram stop in five minutes. The right one follows the water past a row of allotments, each with its own improvised gate.</p>
+        <p>In November the bean frames are bare, and you can see straight through to the river. I stopped at the last gate to fold the paper map before taking <a href="#bridge">the steps down</a>.</p>
+        <h2 id="bridge">Under the bridge</h2>
+        <p>The water stains were still visible on the stone, halfway up the first flight of steps. From there the paved path gave way to gravel.</p>
+      </div>
+    </article>
+
+    <div class="specimen">
+      <section id="palette" aria-labelledby="palette-title">
+        <h2 id="palette-title">Palette</h2>
+        <p class="label">WCAG contrast on porcelain</p>
+        <dl class="swatches label">
+          <div><dt>Porcelain</dt><dd class="chip" style="--chip: var(--paper)"></dd><dd>#F4F7EF</dd><dd>Page</dd></div>
+          <div><dt>Pine</dt><dd class="chip" style="--chip: var(--ink)"></dd><dd>#203529</dd><dd>Text · 12.10:1</dd></div>
+          <div><dt>Moss</dt><dd class="chip" style="--chip: var(--muted)"></dd><dd>#4D6253</dd><dd>Muted · 6.09:1</dd></div>
+          <div><dt>Fern</dt><dd class="chip" style="--chip: var(--accent)"></dd><dd>#286148</dd><dd>Link · 6.70:1</dd></div>
+          <div><dt>Mulberry</dt><dd class="chip" style="--chip: var(--visited)"></dd><dd>#694668</dd><dd>Visited · 7.25:1</dd></div>
+          <div><dt>Sage</dt><dd class="chip" style="--chip: var(--line)"></dd><dd>#B7C8B5</dd><dd>Rules</dd></div>
+          <div><dt>Mist</dt><dd class="chip" style="--chip: var(--matrix)"></dd><dd>#DFEADC</dd><dd>Matrix</dd></div>
+        </dl>
+      </section>
+
+      <section id="typography" aria-labelledby="type-title">
+        <h2 id="type-title">Typography</h2>
+        <p class="label">Bricolage Grotesque · Source Serif 4 · Share Tech</p>
+        <p class="label">1.25 ratio · 1rem base</p>
+        <dl class="scale">
+          <div><dt style="--sample: var(--t-1); font-family: var(--label); font-weight: 400">Aa</dt><dd class="label">0.8rem · Labels</dd></div>
+          <div><dt style="--sample: var(--t0); font-family: var(--body); font-weight: 400">Aa</dt><dd class="label">1rem · Body</dd></div>
+          <div><dt style="--sample: var(--t1)">Aa</dt><dd class="label">1.25rem</dd></div>
+          <div><dt style="--sample: var(--t2)">Aa</dt><dd class="label">1.563rem · H2</dd></div>
+          <div><dt style="--sample: var(--t3)">Aa</dt><dd class="label">1.953rem · H1 small</dd></div>
+          <div><dt style="--sample: var(--t4)">Aa</dt><dd class="label">2.441rem · H1</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="spacing-title">
+        <h2 id="spacing-title">Spacing</h2>
+        <p class="label">0.25rem unit · 60rem page · 66ch article · 14px dot grid</p>
+        <ul class="scale spacing label" role="list">
+          <li style="--sample: var(--unit)">1 × .25rem</li>
+          <li style="--sample: var(--s2)">2 × .25rem</li>
+          <li style="--sample: var(--s4)">4 × .25rem</li>
+          <li style="--sample: var(--s6)">6 × .25rem</li>
+          <li style="--sample: var(--s8)">8 × .25rem</li>
+          <li style="--sample: var(--s12)">12 × .25rem</li>
+          <li style="--sample: var(--s16)">16 × .25rem</li>
+          <li style="--sample: var(--s24)">24 × .25rem</li>
+        </ul>
+      </section>
+
+      <section id="states" aria-labelledby="states-title">
+        <h2 id="states-title">Interaction states</h2>
+        <dl class="states">
+          <div><dt class="label">Default · Interactive</dt><dd><a href="#bridge">Under the bridge</a></dd><dd><button class="button" type="button" onclick="document.getElementById('article').focus()">Back to article</button></dd></div>
+          <div><dt class="label">Hover</dt><dd><span class="link-sample is-hover">Under the bridge</span></dd><dd><span class="button is-hover">Back to article</span></dd></div>
+          <div><dt class="label">Keyboard focus</dt><dd><span class="link-sample is-focus">Under the bridge</span></dd><dd><span class="button is-focus">Back to article</span></dd></div>
+          <div><dt class="label">Visited</dt><dd><span class="link-sample is-visited">Under the bridge</span></dd></div>
+        </dl>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
