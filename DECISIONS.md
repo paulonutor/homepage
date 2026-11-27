@@ -36,3 +36,5 @@
 - **Approved direction:** "2D" (Teenage Engineering–inspired, restrained). UI colors: page `#F5F5F2`, text `#111111`, muted text `#505050`, link `#1D4FBF`, unlit dot `#DCDCD6`, chip `#FFD21F` (fill only, dark text).
 - **Dot colors:** not restricted; the full signal palette is allowed in static artwork. Animation, waveforms and ambient dot work use a separate muted set. Exact hex values are proposals pending final approval (`wireframes/phase3/2d-palette.png`).
 - Dots are decorative; dot colors never carry meaning alone and are never used for text or links. Contrast numbers are self-computed, not tool-verified.
+
+- **Dark theme (proposal, 2026-11-27, not yet approved):** page `#121211`, text `#F2F2EE`, muted text `#A9A9A3`, link `#8DA9FF`, unlit dot `#2B2B29`, chip `#FFD21F`; brighter signal dots and a re-tuned muted set (`wireframes/phase3/2d-dark.png`). Light stays the default; dark follows `prefers-color-scheme` unless decided otherwise.
