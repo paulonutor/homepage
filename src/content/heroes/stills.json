@@ -1,0 +1,62 @@
+{
+  "meter": {
+    "decorative": true,
+    "alt": "",
+    "light": {
+      "wide": "/hero/meter-light-120x40.png",
+      "compact": "/hero/meter-light-48x16.png"
+    },
+    "dark": {
+      "wide": "/hero/meter-dark-120x40.png",
+      "compact": "/hero/meter-dark-48x16.png"
+    }
+  },
+  "record": {
+    "decorative": true,
+    "alt": "",
+    "light": {
+      "wide": "/hero/record-light-120x40.png",
+      "compact": "/hero/record-light-48x16.png"
+    },
+    "dark": {
+      "wide": "/hero/record-dark-120x40.png",
+      "compact": "/hero/record-dark-48x16.png"
+    }
+  },
+  "waveform": {
+    "decorative": true,
+    "alt": "",
+    "light": {
+      "wide": "/hero/waveform-light-120x40.png",
+      "compact": "/hero/waveform-light-48x16.png"
+    },
+    "dark": {
+      "wide": "/hero/waveform-dark-120x40.png",
+      "compact": "/hero/waveform-dark-48x16.png"
+    }
+  },
+  "cassette": {
+    "decorative": true,
+    "alt": "",
+    "light": {
+      "wide": "/hero/cassette-light-120x40.png",
+      "compact": "/hero/cassette-light-48x16.png"
+    },
+    "dark": {
+      "wide": "/hero/cassette-dark-120x40.png",
+      "compact": "/hero/cassette-dark-48x16.png"
+    }
+  },
+  "kite": {
+    "decorative": true,
+    "alt": "",
+    "light": {
+      "wide": "/hero/kite-light-120x40.png",
+      "compact": "/hero/kite-light-48x16.png"
+    },
+    "dark": {
+      "wide": "/hero/kite-dark-120x40.png",
+      "compact": "/hero/kite-dark-48x16.png"
+    }
+  }
+}
