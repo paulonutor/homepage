@@ -176,16 +176,9 @@ test("the hero picture selectors follow the OS and explicit choices", async ({
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await page.locator("main").evaluate((main) => {
-    for (const scheme of ["light", "dark"]) {
-      const picture = document.createElement("picture");
-      picture.dataset.themeImg = scheme;
-      main.append(picture);
-    }
-  });
-
-  const light = page.locator('[data-theme-img="light"]');
-  const dark = page.locator('[data-theme-img="dark"]');
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const light = page.locator('.dots-box [data-theme-img="light"]');
+  const dark = page.locator('.dots-box [data-theme-img="dark"]');
   await expect(light).toHaveCSS("display", "none");
   await expect(dark).toHaveCSS("display", "block");
 
@@ -210,6 +203,16 @@ test.describe("with JavaScript disabled", () => {
       backgrounds.dark,
     );
     await expect(page.locator("[data-theme-toggle]")).toBeHidden();
+    const still = page.locator('.dots-box [data-theme-img="dark"]');
+    await expect(still).toBeVisible();
+    await expect(still).toHaveCSS(
+      "background-image",
+      /meter-dark-\d+x\d+\.png/,
+    );
+    await expect(
+      page.locator('.dots-box [data-theme-img="light"]'),
+    ).toBeHidden();
+    await expect(page.locator(".dots-box canvas")).toHaveCount(0);
     await page
       .getByRole("navigation")
       .getByRole("link", { name: "Projects" })

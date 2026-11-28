@@ -1,7 +1,113 @@
 ---
+import { getEntry } from "astro:content";
+import DotHero from "../components/DotHero.astro";
+import DotPicture from "../components/DotPicture.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
+
+const title = "Thoughts, notes and things in progress.";
+const meter = await getEntry("heroes", "meter");
+if (!meter) throw new Error("Missing the home meter asset");
+
+const writing = [
+  {
+    date: "2026-11-12",
+    title: "Draft article title one",
+    excerpt: "One or two lines of placeholder excerpt.",
+  },
+  {
+    date: "2026-10-28",
+    title: "Draft article title two",
+    excerpt: "Another short placeholder excerpt.",
+  },
+  {
+    date: "2026-10-03",
+    title: "Draft article title three",
+    excerpt: "A third excerpt placeholder.",
+  },
+];
+const projects = await Promise.all(
+  [
+    { id: "record", title: "Project placeholder A" },
+    { id: "waveform", title: "Project placeholder B" },
+    { id: "cassette", title: "Project placeholder C" },
+  ].map(async (project) => {
+    const hero = await getEntry("heroes", project.id);
+    if (!hero) throw new Error(`Missing the ${project.id} project asset`);
+    return { ...project, hero };
+  }),
+);
 ---
 
-<SiteLayout title="Home" description="Thoughts, notes and things in progress.">
-  <h1>Thoughts, notes and things in progress.</h1>
+<SiteLayout title="Home" description={title}>
+  <DotHero hero={meter} title={title} animated />
+  <p class="lead">
+    Short intro placeholder in one or two sentences about what this site is.
+  </p>
+
+  <section class="section" aria-labelledby="recent-writing">
+    <h2 class="label" id="recent-writing">
+      Recent writing
+    </h2>
+    <ul class="entries">
+      {writing.map(({ date, title, excerpt }) => (
+        <li class="entry">
+          <time class="label" datetime={date}>
+            {date}
+          </time>
+          <div>
+            <h3>{title}</h3>
+            <p>{excerpt}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-6">
+      <a href="/writing/">All writing</a>
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="projects">
+    <h2 class="label" id="projects">
+      Projects
+    </h2>
+    <div class="cards">
+      {projects.map(({ title, hero }) => (
+        <article class="card">
+          <DotPicture hero={hero} size="card" />
+          <h3>{title}</h3>
+          <p class="label">Draft concept</p>
+          <p>One-line description.</p>
+        </article>
+      ))}
+    </div>
+    <p class="mt-6">
+      <a href="/projects/">All projects</a>
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="about">
+    <h2 class="label" id="about">
+      About
+    </h2>
+    <p class="prose">
+      A personal site for writing, projects and things in progress.
+    </p>
+    <p class="mt-6">
+      <a href="/about/">About this site</a>
+    </p>
+  </section>
 </SiteLayout>
+
+<style>
+  .entry h3 {
+    font: 400 var(--s1)/1.75rem var(--font-body);
+  }
+  .card h3 {
+    color: var(--ink);
+    text-decoration: none;
+  }
+</style>
+
+<script>
+  import "../scripts/hero";
+</script>

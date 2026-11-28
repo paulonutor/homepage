@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from "astro:content";
+import {
+  defaultHeroCell,
+  fixedCells,
+  maxGridWidth,
+} from "../lib/hero-grid.mjs";
+import DotPicture from "./DotPicture.astro";
+
+interface Props {
+  hero: CollectionEntry<"heroes">;
+  title: string;
+  cell?: "dynamic" | keyof typeof fixedCells;
+  animated?: boolean;
+  level?: 1 | 2;
+}
+
+const {
+  hero,
+  title,
+  cell = defaultHeroCell,
+  animated = false,
+  level = 1,
+} = Astro.props;
+const fixed = cell !== "dynamic";
+const Heading = level === 1 ? "h1" : "h2";
+---
+
+<header
+  class="hero-wrap"
+  data-cell={cell}
+  data-hero-anim={animated ? "meter" : undefined}
+  style={
+    fixed
+      ? {
+          "--fixed-cell": `${fixedCells[cell]}px`,
+          "--fixed-limit": `${Math.floor(maxGridWidth / (3 * fixedCells[cell])) * 3 * fixedCells[cell]}px`,
+        }
+      : undefined
+  }
+>
+  <div class="hero__body">
+    <div class="dots-box">
+      <DotPicture hero={hero} size="hero" fixed={fixed} />
+    </div>
+    <Heading class="hero__title">{title}</Heading>
+  </div>
+  {animated && (
+    <div class="hero__controls">
+      <button type="button" class="btn" data-hero-playback hidden>
+        Pause animation
+      </button>
+    </div>
+  )}
+</header>
+
+<script>
+  import "../scripts/title";
+</script>

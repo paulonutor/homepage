@@ -1,5 +1,74 @@
-/* Render two hero <picture> elements with data-theme-img="light" and "dark".
-   Each picture handles its own size sources. ThemeToggle overrides visibility for a saved choice. */
+/* The still, mask and canvas share a 3:1 box. Fixed modes keep three
+   columns per row so both edges always land on a cell boundary. */
+.hero-wrap {
+  container-type: inline-size;
+  max-inline-size: var(--fixed-limit, none);
+}
+.hero-wrap[data-cell="fixed-8"] {
+  container-name: fixed-8;
+}
+.hero-wrap[data-cell="fixed-6"] {
+  container-name: fixed-6;
+}
+.hero__body {
+  --cell: calc(100cqw / 120);
+  position: relative;
+}
+.dots-box {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 3 / 1;
+}
+.dot-picture {
+  --tile-width: calc(100% / 120);
+  --tile-height: calc(100% / 40);
+  aspect-ratio: 3 / 1;
+}
+@supports (width: round(down, 100cqw, 24px)) {
+  @container fixed-8 (min-width: 24px) {
+    .hero__body {
+      --cell: var(--fixed-cell);
+    }
+    .dot-picture--hero {
+      --tile-width: var(--fixed-cell);
+      --tile-height: var(--fixed-cell);
+    }
+    :is(.dots-box, .hero__controls) {
+      inline-size: round(down, 100cqw, calc(3 * var(--fixed-cell)));
+    }
+  }
+  @container fixed-6 (min-width: 18px) {
+    .hero__body {
+      --cell: var(--fixed-cell);
+    }
+    .dot-picture--hero {
+      --tile-width: var(--fixed-cell);
+      --tile-height: var(--fixed-cell);
+    }
+    :is(.dots-box, .hero__controls) {
+      inline-size: round(down, 100cqw, calc(3 * var(--fixed-cell)));
+    }
+  }
+}
+.dot-picture--hero {
+  position: absolute;
+  inset: 0;
+}
+.dot-picture--card {
+  --tile-width: calc(100% / 48);
+  --tile-height: calc(100% / 16);
+}
+.dot-picture__still {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: 3 / 1;
+  image-rendering: pixelated;
+  background-size: 100% 100%;
+  mask-image: radial-gradient(circle closest-side, #000 88%, transparent 91%);
+  mask-size: var(--tile-width) var(--tile-height);
+}
+/* DotPicture renders both theme layers. ThemeToggle overrides the OS default. */
 [data-theme-img="dark"] {
   display: none;
 }
@@ -12,73 +81,57 @@
   }
 }
 
-/* Note: the 120-px still is stretched over a grid of floor(width / cell) columns, so dot and pixel grids drift slightly below the full width (nearest-neighbour sampling). Acceptable for the prototype; the build can emit stills per column count. */
-/* ---- Dot hero: fixed 3:1, one dot cell = 0.5rem; title in a knocked-out panel (>= 36rem), below the dots on small screens ---- */
-.hero-wrap {
-  position: relative;
-  container-type: inline-size;
-}
-/* Grid snapping: width and height are whole multiples of the dot cell (about 3:1), so the mask grid ends exactly at every edge and the title panel can sit on it. */
-.dots,
-.hero-wrap .dots-box {
-  width: round(down, 100cqw, var(--cell));
-  height: round(down, calc(round(down, 100cqw, var(--cell)) / 3), var(--cell));
-}
-.dots {
-  display: block;
-  aspect-ratio: 3 / 1;
-  position: relative;
-  background: var(--unlit);
-  -webkit-mask-image: radial-gradient(circle, #000 0 62%, transparent 64%);
-  mask-image: radial-gradient(circle, #000 0 62%, transparent 64%);
-  -webkit-mask-size: var(--cell) var(--cell);
-  mask-size: var(--cell) var(--cell);
-}
-img.dots {
-  height: auto;
-  object-fit: cover;
-  image-rendering: pixelated;
-}
-.hero-wrap .dots-box {
-  position: relative;
-}
-.hero-wrap canvas.dots {
+.dots-box canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  background: transparent;
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 .hero__title {
   margin-block-start: var(--sp-8);
+  font-size: clamp(var(--s3), 5vw, var(--s4));
+  line-height: 3rem;
+  overflow-wrap: anywhere;
 }
-/* Controls sit below the dots at every width (no overlap with the title panel). Space is reserved on animated heroes to avoid layout shift. */
 .hero__controls {
   display: flex;
   justify-content: flex-end;
-}
-[data-hero-anim] .hero__controls {
   min-height: 2.75rem;
   margin-block-start: var(--sp-2);
 }
-@media (min-width: 36rem) {
-  /* Panel: 2 dot cells from the left and bottom edges (2 dots visible around it), padding = 1 cell so text aligns with the dots.
-     Width is fixed at 56 cells (28 rem, text wraps at 54 cells, about 22 characters per line) or less on narrow screens, always whole cells.
-     Line height is 3 rem (6 cells), so the height is always a whole number of cells. Keep titles to 2 lines (about 40 characters). */
-  .hero__title {
-    position: absolute;
-    inset-inline-start: calc(var(--cell) * 2);
-    inset-block-end: calc(var(--cell) * 2);
-    margin: 0;
-    background: var(--bg);
-    padding: var(--cell);
-    box-sizing: border-box;
-    width: min(
-      calc(var(--cell) * 56),
-      round(down, calc(100cqw - var(--cell) * 4), var(--cell))
-    );
+.hero__controls [hidden] {
+  display: none;
+}
+@supports (width: round(down, 100cqw, 24px)) {
+  @media (min-width: 36rem) {
+    .hero__body {
+      display: grid;
+    }
+    .dots-box {
+      grid-area: 1 / 1;
+      align-self: start;
+    }
+    .hero__title {
+      grid-area: 1 / 1;
+      z-index: 1;
+      align-self: end;
+      justify-self: start;
+      margin: calc(var(--cell) * 2) 0 calc(var(--cell) * 2)
+        calc(var(--cell) * 2);
+      background: var(--bg);
+      padding: var(--cell);
+      line-height: round(nearest, 3rem, var(--cell));
+      width: min(
+        calc(var(--cell) * 56),
+        round(down, calc(100cqw - var(--cell) * 6), var(--cell))
+      );
+    }
+    .hero__title[data-below-grid] {
+      grid-area: 2 / 1;
+      width: auto;
+      padding: 0;
+      margin: var(--sp-8) 0 0;
+    }
   }
 }
 .btn {

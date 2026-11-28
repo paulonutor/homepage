@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  hero: CollectionEntry<"heroes">;
+  size: "hero" | "card";
+  fixed?: boolean;
+}
+
+const { hero, size, fixed = false } = Astro.props;
+const { id, data } = hero;
+const themes = ["light", "dark"] as const;
+---
+
+{fixed && <link rel="stylesheet" href={`/hero/${id}.css`} />}
+<div
+  class:list={["dot-picture", `dot-picture--${size}`]}
+  data-hero-id={id}
+  aria-hidden={data.decorative ? "true" : undefined}
+  role={data.decorative ? undefined : "img"}
+  aria-label={data.decorative ? undefined : data.alt}
+>
+  {themes.map((theme) =>
+    fixed ? (
+      <div
+        class="dot-picture__still"
+        data-theme-img={theme}
+        style={`--wide-still: url("${data[theme].wide}")`}
+      />
+    ) : (
+      <img
+        class="dot-picture__still"
+        data-theme-img={theme}
+        src={size === "card" ? data[theme].compact : data[theme].wide}
+        width={size === "card" ? 48 : 120}
+        height={size === "card" ? 16 : 40}
+        alt=""
+        loading={size === "card" ? "lazy" : "eager"}
+      />
+    ),
+  )}
+</div>

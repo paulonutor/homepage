@@ -1,0 +1,125 @@
+---
+import { getEntry } from "astro:content";
+import DotHero from "../components/DotHero.astro";
+import "../styles/fonts.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/layout.css";
+import "../styles/components.css";
+
+export const prerender = false;
+
+const widths = [320, 375, 768, 1024, 1440];
+const modes = [
+  { cell: "dynamic", label: "Dynamic · 120 columns" },
+  { cell: "fixed-8", label: "Fixed · 8 px" },
+  { cell: "fixed-6", label: "Fixed · 6 px" },
+] as const;
+const theme = Astro.url.searchParams.get("theme") === "dark" ? "dark" : "light";
+const requestedWidth = Number(Astro.url.searchParams.get("width"));
+const width = widths.includes(requestedWidth) ? requestedWidth : 1024;
+const sample = Astro.url.searchParams.has("sample");
+const meter = await getEntry("heroes", "meter");
+if (!meter) throw new Error("Missing the meter asset");
+---
+
+<!doctype html>
+<html lang="en" data-theme={theme} style={`color-scheme: only ${theme}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Hero dot size comparison</title>
+  </head>
+  <body>
+    {sample ? (
+      <main class="container samples">
+        <h1 class="label">Hero dot sizes · {theme}</h1>
+        {modes.map(({ cell, label }) => (
+          <section aria-label={label}>
+            <p class="label">{label}</p>
+            <DotHero
+              hero={meter}
+              title="Thoughts, notes and things in progress."
+              level={2}
+              cell={cell}
+            />
+          </section>
+        ))}
+      </main>
+    ) : (
+      <main class="gallery">
+        <h1>Hero dot size comparison</h1>
+        <form>
+          <label>
+            Viewport
+            <select name="width">
+              {widths.map((option) => (
+                <option selected={option === width} value={option}>
+                  {option} px
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Theme
+            <select name="theme">
+              <option selected={theme === "light"}>light</option>
+              <option selected={theme === "dark"}>dark</option>
+            </select>
+          </label>
+          <button type="submit" class="btn">
+            Show comparison
+          </button>
+        </form>
+        <div class="frame">
+          <iframe
+            title={`Three dot sizes at ${width} px in ${theme} mode`}
+            width={width}
+            height="1380"
+            src={`?sample&theme=${theme}`}
+          />
+        </div>
+      </main>
+    )}
+  </body>
+</html>
+
+<style>
+  :global(html[data-theme="light"] [data-theme-img="dark"]),
+  :global(html[data-theme="dark"] [data-theme-img="light"]) {
+    display: none;
+  }
+  :global(html[data-theme="light"] [data-theme-img="light"]),
+  :global(html[data-theme="dark"] [data-theme-img="dark"]) {
+    display: block;
+  }
+  .gallery,
+  .samples {
+    padding-block: var(--sp-6);
+  }
+  .gallery {
+    padding-inline: var(--gutter);
+  }
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-4);
+    margin-block: var(--sp-4);
+  }
+  .frame {
+    overflow-x: auto;
+  }
+  iframe {
+    display: block;
+    border: 0;
+  }
+  .samples {
+    display: grid;
+    gap: var(--sp-8);
+  }
+  section > .label {
+    margin-bottom: var(--sp-2);
+  }
+</style>

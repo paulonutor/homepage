@@ -1,7 +1,6 @@
 /* Design tokens: approved in Phase 3 (palette 2D light/dark, type T2, 0.25rem unit, 1.25 scale). */
 :root {
   --u: 0.25rem;
-  --cell: 0.5rem; /* one photo/animation dot cell (8 px); 2 cells = 1rem plain dot-field cell */
   --lh: 1.5rem;
 
   /* type scale, ratio 1.25 */
