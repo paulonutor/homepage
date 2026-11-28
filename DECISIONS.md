@@ -101,3 +101,8 @@
 - Trade-off: short titles leave an empty strip inside the fixed-width panel.
 
 - **Dynamic title panel width (2026-11-28, implemented, awaiting approval):** `prototypes/js/title.js` shrinks the panel to the longest line of the title, rounded up to whole dot cells and capped at the CSS max (56 cells); re-runs on resize and font load. Without JS the panel keeps the fixed max width. Measured in headless Chrome: a short title gives 14×8 cells, a long one 56×20, offsets stay 2 cells.
+
+## Phase 5 feedback round 2: theme-specific heroes (2026-11-28, proposal, awaiting approval)
+
+- Codex produced light and dark variants of all five heroes (meter, waveform ribbons, record player, flat kite, cassette), selected via `prefers-color-scheme` in `<picture>`; the CSS inversion was removed. Subjects sit in the right ~55% so they clear the title panel by at least 49 px at 768 and 1440 px (Codex measurement).
+- Own assessment from screenshots: both themes read, but subjects are now small (about a quarter of the width), the left of each hero is an empty dot field, and the dark meter reads as a stepped pyramid rather than an equaliser. Weak details per Codex: tonearm at mobile size, yellow meter segments in light mode.
