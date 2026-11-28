@@ -14,7 +14,7 @@
     "check": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "pretest": "npm run build",
+    "pretest": "INCLUDE_DRAFTS=1 npm run build",
     "test": "playwright test"
   },
   "dependencies": {

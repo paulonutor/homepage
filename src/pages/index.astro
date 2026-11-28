@@ -1,5 +1,7 @@
 ---
 import { getEntry } from "astro:content";
+import EntryList from "../components/EntryList.astro";
+import { getWriting } from "../lib/writing";
 import DotHero from "../components/DotHero.astro";
 import DotPicture from "../components/DotPicture.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
@@ -8,23 +10,7 @@ const title = "Thoughts, notes and things in progress.";
 const meter = await getEntry("heroes", "meter");
 if (!meter) throw new Error("Missing the home meter asset");
 
-const writing = [
-  {
-    date: "2026-11-12",
-    title: "Draft article title one",
-    excerpt: "One or two lines of placeholder excerpt.",
-  },
-  {
-    date: "2026-10-28",
-    title: "Draft article title two",
-    excerpt: "Another short placeholder excerpt.",
-  },
-  {
-    date: "2026-10-03",
-    title: "Draft article title three",
-    excerpt: "A third excerpt placeholder.",
-  },
-];
+const writing = (await getWriting()).slice(0, 3);
 const projects = await Promise.all(
   [
     { id: "record", title: "Project placeholder A" },
@@ -48,19 +34,7 @@ const projects = await Promise.all(
     <h2 class="label" id="recent-writing">
       Recent writing
     </h2>
-    <ul class="entries">
-      {writing.map(({ date, title, excerpt }) => (
-        <li class="entry">
-          <time class="label" datetime={date}>
-            {date}
-          </time>
-          <div>
-            <h3>{title}</h3>
-            <p>{excerpt}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <EntryList entries={writing} />
     <p class="mt-6">
       <a href="/writing/">All writing</a>
     </p>
@@ -99,9 +73,6 @@ const projects = await Promise.all(
 </SiteLayout>
 
 <style>
-  .entry h3 {
-    font: 400 var(--s1)/1.75rem var(--font-body);
-  }
   .card h3 {
     color: var(--ink);
     text-decoration: none;

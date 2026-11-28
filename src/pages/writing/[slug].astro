@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getEntry, render } from "astro:content";
+import DetailLayout from "../../layouts/DetailLayout.astro";
+import { getWriting, readingMinutes } from "../../lib/writing";
+
+export const getStaticPaths = (async () =>
+  (await getWriting()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const hero = await getEntry(
+  data.hero ?? { collection: "heroes", id: "waveform" },
+);
+if (!hero) throw new Error(`Missing the hero for ${entry.id}`);
+const minutes = readingMinutes(entry.body ?? "");
+---
+
+<DetailLayout
+  title={data.title}
+  description={data.description}
+  hero={hero}
+  kind="article"
+  noIndex={data.draft}
+>
+  <Fragment slot="meta">
+    <time datetime={data.publishedAt}>{data.publishedAt}</time>
+    {data.updatedAt && (
+      <span>
+        Updated <time datetime={data.updatedAt}>{data.updatedAt}</time>
+      </span>
+    )}
+    <span>{minutes} min read</span>
+    {data.tags.length > 0 && <span>{data.tags.join(", ")}</span>}
+  </Fragment>
+  <Content />
+</DetailLayout>

@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { writingURL } from "../lib/writing";
+
+interface Props {
+  entries: CollectionEntry<"writing">[];
+}
+
+const { entries } = Astro.props;
+---
+
+{entries.length ? (
+  <ul class="entries">
+    {entries.map(({ id, data }) => (
+      <li class="entry">
+        <time class="label" datetime={data.publishedAt}>
+          {data.publishedAt}
+        </time>
+        <div>
+          <a href={writingURL(id)}>{data.title}</a>
+          <p>{data.description}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+) : (
+  <p>No articles published yet.</p>
+)}

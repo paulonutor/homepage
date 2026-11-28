@@ -1,7 +1,22 @@
 ---
+import { getEntry } from "astro:content";
+import DotHero from "../../components/DotHero.astro";
+import EntryList from "../../components/EntryList.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getWriting } from "../../lib/writing";
+
+const description = "Short notes and longer articles on design and the web.";
+const [hero, entries] = await Promise.all([
+  getEntry("heroes", "waveform"),
+  getWriting(),
+]);
+if (!hero) throw new Error("Missing the writing waveform asset");
 ---
 
-<SiteLayout title="Writing" description="Short notes and longer articles.">
-  <h1>Writing</h1>
+<SiteLayout title="Writing" description={description} hero={hero}>
+  <DotHero hero={hero} title="Writing" />
+  <p class="lead">{description}</p>
+  <div class="section">
+    <EntryList entries={entries} />
+  </div>
 </SiteLayout>

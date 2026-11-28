@@ -1,4 +1,23 @@
+import { readFileSync } from "node:fs";
+import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+
+let outputDirectory;
+const publicSitemap = sitemap({
+  filter(url) {
+    const { pathname } = new URL(url);
+    if (pathname.startsWith("/dev/")) return false;
+    if (!/^\/writing\/[^/]+\/$/.test(pathname)) return true;
+
+    // Review builds also have draft routes, marked noindex by DetailLayout.
+    const html = readFileSync(
+      new URL(`.${pathname}index.html`, outputDirectory),
+      "utf8",
+    );
+    return !html.includes('<meta name="robots" content="noindex">');
+  },
+});
+const writeSitemap = publicSitemap.hooks["astro:build:done"];
 
 export default defineConfig({
   // Replace this placeholder with the production origin before publishing.
@@ -6,6 +25,16 @@ export default defineConfig({
   output: "static",
   trailingSlash: "always",
   integrations: [
+    {
+      ...publicSitemap,
+      hooks: {
+        ...publicSitemap.hooks,
+        "astro:build:done": (result) => {
+          outputDirectory = result.dir;
+          return writeSitemap(result);
+        },
+      },
+    },
     {
       name: "hero-comparison",
       hooks: {
