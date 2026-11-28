@@ -110,23 +110,26 @@ test("playback, pause, theme repaint and live reduced motion", async ({
     reducedMotion: "no-preference",
   });
   await page.goto("/");
-  const playback = page.getByRole("button", { name: "Pause animation" });
+  const playback = page.getByRole("button", {
+    name: /^(Pause|Play) animation$/,
+  });
   const title = page.getByRole("heading", { level: 1 });
   const canvas = page.locator(".dots-box canvas");
 
-  await expect(playback).toHaveAttribute("aria-pressed", "false");
+  await expect(playback).toHaveAccessibleName("Pause animation");
+  expect(await playback.getAttribute("aria-pressed")).toBeNull();
   const first = await canvasFrame(page);
   await expect.poll(() => canvasFrame(page)).not.toBe(first);
 
   await playback.click();
-  await expect(playback).toHaveAttribute("aria-pressed", "true");
+  await expect(playback).toHaveAccessibleName("Play animation");
   const pausedFrame = await canvasFrame(page);
   await page.waitForTimeout(180);
   expect(await canvasFrame(page)).toBe(pausedFrame);
 
   await page.getByRole("button", { name: "Switch to dark" }).click();
   await expect.poll(() => canvasFrame(page)).not.toBe(pausedFrame);
-  await expect(playback).toHaveAttribute("aria-pressed", "true");
+  await expect(playback).toHaveAccessibleName("Play animation");
   await playback.focus();
 
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -136,10 +139,10 @@ test("playback, pause, theme repaint and live reduced motion", async ({
   await expect(page.locator('.dots-box [data-theme-img="dark"]')).toBeVisible();
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(playback).toHaveAttribute("aria-pressed", "true");
+  await expect(playback).toHaveAccessibleName("Play animation");
   const restoredFrame = await canvasFrame(page);
   await playback.click();
-  await expect(playback).toHaveAttribute("aria-pressed", "false");
+  await expect(playback).toHaveAccessibleName("Pause animation");
   await expect.poll(() => canvasFrame(page)).not.toBe(restoredFrame);
 });
 

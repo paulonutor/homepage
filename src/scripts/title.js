@@ -1,11 +1,18 @@
+// @ts-check
+
 // Run as the hero is parsed so the fitted width is available for first paint.
 (() => {
   const hero = document.currentScript?.previousElementSibling;
   const heading = hero?.querySelector(".hero__title");
   const dots = hero?.querySelector(".dots-box");
-  if (!hero || !(heading instanceof HTMLElement) || !dots) return;
+  if (
+    !(heading instanceof HTMLElement) ||
+    !(dots instanceof HTMLElement) ||
+    !hero
+  )
+    return;
 
-  function fit() {
+  const fit = () => {
     heading.style.removeProperty("width");
     delete heading.dataset.belowGrid;
     const cell = parseFloat(getComputedStyle(heading).paddingLeft);
@@ -28,10 +35,10 @@
       heading.style.removeProperty("width");
       heading.dataset.belowGrid = "";
     }
-  }
+  };
 
   fit();
-  if ("ResizeObserver" in window) {
+  if (typeof ResizeObserver === "function") {
     // The heading breakpoint can change while the snapped dots stay the same width.
     new ResizeObserver(fit).observe(hero);
   } else {

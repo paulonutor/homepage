@@ -69,6 +69,9 @@
 .hero__controls [hidden] {
   display: none;
 }
+.hero__controls .btn {
+  min-inline-size: calc(15ch + 1.2em + 2 * var(--sp-4) + 2px);
+}
 @supports (width: round(down, 100cqw, 24px)) {
   @media (min-width: 36rem) {
     .hero__body {
@@ -122,8 +125,7 @@
   background: var(--ink);
   color: var(--bg);
 }
-.btn--chip,
-.hero__controls .btn[aria-pressed="true"] {
+.btn--chip {
   background: var(--chip);
   color: var(--chip-ink);
   border-color: var(--chip);

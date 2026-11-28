@@ -211,7 +211,8 @@ function enhanceMeter(hero: HTMLElement) {
       "click",
       () => {
         paused = !paused;
-        button.setAttribute("aria-pressed", String(paused));
+        button.textContent = paused ? "Play animation" : "Pause animation";
+        button.classList.toggle("btn--chip", paused);
         syncPlayback();
       },
       { signal },
