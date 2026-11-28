@@ -1,23 +1,11 @@
-import { execFile } from "node:child_process";
-import {
-  cp,
-  mkdir,
-  mkdtemp,
-  readFile,
-  readdir,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { promisify } from "node:util";
+import { readFile, readdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { withBuildFixture } from "./build-fixture";
 
 const article = "/writing/designing-for-the-pause/";
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const run = promisify(execFile);
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(colorScheme, () => {
@@ -216,34 +204,9 @@ test("review build links the newest three on Home and omits drafts from valid RS
 });
 
 test("production validates the writing schema and publishes only public content", async () => {
-  const root = await mkdtemp(join(tmpdir(), "homepage-writing-"));
-  const project = join(root, "site");
-  const output = join(root, "production");
-  const writing = join(project, "src/content/writing");
-  const fixture = join(writing, "published-test-article.md");
-  const astro = resolve("node_modules/astro/bin/astro.mjs");
-  const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" };
-  delete (env as NodeJS.ProcessEnv).INCLUDE_DRAFTS;
-  const build = () =>
-    run(process.execPath, [astro, "build", "--outDir", output], {
-      cwd: project,
-      env,
-    });
-  try {
-    await mkdir(project);
-    await Promise.all([
-      cp("src", join(project, "src"), { recursive: true }),
-      cp("public", join(project, "public"), { recursive: true }),
-      cp("astro.config.mjs", join(project, "astro.config.mjs")),
-      cp("package.json", join(project, "package.json")),
-      cp("tsconfig.json", join(project, "tsconfig.json")),
-      symlink(
-        resolve("node_modules"),
-        join(project, "node_modules"),
-        "junction",
-      ),
-    ]);
-
+  await withBuildFixture("writing", async ({ project, output, build }) => {
+    const writing = join(project, "src/content/writing");
+    const fixture = join(writing, "published-test-article.md");
     const entry = (date: string) => `---
 title: Published test article
 description: A public test summary.
@@ -297,7 +260,5 @@ This sentence belongs only to the article body.
     await expect(readdir(join(output, "dev"))).rejects.toMatchObject({
       code: "ENOENT",
     });
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+  });
 });

@@ -7,7 +7,7 @@ const publicSitemap = sitemap({
   filter(url) {
     const { pathname } = new URL(url);
     if (pathname.startsWith("/dev/")) return false;
-    if (!/^\/writing\/[^/]+\/$/.test(pathname)) return true;
+    if (!/^\/(writing|projects)\/[^/]+\/$/.test(pathname)) return true;
 
     // Review builds also have draft routes, marked noindex by DetailLayout.
     const html = readFileSync(

@@ -1,9 +1,14 @@
-.project-body {
-  margin-block-start: var(--sp-12);
+.project-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  list-style: none;
+  padding: 0;
 }
 
-.project-body .prose {
-  margin-inline: auto;
+.project-meta-links {
+  flex-basis: 100%;
+  column-gap: var(--sp-6);
 }
 
 .page-group > * + * {

@@ -1,0 +1,26 @@
+---
+import { getEntry, type CollectionEntry } from "astro:content";
+import DotPicture from "./DotPicture.astro";
+import {
+  defaultProjectHero,
+  projectStatuses,
+  projectURL,
+} from "../lib/projects";
+
+interface Props {
+  entry: CollectionEntry<"projects">;
+}
+
+const { id, data } = Astro.props.entry;
+const hero = await getEntry(data.cardHero ?? data.hero ?? defaultProjectHero);
+if (!hero) throw new Error(`Missing the card hero for ${id}`);
+---
+
+<article class="card">
+  <DotPicture hero={hero} size="card" />
+  <h3>
+    <a href={projectURL(id)}>{data.title}</a>
+  </h3>
+  <p class="label">{projectStatuses[data.status]}</p>
+  <p>{data.description}</p>
+</article>

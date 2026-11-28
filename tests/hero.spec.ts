@@ -263,7 +263,12 @@ test("a fixed hero only fetches the still for the active theme and grid", async 
   const requests: string[] = [];
   page.on("request", (request) => {
     const file = new URL(request.url()).pathname;
-    if (file.startsWith("/hero/meter-") && file.endsWith(".png"))
+    // The review Home also has a compact meter still in a project card.
+    if (
+      file.startsWith("/hero/meter-") &&
+      file.endsWith(".png") &&
+      !file.endsWith("-48x16.png")
+    )
       requests.push(file);
   });
   const light = page.waitForResponse(

@@ -1,0 +1,57 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getEntry, render } from "astro:content";
+import DetailLayout from "../../layouts/DetailLayout.astro";
+import {
+  defaultProjectHero,
+  getProjects,
+  projectStatuses,
+} from "../../lib/projects";
+
+export const getStaticPaths = (async () =>
+  (await getProjects()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const hero = await getEntry(data.hero ?? defaultProjectHero);
+if (!hero) throw new Error(`Missing the hero for ${entry.id}`);
+---
+
+<DetailLayout
+  title={data.title}
+  description={data.description}
+  hero={hero}
+  kind="article"
+  noIndex={data.draft}
+>
+  <Fragment slot="meta">
+    <span>{projectStatuses[data.status]}</span>
+    {data.year && <span>{data.year}</span>}
+    {data.role && <span>{data.role}</span>}
+    {data.stack.length > 0 && (
+      <ul class="project-meta-list" aria-label="Stack" role="list">
+        {data.stack.map((technology) => (
+          <li>{technology}</li>
+        ))}
+      </ul>
+    )}
+    {data.links.length > 0 && (
+      <ul
+        class="project-meta-list project-meta-links"
+        aria-label="Project links"
+        role="list"
+      >
+        {data.links.map(({ label, url }) => (
+          <li>
+            <a href={url}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </Fragment>
+  <Content />
+</DetailLayout>

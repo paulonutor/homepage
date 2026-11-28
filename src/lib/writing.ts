@@ -1,16 +1,8 @@
 import { getCollection } from "astro:content";
-
-type Audience = "site" | "published";
+import { publishingFilter, type Audience } from "./publishing";
 
 export async function getWriting(audience: Audience = "site") {
-  const showDrafts =
-    audience === "site" &&
-    (import.meta.env.DEV || process.env.INCLUDE_DRAFTS === "1");
-
-  const entries = await getCollection(
-    "writing",
-    ({ data }) => !data.draft || showDrafts,
-  );
+  const entries = await getCollection("writing", publishingFilter(audience));
   return entries.sort(
     (a, b) =>
       b.data.publishedAt.localeCompare(a.data.publishedAt) ||

@@ -1,10 +1,33 @@
 ---
+import { getEntry } from "astro:content";
+import DotHero from "../../components/DotHero.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { defaultProjectHero, getProjects } from "../../lib/projects";
+
+const description = "Small tools, studies and experiments.";
+const [hero, projects] = await Promise.all([
+  getEntry(defaultProjectHero),
+  getProjects(),
+]);
+if (!hero) throw new Error("Missing the projects record player asset");
 ---
 
-<SiteLayout
-  title="Projects"
-  description="An index of projects and experiments."
->
-  <h1>Projects</h1>
+<SiteLayout title="Projects" description={description} hero={hero}>
+  <DotHero hero={hero} title="Projects" />
+  <p class="lead">{description}</p>
+  <section class="section" aria-labelledby="project-list">
+    <h2 class="visually-hidden" id="project-list">
+      Project list
+    </h2>
+    {projects.length > 0 ? (
+      <div class="cards">
+        {projects.map((entry) => (
+          <ProjectCard entry={entry} />
+        ))}
+      </div>
+    ) : (
+      <p>No projects published yet.</p>
+    )}
+  </section>
 </SiteLayout>

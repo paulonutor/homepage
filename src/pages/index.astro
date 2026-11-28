@@ -1,9 +1,10 @@
 ---
 import { getEntry } from "astro:content";
 import EntryList from "../components/EntryList.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { getProjects } from "../lib/projects";
 import { getWriting } from "../lib/writing";
 import DotHero from "../components/DotHero.astro";
-import DotPicture from "../components/DotPicture.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 
 const title = "Thoughts, notes and things in progress.";
@@ -11,17 +12,7 @@ const meter = await getEntry("heroes", "meter");
 if (!meter) throw new Error("Missing the home meter asset");
 
 const writing = (await getWriting()).slice(0, 3);
-const projects = await Promise.all(
-  [
-    { id: "record", title: "Project placeholder A" },
-    { id: "waveform", title: "Project placeholder B" },
-    { id: "cassette", title: "Project placeholder C" },
-  ].map(async (project) => {
-    const hero = await getEntry("heroes", project.id);
-    if (!hero) throw new Error(`Missing the ${project.id} project asset`);
-    return { ...project, hero };
-  }),
-);
+const projects = (await getProjects()).slice(0, 3);
 ---
 
 <SiteLayout title="Home" description={title} hero={meter}>
@@ -44,16 +35,13 @@ const projects = await Promise.all(
     <h2 class="label" id="projects">
       Projects
     </h2>
-    <div class="cards">
-      {projects.map(({ title, hero }) => (
-        <article class="card">
-          <DotPicture hero={hero} size="card" />
-          <h3>{title}</h3>
-          <p class="label">Draft concept</p>
-          <p>One-line description.</p>
-        </article>
-      ))}
-    </div>
+    {projects.length > 0 && (
+      <div class="cards">
+        {projects.map((entry) => (
+          <ProjectCard entry={entry} />
+        ))}
+      </div>
+    )}
     <p class="mt-6">
       <a href="/projects/">All projects</a>
     </p>
@@ -71,13 +59,6 @@ const projects = await Promise.all(
     </p>
   </section>
 </SiteLayout>
-
-<style>
-  .card h3 {
-    color: var(--ink);
-    text-decoration: none;
-  }
-</style>
 
 <script>
   import "../scripts/hero";
