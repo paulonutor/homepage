@@ -74,6 +74,21 @@ for (const width of [320, 375, 575, 576, 768, 1024, 1440]) {
   });
 }
 
+test("the title refits across the breakpoint when the dots keep their width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 575, height: 900 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const heading = page.locator(".hero__title");
+  const dots = page.locator(".dots-box");
+  const initialWidth = (await dots.boundingBox())!.width;
+  await expect(heading).not.toHaveAttribute("style", /width: /);
+  await page.setViewportSize({ width: 576, height: 900 });
+  await expect(heading).toHaveAttribute("style", /width: /);
+  expect((await dots.boundingBox())!.width).toBe(initialWidth);
+});
+
 test("the hero comparison is excluded from the production build", async ({
   page,
 }) => {

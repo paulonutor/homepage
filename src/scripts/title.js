@@ -3,7 +3,7 @@
   const hero = document.currentScript?.previousElementSibling;
   const heading = hero?.querySelector(".hero__title");
   const dots = hero?.querySelector(".dots-box");
-  if (!(heading instanceof HTMLElement) || !dots) return;
+  if (!hero || !(heading instanceof HTMLElement) || !dots) return;
 
   function fit() {
     heading.style.removeProperty("width");
@@ -32,7 +32,8 @@
 
   fit();
   if ("ResizeObserver" in window) {
-    new ResizeObserver(fit).observe(dots);
+    // The heading breakpoint can change while the snapped dots stay the same width.
+    new ResizeObserver(fit).observe(hero);
   } else {
     window.addEventListener("resize", fit);
   }
