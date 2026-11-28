@@ -1,7 +1,7 @@
 # Paul’s personal site
 
-A static Astro site for writing, projects, About and Work. Home and Writing
-are implemented. Projects, About and Work still use placeholder templates.
+A static Astro site for writing, projects, About and Work. Home, Writing
+and Projects are implemented. About and Work still use placeholder templates.
 
 ## Local development
 
@@ -19,7 +19,7 @@ npm run dev
 - `npm run build` generates `dist/`. `npm run preview` serves that build locally.
 - `npx playwright install chromium` installs the browser for first-time testing.
   `npm test` builds the draft review site, runs Chromium and axe against Astro
-  preview, and verifies a separate production build in a temporary directory.
+  preview, and verifies publishing in isolated production builds.
 
 ## Project structure
 
@@ -34,20 +34,35 @@ To return to OS-only themes, remove the `ThemeToggle` import and component call
 from `Header.astro`. The shared layout and styles supply the OS palette and
 matching hero stills.
 
-## Writing and publishing
+## Writing
 
 Put Markdown in [`src/content/writing/`](src/content/writing/). The filename
 becomes the lowercase, hyphenated URL slug. Keep it stable after publication.
 Set `title`, `description` and `publishedAt` in frontmatter. Dates use quoted
-`YYYY-MM-DD` values. Add `updatedAt`, `tags` or a `hero` ID when needed. Entries
-default to drafts. Set `draft: false` to publish.
+`YYYY-MM-DD` values. Add `updatedAt`, `tags` or a `hero` ID when needed.
 
 For a wide Markdown table, follow the example in
 [Designing for the pause](src/content/writing/designing-for-the-pause.md).
 A named, focusable wrapper lets readers scroll the table with the keyboard.
 
-`npm run dev` shows drafts. To review the static templates with all five draft
-articles, run:
+## Projects
+
+Put Markdown in [`src/content/projects/`](src/content/projects/). The filename
+becomes the stable, lowercase, hyphenated URL slug. Set `title`, a short
+`description`, `status` (`concept`, `in-progress` or `completed`) and a
+nonnegative integer `order`. The index and Home sort by `order`, then by
+slug. Home shows the first three entries.
+
+Add a four-digit `year`, `role`, `stack` list or `links` list as needed.
+Each link has a `label` and an HTTP or HTTPS `url`. The detail uses the record
+player unless you set `hero` to another hero ID. Set `cardHero` to choose
+different artwork for the cards. See [Record shelf](src/content/projects/record-shelf.md)
+for a full example and replace its placeholder URLs before publishing.
+
+## Publishing
+
+Articles and projects default to drafts. Set `draft: false` to publish.
+`npm run dev` shows drafts. To review them in a static build, run:
 
 ```sh
 INCLUDE_DRAFTS=1 npm run build

@@ -41,3 +41,15 @@ titles and excerpts, with dates stacked above titles on small screens.
 Articles center the metadata and prose on the same 66ch measure. Narrow
 screens use the available width inside the shared gutters. Code blocks and
 wide tables scroll within that measure and are reachable by keyboard.
+
+## Projects
+
+The index and draft details use the record player hero. Cards on the index
+and Home use compact project artwork, a linked title, a Share Tech status
+and a short description. The grid fits three, two or one equal-width columns
+as space allows. Each card has one tab stop, with a focus outline around the
+whole card.
+
+Project details share the article's 66ch column. The status, year, role and
+stack wrap in the metadata strip. Project links wrap on their own row within
+that strip. Missing optional fields leave no empty slots.

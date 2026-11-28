@@ -206,3 +206,15 @@ together. Draft titles have no detail links until their routes exist.
   Estimate reading time at build time using 220 words per minute.
 - Canonicals, social URLs, RSS and the sitemap share the configured origin.
   The origin is still a placeholder. Share images remain open.
+
+## Phase 6 M4 projects (2026-11-28)
+
+- Home and Projects use the same ordered collection and card component.
+  Projects share the Writing draft filter. Draft details carry `noindex`
+  and stay out of the sitemap in review builds.
+- Keep the record player on the Projects index and sample detail pages.
+  `cardHero` lets a project use different artwork on its card and falls
+  back to the detail hero.
+- Extend the article metadata strip with project status and optional year,
+  role, stack and links. The title link covers the card and supplies its
+  single keyboard stop.

@@ -102,3 +102,25 @@ from the production build. The final dot size is open for review.
   and code sample to the prototype's short prose.
 - Coordinator visual approval, Safari, Firefox, screen readers, physical
   devices and hosting remain unverified. M4 has not started.
+
+## Phase 6 M4 implemented (2026-11-28)
+
+- Projects has an equal-card index, five draft projects and shared-layout
+  detail pages. Home shows the first three entries in the same order. The
+  drafts stay out of normal production output and review sitemap entries.
+- `npm run check`, `npm run format:check`, `npm run build` and all 66
+  Playwright tests passed. Chromium checked three, two and one card columns
+  and snapped detail heroes at 320, 375, 768, 1024 and 1440 px. Axe found
+  zero violations on the index and long detail in both themes. Keyboard
+  tests reached each card and its detail links in order. An isolated
+  production build verified order, slug tie-breaking and draft exclusion
+  from routes, Home, the index and the sitemap.
+- [M4 screenshots](docs/screenshots/) cover both themes at 1440, 768 and
+  375 px. The [index](prototypes/screenshots/projects-light.png) and
+  [detail](prototypes/screenshots/project-dark.png) keep the record player,
+  compact card art and centered prose from Phase 5. The fixed 8 px grid
+  is slightly narrower and coarser on mobile. Five cards take more rows
+  than the prototype's three. The long detail adds a table and code sample
+  and gives project links a row of their own.
+- Coordinator visual review, Safari, Firefox, screen readers and physical
+  devices remain unverified. M5 is pending.
