@@ -26,3 +26,26 @@
 
 - **Phase 5 approved (2026-11-28).** Phase 6 started with an architecture proposal (ARCHITECTURE.md draft by Codex, awaiting approval); no Astro scaffolding yet.
 - **Phase 6 (2026-11-28):** ARCHITECTURE.md drafted by Codex (proposal, awaiting approval).
+
+## Phase 6 M1 implemented (2026-11-28)
+
+The Astro static shell, strict TypeScript, design tokens, local fonts, navigation
+and persistent theme toggle are on `phase-6`. The six routes are placeholders
+for the template milestones. The hero grid and title panel CSS are available for
+M2, with no hero rendered in M1.
+
+- Passed `npm ci`, `npm run check`, `npm run format:check`, `npm run build` and
+  all 24 Playwright tests on Node 24.21.0 and npm 11.19.0. Installed Playwright's
+  Chromium revision because it was missing. Tests exercised the HTTP 404,
+  navigation, keyboard and skip-link behavior, theme persistence, no-JS and
+  blocked-storage behavior, and reflow at 320 and 375 px. Axe found zero
+  violations on the six routes in both themes using the WCAG A/AA tags.
+- Blocked fonts and a 650 ms font-request delay kept the home heading's line
+  count and the header's height at 375 and 1440 px in headless Chromium. The
+  delayed run recorded layout shift below 0.0001 at 375 px and zero at 1440 px.
+- Shell screenshots at 1440, 768 and 375 px in both themes are in
+  [docs/screenshots](docs/screenshots/). Coordinator visual review is pending.
+- Screen readers, Safari/Firefox, physical devices, CI and hosting remain
+  unverified. Section highlighting on detail routes and real hero image
+  switching await the template work. Production origin and contact address
+  remain placeholders. M2 has not started.

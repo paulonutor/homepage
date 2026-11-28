@@ -120,3 +120,26 @@
 - **Theme (changed):** for now a manual light/dark toggle (follows the OS setting until the user chooses; choice persisted). Later the user wants to go back to OS setting only, so the toggle must be easy to remove. Hero art must switch with the toggle (not only with `prefers-color-scheme`).
 - **Hero dot size (open):** the user wants to see the dynamic (1/120 of width) variant but leans to a fixed 6 px or 8 px cell. M2 builds a comparison of dynamic, fixed 8 px and fixed 6 px; default fixed 8 px until the user decides.
 - **Process:** user authorised running milestones M1–M5 autonomously (questions only when blocked), stopping after M5. Work happens on branch `phase-6`; no merge to `main`, no push, no deployment. Orchestration: Codex implements, Claude agents review/verify, coordinator integrates. Each milestone still gets checks, screenshots and a cross-review, recorded in PROGRESS.md.
+
+## Phase 6 M1 implementation (2026-11-28)
+
+- Node 24 and npm 11 are pinned by major. The lockfile resolves Astro 7.4.13
+  and TypeScript 6.0.3. Astro Check 0.9.12 declares support through TypeScript 6.
+  GitHub Actions can read `.nvmrc`, and Vercel supports the Node 24 engine range.
+  [GitHub Actions](https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md#node-version-file)
+  · [Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
+- Theme tokens use `light-dark()` with the approved colors. The OS supplies the
+  initial color scheme unless the inline script restores a saved choice. The
+  single toggle component also updates the browser theme metadata and overrides
+  the OS-based hero picture selectors. When M2 passes palette colors to Canvas,
+  resolve them through a computed color property in the active scheme.
+- Use one variable Latin WOFF2 each for Space Grotesk and Inter and a regular
+  face for Share Tech. Preload Space Grotesk, which renders the brand and first
+  heading. Arial and Courier New are the measured local fallbacks.
+  See the [font source revisions, byte counts and notices](public/fonts/LICENSES.md).
+- Keep the Phase 5 shell width and type scale. For the new toggle, group it with
+  the brand and place the navigation on its own row on narrow screens. Reduce
+  mobile nav gaps so the five labels fit with 44 px targets. The footer shows an
+  RSS placeholder until the feed exists.
+- Use trailing-slash page URLs and a placeholder origin and contact address.
+  The 404 page is excluded from indexing and has no canonical.
