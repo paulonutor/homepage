@@ -92,3 +92,10 @@
 - Codex reviewed `prototypes/` once (headless Chrome + reading). Fixed: pause control moved below the dots (no overlap with the title panel), decorative dot images get `alt=""`, `aria-current="page"` only on the displayed page (section highlight via `.is-current-section`), 44 px nav targets and padded footer links, placeholder `#` links replaced by text or real targets, meter colours moved to tokens (`--meter-low/mid/high`). hero.js fixes (stable button name, live reduced-motion handling) delegated to Codex.
 - Open for the build: self-host the fonts (small cold-load shift measured), per-column-count stills so dot and image grids match, dark-theme hero assets (light-background illustrations are luminance-inverted in dark mode as an interim), subject placement in generated art (centred subjects collide with the bottom-left title panel).
 - Not tested: screen readers, physical touch, Safari/Firefox, hidden-tab and Save-Data behaviour, device animation performance.
+
+## Phase 5 feedback round 1 (2026-11-28)
+
+- User: the dark version looks really good; still undecided between light and dark, so hero assets must work in both themes (no theme decision yet).
+- **Title panel (implemented in `prototypes/css/components.css`, awaiting approval):** at least 2 dot rows/columns visible on every side (panel sits 2 cells from the left and bottom edge); padding = 1 cell so text aligns with the dots; width fixed at 56 cells (28 rem, text wraps at 54 cells, about 22 characters per line), narrower on small screens; line height 3 rem (6 cells), so height is always whole cells. Hero width/height are rounded down to whole cells so the dot grid ends exactly at the edges. Titles are expected to fit 2 lines (about 40 characters); 3 lines would leave under 2 dots above the panel on narrow tablets.
+- Measured in headless Chrome at 576–1440 px: panel offset left 2 cells, bottom 2 cells, size whole cells.
+- Trade-off: short titles leave an empty strip inside the fixed-width panel.
