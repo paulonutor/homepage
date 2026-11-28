@@ -49,3 +49,28 @@ M2, with no hero rendered in M1.
   unverified. Section highlighting on detail routes and real hero image
   switching await the template work. Production origin and contact address
   remain placeholders. M2 has not started.
+
+## Phase 6 M2 implemented (2026-11-28)
+
+Home has the reusable dot hero, progressive meter animation, recent writing,
+project cards and About teaser. The header theme switch names its next action.
+The interim grid is fixed 8 px. All three options are available at
+`/dev/hero-compare/` via `npm run dev`, with the comparison route excluded
+from the production build. The final dot size is open for review.
+
+- `npm run check`, `npm run format:check`, `npm run build` and `npm test`
+  passed. The 39 Chromium tests include axe on Home in both themes, grid
+  measurements from 320 to 1440 px and either side of the 36rem breakpoint,
+  no-JS still, playback, live theming and motion preferences, and offscreen
+  pause. Save-Data, 2G and document visibility changes used browser API
+  simulations.
+- [Home and comparison screenshots](docs/screenshots/) cover both themes.
+  Compared with the [light](prototypes/screenshots/index-light.png) and
+  [dark](prototypes/screenshots/index-dark.png) prototype sheets, Home retains
+  the meter and section layout. The title is fully inside the dot field above
+  the breakpoint, and the narrower snapped mobile hero uses larger dots.
+  The new theme and playback buttons are visible. Draft writing and project
+  titles are plain text with links to the section indexes. Cards have a
+  consistent 48-column mask, and the About teaser follows Projects.
+- Safari, Firefox, screen readers, physical devices and on-device animation
+  performance remain unverified. M3 is outside this milestone.

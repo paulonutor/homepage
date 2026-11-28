@@ -150,3 +150,37 @@
 - **Use:** only where an icon is functionally needed (for example theme toggle, external link, pause). No decorative icons, per `PROJECT_BRIEF.md`. Functional icons are fine wherever they help; the current text-only theme toggle simply has none. Inline the SVG with `currentColor`, `aria-hidden="true"` and no icon font or component package. Add the dependency when the first icon is used.
 - **Tooltip required:** every icon that is used needs a tooltip. An icon-only control also needs an accessible name (`aria-label`). The tooltip must show on hover and keyboard focus, be dismissible with Escape and stay visible while hovered (WCAG 1.4.13), and not be the only source of the accessible name. Touch targets stay at least 44 px.
 - **Dot-matrix icons:** a few custom dot-matrix icons remain an option for signature elements. Not approved; needs a separate decision.
+
+## Phase 6 M2 hero grid review (2026-11-28)
+
+M2 uses **fixed 8 px provisionally**. The final size is open. The
+[development comparison](src/dev/hero-compare.astro) and
+[screenshots](docs/screenshots/) show the same approved meter still in both themes.
+
+| Viewport | Dynamic cell (120 columns) | Fixed 8 px columns | Fixed 6 px columns |
+| -------- | -------------------------- | ------------------ | ------------------ |
+| 320 px   | 2.33 px                    | 33                 | 45                 |
+| 375 px   | 2.79 px                    | 39                 | 54                 |
+| 768 px   | 5.87 px                    | 87                 | 117                |
+| 1024 px  | 7.47 px                    | 111                | 147                |
+| 1440 px  | 7.47 px                    | 111                | 147                |
+
+The 8 px dots stay distinct on phones and leave room for the two-line title
+panel at 768 px. The small grids soften the still's meter segments, especially
+in light mode. The 6 px grid gives that still finer detail but wraps the
+heading to three lines at 768 px and desktop widths. Dynamic preserves the
+most detail on phones. Its dots read as a fine texture there, and the heading
+moves below the image at the 576 px breakpoint because the panel is too
+narrow. Keep 8 px as the default if the dot rhythm and shorter heading
+take priority.
+
+Fixed grids use area-downsampled stills selected by container width. Rounding
+down to a group of three columns makes the artwork, mask and canvas share a
+whole-cell 3:1 frame. This can leave up to 23 CSS px at the right edge for
+8 px cells. At 375 px the fixed 8 px box is 312 px wide within a 335 px
+container. The prepared PNG set adds about 1.1 MiB for five images in both
+themes. Chromium fetched one meter PNG for a fresh home load and requested the
+other theme only when switched.
+
+Cards use the approved 48 × 16 still in each theme. The image and mask scale
+together. Draft titles have no detail links until their routes exist.

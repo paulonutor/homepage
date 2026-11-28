@@ -3,15 +3,30 @@
 The Phase 5 [prototypes](prototypes/) are the visual reference. The CSS is the
 source of truth for token values and rules.
 
-| Source                                        | Defines                                                                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [`tokens.css`](src/styles/tokens.css)         | Light and dark palettes, meter colors, spacing, type sizes, line height, shell width, reading measure, gutters and dot cell. |
-| [`fonts.css`](src/styles/fonts.css)           | Self-hosted typefaces, weights and fallback metrics.                                                                         |
-| [`base.css`](src/styles/base.css)             | Default text and links, keyboard focus and the skip link.                                                                    |
-| [`layout.css`](src/styles/layout.css)         | Shell, header, footer and responsive grids.                                                                                  |
-| [`components.css`](src/styles/components.css) | Hero grid snapping, title panel, theme-specific pictures, buttons, prose, entries and cards.                                 |
-| [`pages.css`](src/styles/pages.css)           | Project, About and Work content styles.                                                                                      |
+| Source                                        | Defines                                                                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [`tokens.css`](src/styles/tokens.css)         | Light and dark palettes, meter colors, spacing, type sizes, line height, shell width, reading measure and gutters. |
+| [`fonts.css`](src/styles/fonts.css)           | Self-hosted typefaces, weights and fallback metrics.                                                               |
+| [`base.css`](src/styles/base.css)             | Default text and links, keyboard focus and the skip link.                                                          |
+| [`layout.css`](src/styles/layout.css)         | Shell, header, footer and responsive grids.                                                                        |
+| [`components.css`](src/styles/components.css) | Hero grid snapping, title panel, theme-specific pictures, buttons, prose, entries and cards.                       |
+| [`pages.css`](src/styles/pages.css)           | Project, About and Work content styles.                                                                            |
 
 The OS selects the default palette. [`ThemeToggle.astro`](src/components/ThemeToggle.astro)
 can force either color scheme and switch the corresponding hero picture. The
-hero layout rules are present for M2.
+header uses a text-only Share Tech button with a 44 px target and names the
+action it will take.
+
+## Dot heroes
+
+The home hero uses the interim 8 px cell. The default lives in
+[`hero-grid.mjs`](src/lib/hero-grid.mjs). The dev-only comparison also shows
+6 px cells and a 120-column grid with dots sized to the layout width. The fixed
+grids round down in groups of three columns to keep an exact 3:1 ratio. Cards
+use a 48 × 16 source and a matching fluid mask.
+
+At 36rem and up, the title panel sits two cells from the left and bottom
+edges, with one cell of padding and a 56-cell width cap. The title script
+fits the panel to the text and gives unusually long headings a row below
+the dots. Below 36rem every title goes below the dots. Animated heroes reserve
+44 px for the native playback button below the hero.

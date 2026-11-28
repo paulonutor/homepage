@@ -56,15 +56,15 @@ const project = publishable.extend({
 })
 ```
 
-Each hero reference resolves four files. Build checks read their PNG dimensions and require exactly 120×40 for `wide` and 48×16 for `compact`. Add optional share-image metadata when editorial images exist. Sort articles newest first and projects by explicit order, with ID as a stable tie-breaker. One publishing filter excludes drafts from public routes, related links, RSS and sitemap.
+Each hero reference resolves four named stills. Build checks require exactly 120×40 for `wide` and 48×16 for `compact`, and verify the extra fixed-grid variants when building each hero stylesheet. Add optional share-image metadata when editorial images exist. Sort articles newest first and projects by explicit order, with ID as a stable tie-breaker. One publishing filter excludes drafts from public routes, related links, RSS and sitemap.
 
 About and Work are singleton Markdown collections using the shared page schema. Work can reference selected projects and falls back to an empty selection. Keep prose in Markdown and render contact information only once supplied. Reserve a future typed CV entry with public profile, roles, education and skills. Confirm its fields and privacy scope before wiring About or exposing `/cv`. The printable route and PDF generation are roadmap work with their own approval.
 
 ## Hero asset pipeline
 
-Commit prepared PNGs and adapt `lab/prep/prep-theme-heroes.sh` for manual regeneration. It already area-downsamples both theme originals to both grid sizes. Document the ffmpeg version, source provenance, crop and output dimensions for each approved image. Source originals in git-ignored `lab-assets/` are a regeneration input. A clean checkout can build with the prepared files alone. This keeps CI and Vercel independent of an ffmpeg install, a Sharp conversion step and private source media.
+Commit prepared PNGs. `lab/prep/prep-site-heroes.mjs` copies the approved prototype stills and area-downsamples both theme originals to the additional fixed grids. Document the ffmpeg version, source provenance, crop and output dimensions for each approved image. Source originals in git-ignored `lab-assets/` are a regeneration input. A clean checkout can build with the prepared files alone. This keeps CI and Vercel independent of an ffmpeg install, a Sharp conversion step and private source media.
 
-Use one shared `DotPicture` for hero and card sizes. The initial hero breakpoint follows the approved composition around 36rem. Use matching media queries in CSS and `<picture>`, with narrow dark, wide dark, narrow light and a wide light `<img>` fallback. Reserve 3:1 geometry and keep pixelated sampling. For 48 columns set the round mask tile width to 1/48 of the box and tile height to 1/16. For 120 columns use 1/120 and 1/40. The cell scales with the image and approaches 8px at 60rem on the wide preset. Prototype cards use a separate size policy. Validate their displayed cell sizes and use the matching source and mask rule. CSS without mask support still shows the square pixels.
+Use one shared `DotPicture` for hero and card sizes. It renders a light layer and a dark layer, with CSS selecting the palette from the theme override or OS setting. Dynamic heroes use the 120×40 source and cards use 48×16. For fixed heroes, CSS container queries select a still for the snapped width. Each step is three columns wide and one row high. This preserves the full 3:1 composition and puts one source pixel under each mask tile. The 8 px and 6 px strategies use the same prepared files. The home page uses 8 px provisionally pending review of the dev-only comparison. CSS without mask support still shows square pixels.
 
 Canvas and the title fitter use the same column count and actual box width. Preserve the two-dot panel border, one-cell padding and 56-cell cap, clamped to available space. Review intermediate widths before settling the breakpoint and dot size. Check both sides of the switch for a visible density jump, registration drift and overlap with the motion control. Known visual review items are soft details on the compact grid, the record scene's secondary shapes and the dark kite clouds.
 
@@ -111,7 +111,7 @@ Before each milestone, confirm scope and obtain approval for unresolved visual d
 | Decision | Recommendation |
 | --- | --- |
 | Theme default and override | Follow OS color scheme, with light as the fallback. Defer a manual toggle until requested. |
-| Hero density and artwork | Approve the two fluid grid presets after reviewing their breakpoint in M2. Use current art for internal previews and clear provenance or replace it before publication. |
+| Hero density and artwork | Choose among fixed 8 px, fixed 6 px and dynamic 120 columns after reviewing M2. Use current art for internal previews and clear provenance or replace it before publication. |
 | Tooling | Approve the listed packages and local ffmpeg workflow. Confirm the exact runtime and package compatibility in M1. |
 | Public identity and content | Confirm the production origin, site title, Work label and contact destination. Keep placeholder biography and project entries out of public output. |
 | CV and PDF | Review the public fields and prioritize printable HTML first. Approve PDF generation separately once real CV content is ready. |
