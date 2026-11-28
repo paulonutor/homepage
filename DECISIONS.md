@@ -143,3 +143,10 @@
   RSS placeholder until the feed exists.
 - Use trailing-slash page URLs and a placeholder origin and contact address.
   The 404 page is excluded from indexing and has no canonical.
+
+## Icon library approved: IBM Carbon (2026-11-28)
+
+- **Library:** IBM Carbon icons (`@carbon/icons`, per-icon SVG, 32 px glyphs). Chosen after comparing Lucide, Tabler, Phosphor, Material Symbols Sharp, Teenyicons and Pixelarticons for an industrial look.
+- **Use:** only where an icon is functionally needed (for example theme toggle, external link, pause). No decorative icons, per `PROJECT_BRIEF.md`. Functional icons are fine wherever they help; the current text-only theme toggle simply has none. Inline the SVG with `currentColor`, `aria-hidden="true"` and no icon font or component package. Add the dependency when the first icon is used.
+- **Tooltip required:** every icon that is used needs a tooltip. An icon-only control also needs an accessible name (`aria-label`). The tooltip must show on hover and keyboard focus, be dismissible with Escape and stay visible while hovered (WCAG 1.4.13), and not be the only source of the accessible name. Touch targets stay at least 44 px.
+- **Dot-matrix icons:** a few custom dot-matrix icons remain an option for signature elements. Not approved; needs a separate decision.
