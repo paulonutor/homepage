@@ -1,0 +1,103 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getEntry, render } from "astro:content";
+import ProjectCard from "../../components/ProjectCard.astro";
+import DetailLayout from "../../layouts/DetailLayout.astro";
+import { publishingFilter } from "../../lib/publishing";
+import { getSingleton } from "../../lib/singletons";
+
+export const getStaticPaths = (async () => {
+  const entry = await getSingleton("work");
+  return entry ? [{ params: { slug: undefined }, props: { entry } }] : [];
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const {
+  title,
+  description,
+  draft,
+  services,
+  process,
+  availability,
+  selectedProjects,
+  contact,
+} = entry.data;
+const { Content } = await render(entry);
+const hero = await getEntry(
+  entry.data.hero ?? { collection: "heroes", id: "cassette" },
+);
+if (!hero) throw new Error("Missing the Work hero");
+
+const isPublished = publishingFilter("published");
+const projects = await Promise.all(
+  selectedProjects.map(async (reference) => {
+    const project = await getEntry(reference);
+    if (!project) throw new Error(`Missing selected project: ${reference.id}`);
+    return project;
+  }),
+);
+const publishedProjects = projects.filter(isPublished);
+---
+
+<DetailLayout
+  title={title}
+  description={description}
+  hero={hero}
+  noIndex={draft}
+  wide
+>
+  {entry.body?.trim() && (
+    <div class="lead prose">
+      <Content />
+    </div>
+  )}
+
+  {services.length > 0 && (
+    <div class="section cols-2">
+      {services.map(({ title, description }) => (
+        <section class="service">
+          <h2>{title}</h2>
+          <p>{description}</p>
+        </section>
+      ))}
+    </div>
+  )}
+
+  {(process || availability) && (
+    <section class="section page-group" aria-labelledby="how-i-work">
+      <h2 id="how-i-work" class="label">
+        How I work
+      </h2>
+      <div class="prose">
+        {process && <p>{process}</p>}
+        {availability && <p>{availability}</p>}
+      </div>
+    </section>
+  )}
+
+  {publishedProjects.length > 0 && (
+    <section class="section" aria-labelledby="selected-projects">
+      <h2 id="selected-projects" class="label">
+        Selected projects
+      </h2>
+      <div class="cols-2">
+        {publishedProjects.map((entry) => (
+          <ProjectCard entry={entry} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section id="contact" class="section" aria-labelledby="get-in-touch">
+    <h2 id="get-in-touch" class="label">
+      Get in touch
+    </h2>
+    <p class="prose">
+      {contact ? (
+        <a href={`mailto:${contact}`}>{contact}</a>
+      ) : (
+        "Contact details will be added here."
+      )}
+    </p>
+  </section>
+</DetailLayout>

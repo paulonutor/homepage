@@ -8,7 +8,7 @@ cardHero: waveform
 stack: [Web Audio, TypeScript]
 links:
   - label: Example interface
-    url: https://example.com/waveform-trimmer/
+    url: https://example.org/waveform-trimmer/
 draft: true
 ---
 

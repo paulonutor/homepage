@@ -3,6 +3,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import type { CollectionEntry } from "astro:content";
 import { heroStylesheet } from "../lib/hero-styles";
+import { getSingleton } from "../lib/singletons";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
@@ -33,6 +34,10 @@ const pageTitle = `${title} · Paul`;
 const socialImage = shareImage && new URL(shareImage, Astro.site);
 const heroCss = hero && heroStylesheet(hero);
 const canonical = !isNotFound && new URL(Astro.url.pathname, Astro.site);
+const [about, work] = await Promise.all([
+  getSingleton("about"),
+  getSingleton("work"),
+]);
 ---
 
 <!doctype html>
@@ -90,12 +95,12 @@ const canonical = !isNotFound && new URL(Astro.url.pathname, Astro.site);
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <Header />
+    <Header showAbout={!!about} showWork={!!work} />
     <main id="main" tabindex="-1">
       <div class="container">
         <slot />
       </div>
     </main>
-    <Footer />
+    <Footer showWork={!!work} />
   </body>
 </html>

@@ -15,6 +15,11 @@
   margin-block-start: var(--sp-3);
 }
 
+.page-group,
+.service {
+  overflow-wrap: anywhere;
+}
+
 .skills div + div {
   margin-block-start: var(--sp-3);
 }
@@ -24,6 +29,7 @@
 }
 
 .skills dd,
+.timeline-note,
 .service p {
   color: var(--muted);
 }
@@ -39,6 +45,14 @@
   gap: var(--sp-3);
   padding-block: var(--sp-2);
   border-block-start: thin solid var(--line);
+}
+
+.elsewhere-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  list-style: none;
+  padding: 0;
 }
 
 .service p {

@@ -1,7 +1,15 @@
+---
+interface Props {
+  showWork: boolean;
+}
+
+const { showWork } = Astro.props;
+---
+
 <footer class="container site-footer label">
   <span>© Paul</span>
   <div class="site-footer__links">
     <a href="/rss.xml">RSS</a>
-    <a href="mailto:hello@example.com">Contact</a>
+    {showWork && <a href="/work/#contact">Contact</a>}
   </div>
 </footer>

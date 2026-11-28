@@ -1,0 +1,282 @@
+import { readFile, readdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { withBuildFixture } from "./build-fixture";
+import { checkInternalLinks } from "./internal-links";
+
+const routes = [
+  { id: "about", path: "/about/", title: "About", hero: "kite" },
+  { id: "work", path: "/work/", title: "Work with me", hero: "cassette" },
+];
+const axeTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test.describe(colorScheme, () => {
+    test.use({ colorScheme });
+
+    for (const { path, title, hero } of routes) {
+      test(`${path} renders its draft content, snaps the hero and passes axe`, async ({
+        page,
+      }) => {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+        await expect(
+          page.locator('meta[name="description"]'),
+        ).not.toHaveAttribute("content", "");
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          "href",
+          `https://example.com${path}`,
+        );
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          "noindex",
+        );
+        const main = page.getByRole("main");
+        if (path === "/about/") {
+          for (const name of ["Skills", "Timeline", "Now", "Elsewhere"]) {
+            await expect(main.getByRole("heading", { name })).toBeVisible();
+          }
+          await expect(main.getByText("CV: available later")).toBeVisible();
+          await expect(main.getByRole("link", { name: /CV/ })).toHaveCount(0);
+        } else {
+          await expect(
+            main.getByRole("heading", { name: "How I work" }),
+          ).toBeVisible();
+          await expect(main.locator(".service")).toHaveCount(3);
+          await expect(main.locator(".card")).toHaveCount(0);
+          await expect(
+            main.getByText("Contact details will be added here."),
+          ).toBeVisible();
+          await expect(main.locator('a[href^="mailto:"]')).toHaveCount(0);
+        }
+
+        for (const width of [320, 375, 768, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.evaluate(() => document.fonts.ready);
+          const grid = page.locator(".hero-wrap");
+          const geometry = await grid.evaluate((wrap) => {
+            const box = wrap
+              .querySelector(".dots-box")!
+              .getBoundingClientRect();
+            const title = wrap
+              .querySelector(".hero__title")!
+              .getBoundingClientRect();
+            return {
+              available: wrap.getBoundingClientRect().width,
+              width: box.width,
+              height: box.height,
+              panelWidth: title.width,
+              left: title.left - box.left,
+              bottom: box.bottom - title.bottom,
+              titleBelow: title.top > box.bottom,
+              overflow:
+                document.documentElement.scrollWidth -
+                document.documentElement.clientWidth,
+            };
+          });
+          expect(geometry.width).toBe(Math.floor(geometry.available / 24) * 24);
+          expect(geometry.height).toBe(geometry.width / 3);
+          expect(geometry.overflow).toBe(0);
+          const still = grid.locator(`[data-theme-img="${colorScheme}"]`);
+          await expect(still).toHaveCSS(
+            "background-image",
+            new RegExp(
+              `${hero}-${colorScheme}-${geometry.width / 8}x${geometry.height / 8}\\.png`,
+            ),
+          );
+          if (width >= 768) {
+            expect(geometry.panelWidth % 8).toBe(0);
+            expect(geometry.left).toBe(16);
+            expect(geometry.bottom).toBe(16);
+          } else {
+            expect(geometry.titleBelow).toBe(true);
+          }
+          const columns = await main
+            .locator(".cols-2")
+            .first()
+            .evaluate(
+              (grid) =>
+                getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+            );
+          expect(columns).toBe(width >= 768 ? 2 : 1);
+        }
+
+        expect(
+          (await new AxeBuilder({ page }).withTags(axeTags).analyze())
+            .violations,
+        ).toEqual([]);
+      });
+    }
+  });
+}
+
+test("About links follow reading order and footer Contact reaches Work", async ({
+  page,
+}) => {
+  await page.goto("/about/");
+  const main = page.getByRole("main");
+  const footer = page.getByRole("contentinfo");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Skip to content" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(main).toBeFocused();
+  for (const link of [
+    main.getByRole("link", { name: "Writing" }),
+    main.getByRole("link", { name: "RSS" }),
+    footer.getByRole("link", { name: "RSS" }),
+    footer.getByRole("link", { name: "Contact" }),
+  ]) {
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+  }
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/work/#contact");
+  await expect(
+    page.getByRole("heading", { name: "Get in touch" }),
+  ).toBeInViewport();
+});
+
+test("review output has no broken internal links and keeps singleton drafts out of the sitemap", async ({
+  page,
+  request,
+}) => {
+  await checkInternalLinks(page, "dist");
+  const sitemap = await request.get("/sitemap-0.xml");
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).not.toMatch(/\/(about|work)\/<\/loc>/);
+  expect((await request.get("/cv/")).status()).toBe(404);
+});
+
+test("normal production omits draft singleton routes and inbound links", async ({
+  page,
+}) => {
+  await withBuildFixture("singleton-drafts", async ({ output, build }) => {
+    await build();
+    const paths = await readdir(output);
+    expect(paths).not.toContain("about");
+    expect(paths).not.toContain("work");
+    expect(paths).not.toContain("cv");
+    await checkInternalLinks(page, output);
+    const home = await readFile(join(output, "index.html"), "utf8");
+    expect(home).not.toContain('aria-labelledby="about"');
+    const sitemap = await readFile(join(output, "sitemap-0.xml"), "utf8");
+    expect(sitemap).not.toMatch(/\/(about|work)\/<\/loc>/);
+  });
+});
+
+test("published singletons render cleanly with optional fields omitted", async ({
+  page,
+}) => {
+  await withBuildFixture(
+    "singleton-minimal",
+    async ({ project, output, build }) => {
+      await Promise.all(
+        routes.map(({ id, title }) =>
+          writeFile(
+            join(project, `src/content/${id}/${id}.md`),
+            `---\ntitle: ${title}\ndescription: Minimal published page.\ndraft: false\n---\n`,
+          ),
+        ),
+      );
+      await build();
+      for (const { path, hero } of routes) {
+        const html = await readFile(join(output, path, "index.html"), "utf8");
+        await page.setContent(html);
+        await expect(
+          page.getByRole("main").getByRole("heading", { level: 2 }),
+        ).toHaveText(path === "/about/" ? [] : ["Get in touch"]);
+        await expect(page.locator(".hero-wrap [data-hero-id]")).toHaveAttribute(
+          "data-hero-id",
+          hero,
+        );
+        await expect(
+          page.locator('.lead, [name="robots"], a[href^="mailto:"]'),
+        ).toHaveCount(0);
+      }
+      await expect(
+        page.getByText("Contact details will be added here."),
+      ).toBeVisible();
+      await checkInternalLinks(page, output);
+      const sitemap = await readFile(join(output, "sitemap-0.xml"), "utf8");
+      for (const { path } of routes)
+        expect(sitemap).toContain(`<loc>https://example.com${path}</loc>`);
+    },
+  );
+});
+
+test("public Work cards follow the authored order and skip drafts before the contact stop", async ({
+  page,
+}) => {
+  await withBuildFixture(
+    "work-selection",
+    async ({ project, output, build }) => {
+      const content = join(project, "src/content");
+      const work = join(content, "work/work.md");
+      await Promise.all([
+        writeFile(
+          work,
+          (await readFile(work, "utf8"))
+            .replace("draft: true", "draft: false")
+            .replace(
+              "selectedProjects: [record-shelf, waveform-trimmer]",
+              "selectedProjects: [kite-notebook, record-shelf, level-meter]\ncontact: owner@example.org",
+            ),
+        ),
+        ...["level-meter", "kite-notebook"].map(async (slug) => {
+          const file = join(content, `projects/${slug}.md`);
+          await writeFile(
+            file,
+            (await readFile(file, "utf8")).replace(
+              "draft: true",
+              "draft: false",
+            ),
+          );
+        }),
+      ]);
+      await build();
+      await page.route("https://fixture.test/**", async (route) => {
+        const path = new URL(route.request().url()).pathname;
+        await route.fulfill({
+          path: join(output, path, path.endsWith("/") ? "index.html" : ""),
+        });
+      });
+      await page.goto("https://fixture.test/work/");
+      const main = page.getByRole("main");
+      const cards = main
+        .getByRole("region", { name: "Selected projects" })
+        .getByRole("link");
+      await expect(cards).toHaveText(["Kite notebook", "Level meter"]);
+      await expect(cards.first()).toHaveAttribute(
+        "href",
+        "/projects/kite-notebook/",
+      );
+      await expect(cards.last()).toHaveAttribute(
+        "href",
+        "/projects/level-meter/",
+      );
+      await expect(
+        main.getByRole("link", { name: "owner@example.org" }),
+      ).toHaveAttribute("href", "mailto:owner@example.org");
+      await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
+      await expect(
+        page.getByRole("navigation").getByRole("link", { name: "About" }),
+      ).toHaveCount(0);
+      await page.keyboard.press("Tab");
+      await expect(
+        page.getByRole("link", { name: "Skip to content" }),
+      ).toBeFocused();
+      await page.keyboard.press("Enter");
+      for (const link of [
+        ...(await cards.all()),
+        main.getByRole("link", { name: "owner@example.org" }),
+      ]) {
+        await page.keyboard.press("Tab");
+        await expect(link).toBeFocused();
+      }
+      await checkInternalLinks(page, output);
+    },
+  );
+});

@@ -3,19 +3,23 @@ import type { ComponentProps } from "astro/types";
 import DotHero from "../components/DotHero.astro";
 import SiteLayout from "./SiteLayout.astro";
 
-type Props = ComponentProps<typeof SiteLayout>;
+type Props = ComponentProps<typeof SiteLayout> & { wide?: boolean };
 
-const { title, hero, ...metadata } = Astro.props;
+const { title, hero, wide = false, ...metadata } = Astro.props;
 ---
 
 <SiteLayout title={title} hero={hero} {...metadata}>
   {hero ? <DotHero hero={hero} title={title} /> : <h1>{title}</h1>}
-  <div class="detail-column">
-    <div class="meta label">
-      <slot name="meta" />
+  {wide ? (
+    <slot />
+  ) : (
+    <div class="detail-column">
+      <div class="meta label">
+        <slot name="meta" />
+      </div>
+      <article class="prose mt-12">
+        <slot />
+      </article>
     </div>
-    <article class="prose mt-12">
-      <slot />
-    </article>
-  </div>
+  )}
 </SiteLayout>

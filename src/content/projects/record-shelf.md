@@ -10,13 +10,13 @@ role: Design and development
 stack: [Astro, TypeScript, CSS, Markdown, Playwright]
 links:
   - label: Prototype
-    url: https://example.com/record-shelf/demo/
+    url: https://example.org/record-shelf/demo/
   - label: Source
-    url: https://example.com/record-shelf/source/
+    url: https://example.org/record-shelf/source/
   - label: Sample catalogue
-    url: https://example.com/record-shelf/data/
+    url: https://example.org/record-shelf/data/
   - label: Design notes
-    url: https://example.com/record-shelf/notes/
+    url: https://example.org/record-shelf/notes/
 draft: true
 ---
 

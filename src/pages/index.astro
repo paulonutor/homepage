@@ -3,6 +3,7 @@ import { getEntry } from "astro:content";
 import EntryList from "../components/EntryList.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { getProjects } from "../lib/projects";
+import { getSingleton } from "../lib/singletons";
 import { getWriting } from "../lib/writing";
 import DotHero from "../components/DotHero.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
@@ -13,6 +14,7 @@ if (!meter) throw new Error("Missing the home meter asset");
 
 const writing = (await getWriting()).slice(0, 3);
 const projects = (await getProjects()).slice(0, 3);
+const about = await getSingleton("about");
 ---
 
 <SiteLayout title="Home" description={title} hero={meter}>
@@ -47,17 +49,17 @@ const projects = (await getProjects()).slice(0, 3);
     </p>
   </section>
 
-  <section class="section" aria-labelledby="about">
-    <h2 class="label" id="about">
-      About
-    </h2>
-    <p class="prose">
-      A personal site for writing, projects and things in progress.
-    </p>
-    <p class="mt-6">
-      <a href="/about/">About this site</a>
-    </p>
-  </section>
+  {about && (
+    <section class="section" aria-labelledby="about">
+      <h2 class="label" id="about">
+        About
+      </h2>
+      <p class="prose">{about.data.description}</p>
+      <p class="mt-6">
+        <a href="/about/">About this site</a>
+      </p>
+    </section>
+  )}
 </SiteLayout>
 
 <script>

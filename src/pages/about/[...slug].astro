@@ -1,0 +1,103 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getEntry, render } from "astro:content";
+import DetailLayout from "../../layouts/DetailLayout.astro";
+import { getSingleton } from "../../lib/singletons";
+
+export const getStaticPaths = (async () => {
+  const entry = await getSingleton("about");
+  return entry ? [{ params: { slug: undefined }, props: { entry } }] : [];
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { title, description, draft, skills, timeline, now, elsewhere } =
+  entry.data;
+const { Content } = await render(entry);
+const hero = await getEntry(
+  entry.data.hero ?? { collection: "heroes", id: "kite" },
+);
+if (!hero) throw new Error("Missing the About hero");
+---
+
+<DetailLayout
+  title={title}
+  description={description}
+  hero={hero}
+  noIndex={draft}
+  wide
+>
+  {entry.body?.trim() && (
+    <div class="lead prose">
+      <Content />
+    </div>
+  )}
+
+  {(skills.length > 0 || timeline.length > 0) && (
+    <div class="section cols-2">
+      {skills.length > 0 && (
+        <section class="page-group" aria-labelledby="skills">
+          <h2 id="skills" class="label">
+            Skills
+          </h2>
+          <dl class="skills">
+            {skills.map(({ group, items }) => (
+              <div>
+                <dt>{group}</dt>
+                <dd>{items.join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {timeline.length > 0 && (
+        <section class="page-group" aria-labelledby="timeline">
+          <h2 id="timeline" class="label">
+            Timeline
+          </h2>
+          <ul class="timeline" role="list">
+            {timeline.map(({ period, role, place, note }) => (
+              <li>
+                <span class="label">{period}</span>
+                <div>
+                  <p>
+                    {role}
+                    {place && ` · ${place}`}
+                  </p>
+                  {note && <p class="timeline-note">{note}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p class="label">CV: available later</p>
+        </section>
+      )}
+    </div>
+  )}
+
+  {(now || elsewhere.length > 0) && (
+    <div class="section cols-2">
+      {now && (
+        <section class="page-group" aria-labelledby="now">
+          <h2 id="now" class="label">
+            Now
+          </h2>
+          <p>{now}</p>
+        </section>
+      )}
+      {elsewhere.length > 0 && (
+        <section class="page-group" aria-labelledby="elsewhere">
+          <h2 id="elsewhere" class="label">
+            Elsewhere
+          </h2>
+          <ul class="elsewhere-links" role="list">
+            {elsewhere.map(({ label, url }) => (
+              <li>
+                <a href={url}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )}
+</DetailLayout>

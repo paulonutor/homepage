@@ -7,9 +7,11 @@ const publicSitemap = sitemap({
   filter(url) {
     const { pathname } = new URL(url);
     if (pathname.startsWith("/dev/")) return false;
-    if (!/^\/(writing|projects)\/[^/]+\/$/.test(pathname)) return true;
+    if (!/^\/(?:(?:writing|projects)\/[^/]+|about|work)\/$/.test(pathname)) {
+      return true;
+    }
 
-    // Review builds also have draft routes, marked noindex by DetailLayout.
+    // Detail and singleton drafts are marked noindex in review builds.
     const html = readFileSync(
       new URL(`.${pathname}index.html`, outputDirectory),
       "utf8",

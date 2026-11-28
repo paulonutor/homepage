@@ -197,7 +197,7 @@ test("one keyboard stop per card, then project links in order", async ({
     await expect(link).toBeFocused();
     await expect(link).toHaveAttribute(
       "href",
-      /^https:\/\/example\.com\/record-shelf\//,
+      /^https:\/\/example\.org\/record-shelf\//,
     );
   }
 });
