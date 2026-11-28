@@ -135,7 +135,15 @@ test("code and table scroll independently at 320px and retain keyboard access", 
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto(article);
-  const tableRegion = page.getByRole("region", { name: "Playback behavior" });
+  const tableRegion = page.getByRole("region", { name: "Table", exact: true });
+  await expect(tableRegion.getByRole("table")).toBeVisible();
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withRules(["scrollable-region-focusable"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
   await expect(tableRegion.getByRole("table")).toBeVisible();
   for (const scrollbox of [tableRegion, page.locator(".prose pre")]) {
     await expect(scrollbox).toHaveAttribute("tabindex", "0");
@@ -212,10 +220,19 @@ title: Published test article
 description: A public test summary.
 hero: waveform
 publishedAt: "${date}"
+updatedAt: "2026-03-04"
 draft: false
 ---
 
 This sentence belongs only to the article body.
+
+~~~
+${"fenced ".repeat(220)}
+~~~
+
+    ${"indented ".repeat(220)}
+
+<table><caption>Test <strong>schedule</strong></caption><tr><td>March</td></tr></table>
 `;
     await writeFile(fixture, entry("2026-02-30"));
     let schemaError = "";
@@ -241,6 +258,11 @@ This sentence belongs only to the article body.
     ]);
     expect(routes.sort()).toEqual(["index.html", "published-test-article"]);
     expect(rss).toContain("<description>A public test summary.</description>");
+    expect(rss).toContain("<pubDate>Sat, 28 Feb 2026 00:00:00 GMT</pubDate>");
+    expect(rss).toContain("<dcterms:modified>2026-03-04</dcterms:modified>");
+    expect(rss).toContain(
+      "<lastBuildDate>Wed, 04 Mar 2026 00:00:00 GMT</lastBuildDate>",
+    );
     expect(rss).toContain(
       "https://example.com/writing/published-test-article/",
     );
@@ -250,6 +272,8 @@ This sentence belongs only to the article body.
     );
     expect(home).toContain('href="/writing/published-test-article/"');
     expect(detail).not.toContain('<meta name="robots" content="noindex">');
+    expect(detail).toContain("1 min read");
+    expect(detail).toContain('aria-label="Test schedule"');
     for (const name of await readdir(writing)) {
       const slug = name.slice(0, -3);
       if (name === "published-test-article.md") continue;

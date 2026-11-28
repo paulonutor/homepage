@@ -14,13 +14,15 @@
     "check": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "pretest": "INCLUDE_DRAFTS=1 npm run build",
+    "pretest": "NODE_ENV=test INCLUDE_DRAFTS=1 npm run build",
     "test": "playwright test"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "satteri": "^0.11.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

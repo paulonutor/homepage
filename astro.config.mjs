@@ -1,31 +1,40 @@
 import { readFileSync } from "node:fs";
+import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+import { wrapTables } from "./src/lib/markdown-tables.mjs";
+import { isNoIndexPage } from "./src/lib/robots.mjs";
+
+const site = new URL(process.env.SITE_URL || "https://example.com");
+if (
+  !["http:", "https:"].includes(site.protocol) ||
+  site.href !== `${site.origin}/`
+) {
+  throw new Error("SITE_URL must be an HTTP or HTTPS origin without a path.");
+}
 
 let outputDirectory;
 const publicSitemap = sitemap({
   filter(url) {
     const { pathname } = new URL(url);
     if (pathname.startsWith("/dev/")) return false;
-    if (!/^\/(?:(?:writing|projects)\/[^/]+|about|work)\/$/.test(pathname)) {
-      return true;
-    }
-
-    // Detail and singleton drafts are marked noindex in review builds.
-    const html = readFileSync(
-      new URL(`.${pathname}index.html`, outputDirectory),
-      "utf8",
+    return !isNoIndexPage(
+      readFileSync(new URL(`.${pathname}index.html`, outputDirectory), "utf8"),
     );
-    return !html.includes('<meta name="robots" content="noindex">');
   },
 });
 const writeSitemap = publicSitemap.hooks["astro:build:done"];
 
 export default defineConfig({
-  // Replace this placeholder with the production origin before publishing.
-  site: "https://example.com",
+  site: site.origin,
   output: "static",
   trailingSlash: "always",
+  markdown: {
+    processor: satteri({
+      features: { rawHtml: true },
+      hastPlugins: [wrapTables],
+    }),
+  },
   integrations: [
     {
       ...publicSitemap,
@@ -38,9 +47,18 @@ export default defineConfig({
       },
     },
     {
-      name: "hero-comparison",
+      name: "site-environment",
       hooks: {
         "astro:config:setup": ({ command, injectRoute }) => {
+          if (
+            command === "build" &&
+            process.env.VERCEL_ENV === "production" &&
+            site.hostname === "example.com"
+          ) {
+            throw new Error(
+              "Set SITE_URL to the public origin before building for Vercel production.",
+            );
+          }
           if (command === "dev") {
             injectRoute({
               pattern: "/dev/hero-compare",

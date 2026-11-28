@@ -3,6 +3,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import type { CollectionEntry } from "astro:content";
 import { heroStylesheet } from "../lib/hero-styles";
+import { noIndex as noIndexDirective } from "../lib/robots.mjs";
 import { getSingleton } from "../lib/singletons";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
@@ -64,7 +65,9 @@ const [about, work] = await Promise.all([
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
-    {(isNotFound || noIndex) && <meta name="robots" content="noindex" />}
+    {(isNotFound || noIndex) && (
+      <meta name="robots" content={noIndexDirective} />
+    )}
     <meta property="og:type" content={kind} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />

@@ -42,16 +42,12 @@ The search and format filters should survive a reload and be easy to share. A qu
 
 The default view has no query string. Entering a search adds one, and clearing the search removes it again. Both forms of the address take readers to the same list when the search is empty.
 
-<div class="table-scroll" tabindex="0" role="region" aria-label="Catalogue interaction">
-
 | Action                   | Result                                      | Address change                   |
 | ------------------------ | ------------------------------------------- | -------------------------------- |
 | Open the shelf           | Show the full catalogue                     | Leave the query empty            |
 | Choose one format        | Show matching records and update the count  | Add the format to the query      |
 | Clear the active filters | Restore the full list and keep search focus | Remove the filter parameters     |
 | Follow a record title    | Open the record's details                   | Navigate to the record's address |
-
-</div>
 
 The filters can be read from the current address on load. This example shows the format check.
 

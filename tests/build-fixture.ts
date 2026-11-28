@@ -11,7 +11,7 @@ export async function withBuildFixture(
   verify: (fixture: {
     project: string;
     output: string;
-    build: () => Promise<unknown>;
+    build: (overrides?: NodeJS.ProcessEnv) => Promise<unknown>;
   }) => Promise<void>,
 ) {
   const root = await mkdtemp(join(tmpdir(), `homepage-${name}-`));
@@ -23,6 +23,8 @@ export async function withBuildFixture(
     ASTRO_TELEMETRY_DISABLED: "1",
   };
   delete env.INCLUDE_DRAFTS;
+  delete env.VERCEL_ENV;
+  delete env.SITE_URL;
 
   try {
     await mkdir(project);
@@ -41,10 +43,10 @@ export async function withBuildFixture(
     await verify({
       project,
       output,
-      build: () =>
+      build: (overrides) =>
         run(process.execPath, [astro, "build", "--outDir", output], {
           cwd: project,
-          env,
+          env: { ...env, ...overrides },
         }),
     });
   } finally {

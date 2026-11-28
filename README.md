@@ -40,9 +40,12 @@ becomes the lowercase, hyphenated URL slug. Keep it stable after publication.
 Set `title`, `description` and `publishedAt` in frontmatter. Dates use quoted
 `YYYY-MM-DD` values. Add `updatedAt`, `tags` or a `hero` ID when needed.
 
-For a wide Markdown table, follow the example in
-[Designing for the pause](src/content/writing/designing-for-the-pause.md).
-A named, focusable wrapper lets readers scroll the table with the keyboard.
+Write tables in Markdown. The build adds a focusable scroll region named
+“Table” by default. For a custom name, use an HTML table with a
+`<caption>`. The build uses the caption text as the region name.
+
+Publishing takes effect at build time. An article marked `draft: false`
+appears immediately, even if `publishedAt` is in the future.
 
 ## Projects
 
@@ -94,8 +97,18 @@ appear in navigation when their routes exist. Home's About teaser and the
 footer's Contact link follow the same rule. Contact opens the contact
 section on Work.
 
-RSS publishes summaries of public articles only. Draft pages in review
-builds carry `noindex` and stay out of the sitemap. Use a normal build for
-deployment.
-Replace the placeholder `site` URL in [`astro.config.mjs`](astro.config.mjs)
-before publishing. Canonicals, social URLs, RSS and the sitemap use that origin.
+The build ignores `INCLUDE_DRAFTS` when `VERCEL_ENV=production`. Outside
+Vercel it also ignores the flag when `CI=true` (or `CI=1`) and
+`NODE_ENV=production`. A CI job that needs a local review build for browser
+tests can use `npm test`, which sets `NODE_ENV=test` for that build.
+
+RSS publishes summaries of public articles only. An item's publication date
+stays fixed, and `dcterms:modified` carries `updatedAt` when supplied. The feed's
+`lastBuildDate` uses the latest public publication or update date, or the build
+time when the feed is empty. Draft review pages carry `noindex` and stay out of
+the sitemap.
+
+Set `SITE_URL` to the public HTTP(S) origin in the deployment environment.
+Canonicals, social URLs, RSS and the sitemap share that origin. Local builds
+default to `https://example.com`. A Vercel production build fails while the
+placeholder is configured.

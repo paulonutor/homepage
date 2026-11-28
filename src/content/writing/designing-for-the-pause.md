@@ -35,15 +35,11 @@ A narrow screen makes it easy to miss small changes in color. Two adjacent bars 
 
 A pause belongs to the reader. A scroll or theme change should leave that choice intact. The page can still stop drawing while the illustration is offscreen and can redraw a paused frame in the new palette.
 
-<div class="table-scroll" tabindex="0" role="region" aria-label="Playback behavior">
-
 | Situation              | Illustration               | Playback control             |
 | ---------------------- | -------------------------- | ---------------------------- |
 | First load             | Show the prepared still    | Available when motion starts |
 | Reader presses pause   | Freeze the current frame   | Stays available              |
 | Reduced motion enabled | Restore the prepared still | Hidden while motion is off   |
-
-</div>
 
 ### Resume at the same point
 
