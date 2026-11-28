@@ -113,3 +113,10 @@
 
 - User approved the Phase 5 prototypes: seven pages, light and dark, grid-snapped title panel (2-dot border, 1-cell padding, JS-fitted width capped at 56 cells), theme-specific full-bleed hero art. Known weak spots carried forward: record-player scene secondary shapes, dark kite clouds, soft detail at 48×16. Light/dark default theme still undecided (dark follows `prefers-color-scheme`).
 - Phase 6 (Astro implementation) next: architecture proposal first, no scaffolding before approval.
+
+## Phase 6 architecture approved with changes (2026-11-28)
+
+- **Architecture and dependency list approved** (`ARCHITECTURE.md`: astro, typescript, @astrojs/check, prettier + prettier-plugin-astro, @astrojs/rss, @astrojs/sitemap, @playwright/test + @axe-core/playwright; ffmpeg local-only).
+- **Theme (changed):** for now a manual light/dark toggle (follows the OS setting until the user chooses; choice persisted). Later the user wants to go back to OS setting only, so the toggle must be easy to remove. Hero art must switch with the toggle (not only with `prefers-color-scheme`).
+- **Hero dot size (open):** the user wants to see the dynamic (1/120 of width) variant but leans to a fixed 6 px or 8 px cell. M2 builds a comparison of dynamic, fixed 8 px and fixed 6 px; default fixed 8 px until the user decides.
+- **Process:** user authorised running milestones M1–M5 autonomously (questions only when blocked), stopping after M5. Work happens on branch `phase-6`; no merge to `main`, no push, no deployment. Orchestration: Codex implements, Claude agents review/verify, coordinator integrates. Each milestone still gets checks, screenshots and a cross-review, recorded in PROGRESS.md.
