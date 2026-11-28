@@ -25,3 +25,4 @@
 - **Phase 5 (2026-11-28):** high-fidelity prototypes built in `prototypes/` (7 pages, light and dark, 3 widths; screenshots in `prototypes/screenshots/`), cross-reviewed once by Codex, fixes applied. Awaiting user approval before Phase 6 (Astro).
 
 - **Phase 5 approved (2026-11-28).** Phase 6 started with an architecture proposal (ARCHITECTURE.md draft by Codex, awaiting approval); no Astro scaffolding yet.
+- **Phase 6 (2026-11-28):** ARCHITECTURE.md drafted by Codex (proposal, awaiting approval).
