@@ -23,3 +23,5 @@
 - **Phase 4 closed (2026-11-28):** approved. 3:1 hero set prepared with `lab/prep/prep-assets.sh`; no-JS fallback approach approved. Phase 5 (high-fidelity prototypes) not yet started; waiting for go-ahead and hero asset choice.
 
 - **Phase 5 (2026-11-28):** high-fidelity prototypes built in `prototypes/` (7 pages, light and dark, 3 widths; screenshots in `prototypes/screenshots/`), cross-reviewed once by Codex, fixes applied. Awaiting user approval before Phase 6 (Astro).
+
+- **Phase 5 approved (2026-11-28).** Phase 6 started with an architecture proposal (ARCHITECTURE.md draft by Codex, awaiting approval); no Astro scaffolding yet.

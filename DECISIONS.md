@@ -108,3 +108,8 @@
 - Own assessment from screenshots: both themes read, but subjects are now small (about a quarter of the width), the left of each hero is an empty dot field, and the dark meter reads as a stepped pyramid rather than an equaliser. Weak details per Codex: tonearm at mobile size, yellow meter segments in light mode.
 
 - **Hero art second pass (2026-11-28, proposal, awaiting approval):** full-bleed compositions in light and dark: 30-bar segmented equaliser, edge-to-edge waveform ribbons, turntable scene, kite over hills with a long tail, cassette over a stripe band. Codex checked in Chrome at 1440/768 that panels clear the subjects; identifiable at 120×40 and 48×16 (meter gaps and cassette hubs soften at 48×16). Own assessment from screenshots: much fuller than pass 1; the record-player scene's secondary shapes (orange/blue blobs between speaker and turntable) read as unclear, and dark kite clouds are muddy grey blobs.
+
+## Phase 5 approved (2026-11-28)
+
+- User approved the Phase 5 prototypes: seven pages, light and dark, grid-snapped title panel (2-dot border, 1-cell padding, JS-fitted width capped at 56 cells), theme-specific full-bleed hero art. Known weak spots carried forward: record-player scene secondary shapes, dark kite clouds, soft detail at 48×16. Light/dark default theme still undecided (dark follows `prefers-color-scheme`).
+- Phase 6 (Astro implementation) next: architecture proposal first, no scaffolding before approval.
