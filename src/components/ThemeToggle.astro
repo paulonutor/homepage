@@ -1,69 +1,56 @@
----
-interface Props {
-  placement: "head" | "control";
-}
+<button type="button" class="label theme-toggle" data-theme-toggle hidden>
+  Switch to dark
+</button>
+<script is:inline>
+  (() => {
+    const key = "homepage-theme";
+    const root = document.documentElement;
+    const systemDark = matchMedia("(prefers-color-scheme: dark)");
+    const scheme = document.querySelector('meta[name="color-scheme"]');
+    const themeColors = document.querySelectorAll('meta[name="theme-color"]');
 
-const { placement } = Astro.props;
----
-
-{placement === "head" ? (
-  <script is:inline>
-    (() => {
-      const key = "homepage-theme";
-      const root = document.documentElement;
-      const systemDark = matchMedia("(prefers-color-scheme: dark)");
-      const scheme = document.querySelector('meta[name="color-scheme"]');
-      const themeColors = document.querySelectorAll('meta[name="theme-color"]');
-
-      function apply(choice) {
-        root.dataset.theme = choice;
-        scheme.content = choice;
-        for (const meta of themeColors) {
-          meta.media = meta.dataset.scheme === choice ? "all" : "not all";
-        }
+    function apply(choice) {
+      root.dataset.theme = choice;
+      scheme.content = choice;
+      for (const meta of themeColors) {
+        meta.media = meta.dataset.scheme === choice ? "all" : "not all";
       }
+    }
 
+    try {
+      const choice = localStorage.getItem(key);
+      if (choice === "light" || choice === "dark") apply(choice);
+    } catch {
+      // OS colors still work when storage is unavailable.
+    }
+
+    const button = document.currentScript.previousElementSibling;
+    function updateButton() {
+      const dark = root.dataset.theme
+        ? root.dataset.theme === "dark"
+        : systemDark.matches;
+      button.textContent = dark ? "Switch to light" : "Switch to dark";
+    }
+
+    updateButton();
+    button.hidden = false;
+    systemDark.addEventListener("change", updateButton);
+    button.addEventListener("click", () => {
+      const choice =
+        (root.dataset.theme ?? (systemDark.matches ? "dark" : "light")) ===
+        "dark"
+          ? "light"
+          : "dark";
+      apply(choice);
+      updateButton();
       try {
-        const choice = localStorage.getItem(key);
-        if (choice === "light" || choice === "dark") apply(choice);
+        localStorage.setItem(key, choice);
       } catch {
-        // OS colors still work when storage is unavailable.
+        // The selection still applies to this page.
       }
-
-      document.addEventListener("DOMContentLoaded", () => {
-        const button = document.querySelector("[data-theme-toggle]");
-        function updateButton() {
-          const dark = root.dataset.theme
-            ? root.dataset.theme === "dark"
-            : systemDark.matches;
-          button.textContent = dark ? "Switch to light" : "Switch to dark";
-        }
-
-        updateButton();
-        button.hidden = false;
-        systemDark.addEventListener("change", updateButton);
-        button.addEventListener("click", () => {
-          const choice =
-            (root.dataset.theme ?? (systemDark.matches ? "dark" : "light")) ===
-            "dark"
-              ? "light"
-              : "dark";
-          apply(choice);
-          updateButton();
-          try {
-            localStorage.setItem(key, choice);
-          } catch {
-            // The selection still applies to this page.
-          }
-        });
-      });
-    })();
-  </script>
-) : (
-  <button type="button" class="label theme-toggle" data-theme-toggle hidden>
-    Switch to dark
-  </button>
-)}
+    });
+  })();
+</script>
 
 <style is:global>
   :root[data-theme="light"] {
@@ -75,8 +62,7 @@ const { placement } = Astro.props;
   }
 
   :root[data-theme="light"] [data-theme-img="dark"],
-  :root[data-theme="dark"] [data-theme-img="light"],
-  .theme-toggle[hidden] {
+  :root[data-theme="dark"] [data-theme-img="light"] {
     display: none;
   }
 
@@ -85,9 +71,14 @@ const { placement } = Astro.props;
     display: block;
   }
 
+  .theme-toggle[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+
   .theme-toggle {
     min-block-size: 2.75rem;
-    min-inline-size: 2.75rem;
+    inline-size: 8rem;
     padding-inline: var(--sp-2);
     background: transparent;
     border: 0;

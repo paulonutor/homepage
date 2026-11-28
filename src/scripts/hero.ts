@@ -6,6 +6,7 @@ interface NetworkInformation extends EventTarget {
 }
 
 const frameInterval = 1000 / 30;
+const fadeDuration = 400;
 const sourceWidth = 480;
 const sourceHeight = 160;
 
@@ -119,11 +120,16 @@ function enhanceMeter(hero: HTMLElement) {
     try {
       if (!context || !box || !picture || !button) return;
       paintMeter(context, elapsed / 1000, palette);
-      if (!renderDots(source, width, columns) || canvas.isConnected) return;
+      if (!renderDots(source, width, columns)) return;
 
-      box.append(canvas);
-      picture.style.opacity = "0";
-      button.hidden = false;
+      // The prepared artwork differs from the procedural meter at t=0.
+      const opacity = Math.min(1, elapsed / fadeDuration);
+      canvas.style.opacity = String(opacity);
+      picture.style.opacity = opacity === 1 ? "0" : "1";
+      if (!canvas.isConnected) {
+        box.append(canvas);
+        button.hidden = false;
+      }
     } catch {
       disableEnhancement();
     }
@@ -187,9 +193,11 @@ function enhanceMeter(hero: HTMLElement) {
       syncPlayback();
     });
     intersection.observe(box);
-    if ("ResizeObserver" in window) {
+    if (typeof ResizeObserver === "function") {
       resize = new ResizeObserver(updateSize);
       resize.observe(box);
+    } else {
+      window.addEventListener("resize", updateSize, { signal });
     }
     themeOverride = new MutationObserver(updatePalette);
     themeOverride.observe(document.documentElement, {
@@ -203,12 +211,11 @@ function enhanceMeter(hero: HTMLElement) {
       "click",
       () => {
         paused = !paused;
-        button.textContent = paused ? "Play animation" : "Pause animation";
+        button.setAttribute("aria-pressed", String(paused));
         syncPlayback();
       },
       { signal },
     );
-    window.addEventListener("resize", updateSize, { signal });
     document.addEventListener("visibilitychange", syncPlayback, { signal });
     theme.addEventListener("change", updatePalette, { signal });
     motion.addEventListener("change", syncPlayback, { signal });

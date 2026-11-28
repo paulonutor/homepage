@@ -1,6 +1,7 @@
 ---
 import { getEntry } from "astro:content";
 import DotHero from "../components/DotHero.astro";
+import { heroStyles } from "../lib/hero-styles";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
@@ -30,6 +31,14 @@ if (!meter) throw new Error("Missing the meter asset");
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Hero dot size comparison</title>
+    {sample && (
+      <style
+        is:inline
+        set:html={
+          heroStyles(meter, "fixed-8") + "\n" + heroStyles(meter, "fixed-6")
+        }
+      />
+    )}
   </head>
   <body>
     {sample ? (

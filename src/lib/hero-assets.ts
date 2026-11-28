@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -15,4 +17,19 @@ export function checkGridPng(path: string, columns: number) {
   ) {
     throw new Error(`${path} must be a ${columns}×${rows} PNG`);
   }
+}
+
+const versions = new Map<string, string>();
+
+export function versionedStill(path: string) {
+  let version = versions.get(path);
+  if (!version || import.meta.env.DEV) {
+    version = fingerprint(readFileSync(join("public", path)));
+    versions.set(path, version);
+  }
+  return `${path}?v=${version}`;
+}
+
+export function fingerprint(content: string | Buffer) {
+  return createHash("sha256").update(content).digest("hex").slice(0, 12);
 }

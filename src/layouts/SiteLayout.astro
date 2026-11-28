@@ -1,7 +1,8 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import ThemeToggle from "../components/ThemeToggle.astro";
+import type { CollectionEntry } from "astro:content";
+import { heroStylesheet } from "../lib/hero-styles";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
@@ -13,9 +14,11 @@ interface Props {
   title: string;
   description: string;
   isNotFound?: boolean;
+  hero?: CollectionEntry<"heroes">;
 }
 
-const { title, description, isNotFound = false } = Astro.props;
+const { title, description, isNotFound = false, hero } = Astro.props;
+const heroCss = hero && heroStylesheet(hero);
 const canonical = !isNotFound && new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -37,7 +40,11 @@ const canonical = !isNotFound && new URL(Astro.url.pathname, Astro.site);
       data-scheme="dark"
       media="(prefers-color-scheme: dark)"
     />
-    <ThemeToggle placement="head" />
+    {
+      heroCss && (
+        <link rel="stylesheet" href={`/hero/${heroCss.filename}.css`} />
+      )
+    }
     <title>{title} · Paul</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}

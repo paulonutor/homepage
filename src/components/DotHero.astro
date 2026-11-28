@@ -6,6 +6,7 @@ import {
   maxGridWidth,
 } from "../lib/hero-grid.mjs";
 import DotPicture from "./DotPicture.astro";
+import fitTitle from "../scripts/title.js?raw";
 
 interface Props {
   hero: CollectionEntry<"heroes">;
@@ -47,13 +48,17 @@ const Heading = level === 1 ? "h1" : "h2";
   </div>
   {animated && (
     <div class="hero__controls">
-      <button type="button" class="btn" data-hero-playback hidden>
+      <button
+        type="button"
+        class="btn"
+        data-hero-playback
+        hidden
+        aria-pressed="false"
+      >
         Pause animation
       </button>
     </div>
   )}
 </header>
 
-<script>
-  import "../scripts/title";
-</script>
+<script is:inline set:html={fitTitle} />

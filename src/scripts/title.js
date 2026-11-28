@@ -1,26 +1,24 @@
-for (const hero of document.querySelectorAll<HTMLElement>(".hero-wrap")) {
-  const title = hero.querySelector<HTMLElement>(".hero__title");
-  const box = hero.querySelector<HTMLElement>(".dots-box");
-  if (!title || !box) continue;
-
-  const heading = title;
-  const dots = box;
-  let request = 0;
+// Run as the hero is parsed so the fitted width is available for first paint.
+(() => {
+  const hero = document.currentScript?.previousElementSibling;
+  const heading = hero?.querySelector(".hero__title");
+  const dots = hero?.querySelector(".dots-box");
+  if (!(heading instanceof HTMLElement) || !dots) return;
 
   function fit() {
     heading.style.removeProperty("width");
     delete heading.dataset.belowGrid;
     const cell = parseFloat(getComputedStyle(heading).paddingLeft);
     if (cell <= 0) return;
+
     const range = document.createRange();
     range.selectNodeContents(heading);
     const textWidth = Math.max(
       0,
       ...Array.from(range.getClientRects(), (rect) => rect.width),
     );
-    const cap = heading.getBoundingClientRect().width;
     const fittedWidth = Math.ceil((textWidth + 2 * cell) / cell) * cell;
-    heading.style.width = `${Math.min(cap, fittedWidth)}px`;
+    heading.style.width = `${fittedWidth}px`;
 
     // Long titles or larger user fonts may need the full-width heading.
     if (
@@ -32,13 +30,11 @@ for (const hero of document.querySelectorAll<HTMLElement>(".hero-wrap")) {
     }
   }
 
-  function schedule() {
-    cancelAnimationFrame(request);
-    request = requestAnimationFrame(fit);
+  fit();
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(fit).observe(dots);
+  } else {
+    window.addEventListener("resize", fit);
   }
-
-  if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(dots);
-  window.addEventListener("resize", schedule);
-  void document.fonts.ready.then(schedule);
-  schedule();
-}
+  document.fonts.addEventListener("loadingdone", fit);
+})();

@@ -95,36 +95,36 @@ test("playback, pause, theme repaint and live reduced motion", async ({
     reducedMotion: "no-preference",
   });
   await page.goto("/");
-  const pause = page.getByRole("button", { name: "Pause animation" });
-  const play = page.getByRole("button", { name: "Play animation" });
+  const playback = page.getByRole("button", { name: "Pause animation" });
   const title = page.getByRole("heading", { level: 1 });
   const canvas = page.locator(".dots-box canvas");
 
-  await expect(pause).toBeVisible();
+  await expect(playback).toHaveAttribute("aria-pressed", "false");
   const first = await canvasFrame(page);
   await expect.poll(() => canvasFrame(page)).not.toBe(first);
 
-  await pause.click();
+  await playback.click();
+  await expect(playback).toHaveAttribute("aria-pressed", "true");
   const pausedFrame = await canvasFrame(page);
   await page.waitForTimeout(180);
   expect(await canvasFrame(page)).toBe(pausedFrame);
 
   await page.getByRole("button", { name: "Switch to dark" }).click();
   await expect.poll(() => canvasFrame(page)).not.toBe(pausedFrame);
-  await expect(play).toBeVisible();
-  await play.focus();
+  await expect(playback).toHaveAttribute("aria-pressed", "true");
+  await playback.focus();
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(canvas).toHaveCount(0);
-  await expect(play).toBeHidden();
+  await expect(playback).toBeHidden();
   await expect(title).toBeFocused();
   await expect(page.locator('.dots-box [data-theme-img="dark"]')).toBeVisible();
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(play).toBeVisible();
+  await expect(playback).toHaveAttribute("aria-pressed", "true");
   const restoredFrame = await canvasFrame(page);
-  await play.click();
-  await expect(pause).toBeVisible();
+  await playback.click();
+  await expect(playback).toHaveAttribute("aria-pressed", "false");
   await expect.poll(() => canvasFrame(page)).not.toBe(restoredFrame);
 });
 
@@ -251,15 +251,24 @@ test("a fixed hero only fetches the still for the active theme and grid", async 
     if (file.startsWith("/hero/meter-") && file.endsWith(".png"))
       requests.push(file);
   });
-  const light = page.waitForResponse((response) =>
-    response.url().endsWith("/hero/meter-light-39x13.png"),
+  const light = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/hero/meter-light-39x13.png",
   );
   await page.goto("/");
+  const stylesheet = page.locator('head link[href^="/hero/meter."]');
+  await expect(stylesheet).toHaveAttribute("href", /meter\.[a-f0-9]{12}\.css$/);
+  const css = await page.request.get((await stylesheet.getAttribute("href"))!);
+  expect(await css.text()).not.toContain("fixed-6");
   expect((await light).ok()).toBe(true);
+  expect(new URL((await light).url()).searchParams.get("v")).toMatch(
+    /^[a-f0-9]{12}$/,
+  );
   expect(requests).toEqual(["/hero/meter-light-39x13.png"]);
 
-  const dark = page.waitForResponse((response) =>
-    response.url().endsWith("/hero/meter-dark-39x13.png"),
+  const dark = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/hero/meter-dark-39x13.png",
   );
   await page.getByRole("button", { name: "Switch to dark" }).click();
   expect((await dark).ok()).toBe(true);
@@ -268,3 +277,147 @@ test("a fixed hero only fetches the still for the active theme and grid", async 
     "/hero/meter-dark-39x13.png",
   ]);
 });
+
+for (const width of [375, 768, 1440]) {
+  test(`Home cold-load CLS at ${width}px with delayed fonts`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route("**/*.woff2", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 650));
+      await route.continue();
+    });
+    await page.addInitScript(() => {
+      const result = { cls: 0, start: 0, last: 0, total: 0 };
+      Object.assign(window, { homepageLayoutShift: result });
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as (PerformanceEntry & {
+          hadRecentInput: boolean;
+          value: number;
+        })[]) {
+          if (entry.hadRecentInput) continue;
+          if (
+            entry.startTime - result.last > 1000 ||
+            entry.startTime - result.start > 5000
+          ) {
+            result.start = entry.startTime;
+            result.total = 0;
+          }
+          result.total += entry.value;
+          result.last = entry.startTime;
+          result.cls = Math.max(result.cls, result.total);
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+
+    await page.goto("/");
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+    const { cls } = await page.evaluate(
+      () =>
+        (window as unknown as { homepageLayoutShift: { cls: number } })
+          .homepageLayoutShift,
+    );
+    await testInfo.attach("CLS", {
+      body: String(cls),
+      contentType: "text/plain",
+    });
+    expect(cls).toBeLessThan(0.01);
+  });
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the first ${colorScheme} meter frame fades in over the still`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ colorScheme });
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        const canvas =
+          document.querySelector<HTMLCanvasElement>(".dots-box canvas");
+        if (!canvas) return;
+        observer.disconnect();
+        const still = document.querySelector<HTMLElement>(
+          ".dots-box [data-theme-img]",
+        )!;
+        const visibleStill = still.parentElement!.querySelector<HTMLElement>(
+          `[data-theme-img="${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"}"]`,
+        )!;
+        Object.assign(window, {
+          firstMeterFrame: {
+            canvas: canvas.toDataURL(),
+            canvasOpacity: Number(getComputedStyle(canvas).opacity),
+            still: getComputedStyle(visibleStill).backgroundImage.slice(5, -2),
+            stillOpacity: Number(
+              getComputedStyle(visibleStill.parentElement!).opacity,
+            ),
+          },
+        });
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    });
+
+    await page.goto("/");
+    const canvas = page.locator(".dots-box canvas");
+    await expect(canvas).toHaveCount(1);
+    const comparison = await page.evaluate(async () => {
+      const frame = (
+        window as unknown as {
+          firstMeterFrame: {
+            canvas: string;
+            canvasOpacity: number;
+            still: string;
+            stillOpacity: number;
+          };
+        }
+      ).firstMeterFrame;
+      const load = async (url: string) => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const sample = document.createElement("canvas");
+        sample.width = image.width;
+        sample.height = image.height;
+        const context = sample.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        return {
+          width: image.width,
+          height: image.height,
+          data: context.getImageData(0, 0, image.width, image.height).data,
+        };
+      };
+      const [still, painted] = await Promise.all([
+        load(frame.still),
+        load(frame.canvas),
+      ]);
+      let difference = 0;
+      for (let row = 0; row < still.height; row++) {
+        for (let column = 0; column < still.width; column++) {
+          const x = Math.floor(((column + 0.5) * painted.width) / still.width);
+          const y = Math.floor(((row + 0.5) * painted.height) / still.height);
+          for (let channel = 0; channel < 3; channel++) {
+            difference += Math.abs(
+              still.data[4 * (row * still.width + column) + channel] -
+                painted.data[4 * (y * painted.width + x) + channel],
+            );
+          }
+        }
+      }
+      return {
+        canvasOpacity: frame.canvasOpacity,
+        stillOpacity: frame.stillOpacity,
+        meanChannelDifference: difference / (3 * still.width * still.height),
+      };
+    });
+    await testInfo.attach("First frame comparison", {
+      body: JSON.stringify(comparison),
+      contentType: "application/json",
+    });
+    expect(comparison.canvasOpacity).toBe(0);
+    expect(comparison.stillOpacity).toBe(1);
+    await expect(canvas).toHaveCSS("opacity", "1");
+  });
+}

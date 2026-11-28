@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { versionedStill } from "../lib/hero-assets";
 
 interface Props {
   hero: CollectionEntry<"heroes">;
@@ -12,7 +13,6 @@ const { id, data } = hero;
 const themes = ["light", "dark"] as const;
 ---
 
-{fixed && <link rel="stylesheet" href={`/hero/${id}.css`} />}
 <div
   class:list={["dot-picture", `dot-picture--${size}`]}
   data-hero-id={id}
@@ -25,13 +25,15 @@ const themes = ["light", "dark"] as const;
       <div
         class="dot-picture__still"
         data-theme-img={theme}
-        style={`--wide-still: url("${data[theme].wide}")`}
+        style={`--wide-still: url("${versionedStill(data[theme].wide)}")`}
       />
     ) : (
       <img
         class="dot-picture__still"
         data-theme-img={theme}
-        src={size === "card" ? data[theme].compact : data[theme].wide}
+        src={versionedStill(
+          size === "card" ? data[theme].compact : data[theme].wide,
+        )}
         width={size === "card" ? 48 : 120}
         height={size === "card" ? 16 : 40}
         alt=""

@@ -19,6 +19,7 @@ export function createDotRenderer(canvas: HTMLCanvasElement) {
     if (sample.width !== columns) sample.width = columns;
     if (sample.height !== rows) sample.height = rows;
 
+    sampler.imageSmoothingQuality = "high";
     sampler.drawImage(source, 0, 0, columns, rows);
     const { data } = sampler.getImageData(0, 0, columns, rows);
     output.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);

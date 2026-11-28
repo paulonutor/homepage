@@ -4,12 +4,6 @@
   container-type: inline-size;
   max-inline-size: var(--fixed-limit, none);
 }
-.hero-wrap[data-cell="fixed-8"] {
-  container-name: fixed-8;
-}
-.hero-wrap[data-cell="fixed-6"] {
-  container-name: fixed-6;
-}
 .hero__body {
   --cell: calc(100cqw / 120);
   position: relative;
@@ -24,32 +18,6 @@
   --tile-height: calc(100% / 40);
   aspect-ratio: 3 / 1;
 }
-@supports (width: round(down, 100cqw, 24px)) {
-  @container fixed-8 (min-width: 24px) {
-    .hero__body {
-      --cell: var(--fixed-cell);
-    }
-    .dot-picture--hero {
-      --tile-width: var(--fixed-cell);
-      --tile-height: var(--fixed-cell);
-    }
-    :is(.dots-box, .hero__controls) {
-      inline-size: round(down, 100cqw, calc(3 * var(--fixed-cell)));
-    }
-  }
-  @container fixed-6 (min-width: 18px) {
-    .hero__body {
-      --cell: var(--fixed-cell);
-    }
-    .dot-picture--hero {
-      --tile-width: var(--fixed-cell);
-      --tile-height: var(--fixed-cell);
-    }
-    :is(.dots-box, .hero__controls) {
-      inline-size: round(down, 100cqw, calc(3 * var(--fixed-cell)));
-    }
-  }
-}
 .dot-picture--hero {
   position: absolute;
   inset: 0;
@@ -59,6 +27,7 @@
   --tile-height: calc(100% / 16);
 }
 .dot-picture__still {
+  background-image: var(--wide-still, none);
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -89,8 +58,6 @@
 }
 .hero__title {
   margin-block-start: var(--sp-8);
-  font-size: clamp(var(--s3), 5vw, var(--s4));
-  line-height: 3rem;
   overflow-wrap: anywhere;
 }
 .hero__controls {
@@ -121,14 +88,17 @@
       background: var(--bg);
       padding: var(--cell);
       line-height: round(nearest, 3rem, var(--cell));
-      width: min(
+      --title-cap: min(
         calc(var(--cell) * 56),
         round(down, calc(100cqw - var(--cell) * 6), var(--cell))
       );
+      width: fit-content;
+      max-width: var(--title-cap);
     }
     .hero__title[data-below-grid] {
       grid-area: 2 / 1;
       width: auto;
+      max-width: none;
       padding: 0;
       margin: var(--sp-8) 0 0;
     }
@@ -152,7 +122,8 @@
   background: var(--ink);
   color: var(--bg);
 }
-.btn--chip {
+.btn--chip,
+.hero__controls .btn[aria-pressed="true"] {
   background: var(--chip);
   color: var(--chip-ink);
   border-color: var(--chip);
