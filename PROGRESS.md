@@ -74,3 +74,31 @@ from the production build. The final dot size is open for review.
   consistent 48-column mask, and the About teaser follows Projects.
 - Safari, Firefox, screen readers, physical devices and on-device animation
   performance remain unverified. M3 is outside this milestone.
+
+## Phase 6 review fixes and M3 implemented (2026-11-28)
+
+- The hero and theme review fixes landed on `phase-6`. Chromium measured
+  Home CLS of 0 at 375, 768 and 1440 px with a 650 ms delay on font requests.
+  At 1440 px, the first raw canvas frame differed from the corresponding still
+  by a mean of 4.24 RGB levels per channel in light and 2.81 in dark, sampled
+  at dot centers on a 0–255 scale. The first displayed frame keeps the still
+  fully visible. The canvas fades in over 400 ms. The dev comparison's
+  dynamic, fixed 8 px and fixed 6 px grids were checked at 320, 375, 768 and
+  1440 px in both themes.
+- Writing now has a dated index, five draft articles and a shared detail
+  layout. Passed `npm run check`, `npm run format:check`, `npm run build` and
+  all 54 Playwright tests. Axe found zero violations on Writing and the long
+  article in both themes. Tests checked the 66ch measure, keyboard scrolling
+  for code and tables at 320 px, and XML parsing. An isolated production
+  build rejected an invalid date and then included a published fixture while
+  excluding the five drafts from public routes, Home, RSS and the sitemap.
+- [Review screenshots](docs/screenshots/) show Writing and the long article
+  in both themes at 1440, 768 and 375 px. Compared with the [Writing light
+  prototype](prototypes/screenshots/writing-light.png) and the [article dark
+  prototype](prototypes/screenshots/article-dark.png), the waveform, list
+  rhythm, and centered prose carry over. The fixed 8 px crop-free grid is
+  slightly narrower and the longer article title wraps to two lines. Metadata
+  aligns to the prose and wraps on mobile. The article adds a figure, table
+  and code sample to the prototype's short prose.
+- Coordinator visual approval, Safari, Firefox, screen readers, physical
+  devices and hosting remain unverified. M4 has not started.

@@ -26,7 +26,18 @@ grids round down in groups of three columns to keep an exact 3:1 ratio. Cards
 use a 48 × 16 source and a matching fluid mask.
 
 At 36rem and up, the title panel sits two cells from the left and bottom
-edges, with one cell of padding and a 56-cell width cap. The title script
-fits the panel to the text and gives unusually long headings a row below
-the dots. Below 36rem every title goes below the dots. Animated heroes reserve
-44 px for the native playback button below the hero.
+edges, with one cell of padding and a 56-cell width cap. CSS starts with an
+intrinsic width. An inline title script snaps that width to the grid before
+first paint and gives unusually long headings a row below the dots. Below
+36rem every title goes below the dots. Animated heroes reserve 44 px for
+the playback button. Its name stays “Pause animation” and a pressed button
+means the reader has paused motion. The still stays visible as the canvas
+fades in over 400 ms.
+
+## Writing
+
+Writing and article pages use the waveform hero. The index lists dates,
+titles and excerpts, with dates stacked above titles on small screens.
+Articles center the metadata and prose on the same 66ch measure. Narrow
+screens use the available width inside the shared gutters. Code blocks and
+wide tables scroll within that measure and are reachable by keyboard.

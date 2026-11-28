@@ -184,3 +184,25 @@ other theme only when switched.
 
 Cards use the approved 48 × 16 still in each theme. The image and mask scale
 together. Draft titles have no detail links until their routes exist.
+
+## Phase 6 M1 and M2 review fixes (2026-11-28)
+
+- The playback toggle keeps the name “Pause animation.” Pressed means paused.
+  The procedural art differs from the still, so the first canvas frame starts
+  transparent and the transition takes 400 ms of playback.
+- Pages load a content-hashed stylesheet for the configured hero size in the
+  head. The still URLs carry hashes of the PNG bytes. Fixed 6 px and dynamic
+  layouts remain available in the development comparison.
+- Fit and snap the panel during parsing, then refit after font and size changes.
+  The theme control reserves the same width for either label and lives in the
+  header as a single removable component.
+
+## Phase 6 M3 writing (2026-11-28)
+
+- Markdown filenames supply stable article routes. Entries are drafts by
+  default. Development and opt-in review builds include them in the index,
+  detail routes and Home list. The feed and sitemap omit drafts in every build.
+- Use the shared detail layout for the hero, metadata and centered prose.
+  Estimate reading time at build time using 220 words per minute.
+- Canonicals, social URLs, RSS and the sitemap share the configured origin.
+  The origin is still a placeholder. Share images remain open.
