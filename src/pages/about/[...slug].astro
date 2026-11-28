@@ -54,16 +54,18 @@ if (!hero) throw new Error("Missing the About hero");
           <h2 id="timeline" class="label">
             Timeline
           </h2>
-          <ul class="timeline" role="list">
+          <ul class="timeline">
             {timeline.map(({ period, role, place, note }) => (
               <li>
-                <span class="label">{period}</span>
-                <div>
-                  <p>
-                    {role}
-                    {place && ` · ${place}`}
-                  </p>
-                  {note && <p class="timeline-note">{note}</p>}
+                <div class="timeline-entry">
+                  <span class="label">{period}</span>
+                  <div>
+                    <p>
+                      {role}
+                      {place && ` · ${place}`}
+                    </p>
+                    {note && <p class="timeline-note">{note}</p>}
+                  </div>
                 </div>
               </li>
             ))}
@@ -89,7 +91,7 @@ if (!hero) throw new Error("Missing the About hero");
           <h2 id="elsewhere" class="label">
             Elsewhere
           </h2>
-          <ul class="elsewhere-links" role="list">
+          <ul class="elsewhere-links">
             {elsewhere.map(({ label, url }) => (
               <li>
                 <a href={url}>{label}</a>

@@ -33,7 +33,7 @@ if (!hero) throw new Error(`Missing the hero for ${entry.id}`);
     {data.year && <span>{data.year}</span>}
     {data.role && <span>{data.role}</span>}
     {data.stack.length > 0 && (
-      <ul class="project-meta-list" aria-label="Stack" role="list">
+      <ul class="project-meta-list" aria-label="Stack">
         {data.stack.map((technology) => (
           <li>{technology}</li>
         ))}
@@ -43,7 +43,6 @@ if (!hero) throw new Error(`Missing the hero for ${entry.id}`);
       <ul
         class="project-meta-list project-meta-links"
         aria-label="Project links"
-        role="list"
       >
         {data.links.map(({ label, url }) => (
           <li>

@@ -1,9 +1,13 @@
+/* Keep native list items and their semantics in WebKit. */
+:is(.project-meta-list, .timeline, .elsewhere-links) {
+  list-style-type: "";
+  padding: 0;
+}
+
 .project-meta-list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-1) var(--sp-3);
-  list-style: none;
-  padding: 0;
 }
 
 .project-meta-links {
@@ -34,12 +38,7 @@
   color: var(--muted);
 }
 
-.timeline {
-  list-style: none;
-  padding: 0;
-}
-
-.timeline li {
+.timeline-entry {
   display: grid;
   grid-template-columns: min(40%, calc(var(--u) * 24)) 1fr;
   gap: var(--sp-3);
@@ -51,8 +50,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2) var(--sp-6);
-  list-style: none;
-  padding: 0;
 }
 
 .service p {

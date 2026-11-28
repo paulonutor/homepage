@@ -232,3 +232,22 @@ together. Draft titles have no detail links until their routes exist.
   authored order and omit drafts in every build. Contact links to the Work
   section. It displays an email only when supplied. About displays the CV
   roadmap as plain text pending a separate CV decision.
+
+## Phase 6 M3–M5 review fixes (2026-11-28)
+
+- The Astro hero uses a native action button labelled “Pause animation” while
+  playing and “Play animation” while paused. This supersedes Phase 5's
+  stable-name decision. The name tells the reader what pressing the button
+  will do, following the WAI-ARIA pattern for starting and stopping automatic
+  motion. [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
+- Production Vercel builds require a public `SITE_URL` and ignore
+  `INCLUDE_DRAFTS`. Production CI builds outside Vercel also ignore it. A
+  future `publishedAt` is display metadata and takes effect immediately when
+  an article is marked as published and the site is rebuilt.
+- Markdown builds add named, keyboard-focusable table scroll regions. Astro's
+  existing Sätteri packages are declared directly for Markdown processing and
+  sitemap filtering. The sitemap reads the same robots directive the
+  layout emits.
+- All current entries are drafts. A production build has empty Writing and
+  Projects indexes and an RSS feed with no items. See the deployment checklist
+  in [PROGRESS.md](PROGRESS.md#before-production-deployment).

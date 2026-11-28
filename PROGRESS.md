@@ -151,3 +151,31 @@ from the production build. The final dot size is open for review.
 - Coordinator review and final content approval are pending. Safari,
   Firefox, screen readers and physical devices were outside this check.
   M6 is pending.
+
+## Phase 6 M3–M5 review fixes (2026-11-28)
+
+- Astro checks, formatting, the normal and draft-review builds, and all 78
+  Chromium Playwright tests passed. Isolated builds exercised the production
+  Vercel origin guard and draft filtering for both Vercel and production CI.
+- The 320 px article table passed axe's focusable scroll region check and
+  scrolled by keyboard without page overflow. Chromium and WebKit measured
+  the footer divider flush with the content edges at 768 and 1440 px.
+  Screen-reader output and hosted deployment remain unverified.
+
+## Before production deployment
+
+The current Writing and Projects entries and the About and Work pages are
+all drafts. The production build has empty Writing and Projects indexes, an
+RSS feed with no items, and no About or Work routes.
+
+- Provide real article and project content and final About and Work copy.
+  Mark each entry ready for public use with `draft: false`.
+- Supply the public origin for `SITE_URL` and the public contact email.
+- Confirm the Work navigation label.
+- Pick the final hero grid size from fixed 8 px, fixed 6 px and dynamic.
+- Confirm the font licence review. Exact Fontsource binaries, revisions and
+  OFL notices are documented in [Font licenses](public/fonts/LICENSES.md).
+- Confirm the AI artwork provenance and permission for public use, or supply
+  replacement artwork. The [hero notes](public/hero/README.md) document the
+  masters and derivatives.
+- Confirm the default theme and whether the manual theme toggle ships.

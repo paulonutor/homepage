@@ -62,13 +62,21 @@ main {
   margin-block-end: var(--sp-4);
 }
 .site-footer {
-  border-block-start: 1px solid var(--line);
-  padding-block: var(--sp-8);
+  position: relative;
+  padding-block-start: calc(var(--sp-8) + 1px);
+  padding-block-end: var(--sp-8);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sp-3);
+}
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--gutter);
+  border-block-start: 1px solid var(--line);
 }
 .site-footer__links {
   display: flex;

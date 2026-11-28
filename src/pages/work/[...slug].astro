@@ -29,10 +29,11 @@ const hero = await getEntry(
 if (!hero) throw new Error("Missing the Work hero");
 
 const isPublished = publishingFilter("published");
+const projectIds = new Set(selectedProjects.map(({ id }) => id));
 const projects = await Promise.all(
-  selectedProjects.map(async (reference) => {
-    const project = await getEntry(reference);
-    if (!project) throw new Error(`Missing selected project: ${reference.id}`);
+  Array.from(projectIds, async (id) => {
+    const project = await getEntry("projects", id);
+    if (!project) throw new Error(`Missing selected project: ${id}`);
     return project;
   }),
 );

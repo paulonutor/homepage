@@ -18,7 +18,8 @@ export const defaultProjectHero = {
 export async function getProjects() {
   const entries = await getCollection("projects", publishingFilter());
   return entries.sort(
-    (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+    (a, b) =>
+      a.data.order - b.data.order || (a.id === b.id ? 0 : a.id < b.id ? -1 : 1),
   );
 }
 

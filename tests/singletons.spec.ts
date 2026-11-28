@@ -207,7 +207,7 @@ test("published singletons render cleanly with optional fields omitted", async (
   );
 });
 
-test("public Work cards follow the authored order and skip drafts before the contact stop", async ({
+test("public Work cards follow the authored order and skip duplicates and drafts", async ({
   page,
 }) => {
   await withBuildFixture(
@@ -222,7 +222,7 @@ test("public Work cards follow the authored order and skip drafts before the con
             .replace("draft: true", "draft: false")
             .replace(
               "selectedProjects: [record-shelf, waveform-trimmer]",
-              "selectedProjects: [kite-notebook, record-shelf, level-meter]\ncontact: owner@example.org",
+              "selectedProjects: [kite-notebook, record-shelf, level-meter, kite-notebook]\ncontact: owner@example.org",
             ),
         ),
         ...["level-meter", "kite-notebook"].map(async (slug) => {
