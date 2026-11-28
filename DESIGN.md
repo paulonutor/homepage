@@ -53,3 +53,14 @@ whole card.
 Project details share the article's 66ch column. The status, year, role and
 stack wrap in the metadata strip. Project links wrap on their own row within
 that strip. Missing optional fields leave no empty slots.
+
+## About and Work
+
+About uses the kite hero. Skills and Timeline share a row, as do Now and
+Elsewhere. The pairs stack in reading order on narrow screens. The timeline
+aligns dates against roles and puts any notes beneath the role.
+
+Work uses the cassette hero. Services and selected project cards use the
+two-column grid and stack on narrow screens. The process and contact text
+use the reading measure. The footer Contact link goes to the Work contact
+section when Work is available.

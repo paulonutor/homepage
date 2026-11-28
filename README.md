@@ -1,7 +1,6 @@
 # Paul’s personal site
 
-A static Astro site for writing, projects, About and Work. Home, Writing
-and Projects are implemented. About and Work still use placeholder templates.
+A static Astro site for writing, projects, About and Work.
 
 ## Local development
 
@@ -59,18 +58,44 @@ player unless you set `hero` to another hero ID. Set `cardHero` to choose
 different artwork for the cards. See [Record shelf](src/content/projects/record-shelf.md)
 for a full example and replace its placeholder URLs before publishing.
 
+## About and Work
+
+Edit [About](src/content/about/about.md) and [Work](src/content/work/work.md)
+in place. Each file supplies one page. Set `title` and `description` in
+frontmatter and write the introduction in the Markdown body.
+
+- About accepts `skills` groups with `group` and `items`, `timeline` entries
+  with `period` and `role`, and optional `place` and `note` on each timeline
+  entry. Add a `now` note and `elsewhere` links with a `label` and `url`.
+  Elsewhere URLs can be site paths or HTTP or HTTPS URLs.
+- Work accepts `services` with a `title` and `description`, plus `process`,
+  `availability` and a public email address in `contact`. With no email,
+  the contact section displays a short placeholder. List project slugs in
+  `selectedProjects` in display order. Work shows published projects
+  only, including in review builds.
+
+Set `hero` to an ID from [the hero manifest](src/content/heroes/stills.json)
+to use its light and dark artwork. About defaults to `kite` and Work
+defaults to `cassette`. Empty optional sections are omitted.
+
 ## Publishing
 
-Articles and projects default to drafts. Set `draft: false` to publish.
-`npm run dev` shows drafts. To review them in a static build, run:
+Articles, projects, About and Work default to drafts. Set `draft: false`
+once real content is ready to publish. `npm run dev` shows drafts. To
+review them in a static build, run:
 
 ```sh
 INCLUDE_DRAFTS=1 npm run build
 npm run preview
 ```
 
-A normal `npm run build` omits draft routes and list entries. RSS publishes
-summaries of public articles only. Draft detail pages in review builds carry
-`noindex` and are excluded from the sitemap. Use a normal build for deployment.
+A normal `npm run build` omits draft routes and list entries. About and Work
+appear in navigation when their routes exist. Home's About teaser and the
+footer's Contact link follow the same rule. Contact opens the contact
+section on Work.
+
+RSS publishes summaries of public articles only. Draft pages in review
+builds carry `noindex` and stay out of the sitemap. Use a normal build for
+deployment.
 Replace the placeholder `site` URL in [`astro.config.mjs`](astro.config.mjs)
 before publishing. Canonicals, social URLs, RSS and the sitemap use that origin.

@@ -124,3 +124,30 @@ from the production build. The final dot size is open for review.
   and gives project links a row of their own.
 - Coordinator visual review, Safari, Firefox, screen readers and physical
   devices remain unverified. M5 is pending.
+
+## Phase 6 M5 implemented (2026-11-28)
+
+- About and Work render from draft Markdown singletons with the kite and
+  cassette heroes. Production omits both drafts and links to them. Review
+  builds include them with `noindex` and keep them out of the sitemap.
+  Work shows published project references in the authored order and uses
+  plain contact text until an email is supplied.
+- Passed `npm run check`, `npm run format:check`, both production and
+  `INCLUDE_DRAFTS=1` builds, and all 75 Playwright tests. Axe found zero
+  violations on About and Work in either theme. Chromium checked hero
+  snapping and reflow at 320, 375, 768 and 1440 px, and keyboard order
+  through the About links and Work cards and contact. Isolated builds
+  checked optional fields, draft exclusion and the sitemap. The link check
+  covered built HTML, RSS and sitemap links in both builds. Sample project
+  URLs use the reserved `example.org` domain to distinguish them from the
+  configured site origin.
+- The [M5 screenshots](docs/screenshots/) cover 1440, 768 and 375 px in both
+  themes. The [About](prototypes/screenshots/about-light.png) and
+  [Work](prototypes/screenshots/work-dark.png) prototypes carry over their
+  hero artwork and two-column groups. The fixed 8 px grid is coarser on
+  mobile. About uses plain CV text and live Writing and RSS links. Work
+  omits the prototype's sample cards because the selected projects are
+  drafts, and shows a contact placeholder in place of the sample email.
+- Coordinator review and final content approval are pending. Safari,
+  Firefox, screen readers and physical devices were outside this check.
+  M6 is pending.

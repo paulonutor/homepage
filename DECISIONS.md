@@ -218,3 +218,17 @@ together. Draft titles have no detail links until their routes exist.
 - Extend the article metadata strip with project status and optional year,
   role, stack and links. The title link covers the card and supplies its
   single keyboard stop.
+
+## Phase 6 M5 About and Work (2026-11-28)
+
+- About and Work each read one Markdown entry. The introduction lives in
+  the body and optional structured fields live in frontmatter. Both use
+  the wide variant of the shared detail layout.
+- Prerender each singleton from a rest-parameter route that emits only the
+  index path when the entry is visible. Navigation, the Home teaser and
+  footer Contact follow that visibility. Draft review pages carry
+  `noindex` and stay out of the sitemap.
+- Keep the Work navigation label. Show selected project references in the
+  authored order and omit drafts in every build. Contact links to the Work
+  section. It displays an email only when supplied. About displays the CV
+  roadmap as plain text pending a separate CV decision.
