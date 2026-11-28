@@ -1,0 +1,41 @@
+.project-body {
+  margin-block-start: var(--sp-12);
+}
+
+.project-body .prose {
+  margin-inline: auto;
+}
+
+.page-group > * + * {
+  margin-block-start: var(--sp-3);
+}
+
+.skills div + div {
+  margin-block-start: var(--sp-3);
+}
+
+.skills dt {
+  font-weight: 600;
+}
+
+.skills dd,
+.service p {
+  color: var(--muted);
+}
+
+.timeline {
+  list-style: none;
+  padding: 0;
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: min(40%, calc(var(--u) * 24)) 1fr;
+  gap: var(--sp-3);
+  padding-block: var(--sp-2);
+  border-block-start: thin solid var(--line);
+}
+
+.service p {
+  margin-block-start: var(--sp-2);
+}

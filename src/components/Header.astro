@@ -1,0 +1,42 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/writing/", label: "Writing" },
+  { href: "/projects/", label: "Projects" },
+  { href: "/about/", label: "About" },
+  { href: "/work/", label: "Work" },
+];
+
+const pathname = Astro.url.pathname.replace(/\/?$/, "/");
+---
+
+<header class="container site-header">
+  <div class="site-header__identity">
+    <a class="brand" href="/">
+      Paul
+    </a>
+    <ThemeToggle placement="control" />
+  </div>
+  <nav class="site-nav label" aria-label="Main">
+    <ul>
+      {links.map(({ href, label }) => {
+        const exact = href === pathname;
+        const withinSection =
+          href !== "/" && !exact && pathname.startsWith(href);
+        return (
+          <li>
+            <a
+              href={href}
+              aria-current={exact ? "page" : undefined}
+              class:list={{ "is-current-section": withinSection }}
+            >
+              {label}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+</header>

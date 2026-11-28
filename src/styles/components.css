@@ -1,0 +1,213 @@
+/* Render two hero <picture> elements with data-theme-img="light" and "dark".
+   Each picture handles its own size sources. ThemeToggle overrides visibility for a saved choice. */
+[data-theme-img="dark"] {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme-img="light"] {
+    display: none;
+  }
+  [data-theme-img="dark"] {
+    display: block;
+  }
+}
+
+/* Note: the 120-px still is stretched over a grid of floor(width / cell) columns, so dot and pixel grids drift slightly below the full width (nearest-neighbour sampling). Acceptable for the prototype; the build can emit stills per column count. */
+/* ---- Dot hero: fixed 3:1, one dot cell = 0.5rem; title in a knocked-out panel (>= 36rem), below the dots on small screens ---- */
+.hero-wrap {
+  position: relative;
+  container-type: inline-size;
+}
+/* Grid snapping: width and height are whole multiples of the dot cell (about 3:1), so the mask grid ends exactly at every edge and the title panel can sit on it. */
+.dots,
+.hero-wrap .dots-box {
+  width: round(down, 100cqw, var(--cell));
+  height: round(down, calc(round(down, 100cqw, var(--cell)) / 3), var(--cell));
+}
+.dots {
+  display: block;
+  aspect-ratio: 3 / 1;
+  position: relative;
+  background: var(--unlit);
+  -webkit-mask-image: radial-gradient(circle, #000 0 62%, transparent 64%);
+  mask-image: radial-gradient(circle, #000 0 62%, transparent 64%);
+  -webkit-mask-size: var(--cell) var(--cell);
+  mask-size: var(--cell) var(--cell);
+}
+img.dots {
+  height: auto;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.hero-wrap .dots-box {
+  position: relative;
+}
+.hero-wrap canvas.dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.hero__title {
+  margin-block-start: var(--sp-8);
+}
+/* Controls sit below the dots at every width (no overlap with the title panel). Space is reserved on animated heroes to avoid layout shift. */
+.hero__controls {
+  display: flex;
+  justify-content: flex-end;
+}
+[data-hero-anim] .hero__controls {
+  min-height: 2.75rem;
+  margin-block-start: var(--sp-2);
+}
+@media (min-width: 36rem) {
+  /* Panel: 2 dot cells from the left and bottom edges (2 dots visible around it), padding = 1 cell so text aligns with the dots.
+     Width is fixed at 56 cells (28 rem, text wraps at 54 cells, about 22 characters per line) or less on narrow screens, always whole cells.
+     Line height is 3 rem (6 cells), so the height is always a whole number of cells. Keep titles to 2 lines (about 40 characters). */
+  .hero__title {
+    position: absolute;
+    inset-inline-start: calc(var(--cell) * 2);
+    inset-block-end: calc(var(--cell) * 2);
+    margin: 0;
+    background: var(--bg);
+    padding: var(--cell);
+    box-sizing: border-box;
+    width: min(
+      calc(var(--cell) * 56),
+      round(down, calc(100cqw - var(--cell) * 4), var(--cell))
+    );
+  }
+}
+.btn {
+  font: var(--s-1)/var(--lh) var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  padding: var(--sp-2) var(--sp-4);
+  min-height: 2.75rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.btn:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.btn--chip {
+  background: var(--chip);
+  color: var(--chip-ink);
+  border-color: var(--chip);
+}
+
+/* ---- Text ---- */
+.lead {
+  max-width: 60ch;
+  margin-block-start: var(--sp-8);
+  color: var(--muted);
+  font-size: var(--s1);
+  line-height: 1.75rem;
+}
+.prose {
+  max-width: var(--measure);
+}
+.prose > * + * {
+  margin-block-start: var(--sp-6);
+}
+.prose > h2 {
+  margin-block-start: var(--sp-12);
+}
+.prose ul {
+  padding-inline-start: 1.25rem;
+}
+.prose blockquote {
+  border-inline-start: 2px solid var(--ink);
+  padding-inline-start: var(--sp-6);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-6);
+  margin-block-start: var(--sp-6);
+}
+.meta a {
+  color: var(--muted);
+}
+.chip {
+  background: var(--chip);
+  color: var(--chip-ink);
+  padding: 0 var(--sp-2);
+}
+
+/* ---- Lists and cards ---- */
+.entries {
+  list-style: none;
+  padding: 0;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--sp-2) var(--sp-8);
+  padding-block: var(--sp-4);
+  border-block-start: 1px solid var(--line);
+}
+.entry p {
+  color: var(--muted);
+  max-width: 60ch;
+}
+.entry a {
+  font-size: var(--s1);
+}
+@media (max-width: 36rem) {
+  .entry {
+    grid-template-columns: 1fr;
+  }
+}
+.card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.card h3 {
+  margin-block-start: var(--sp-3);
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.card p {
+  color: var(--muted);
+}
+.card .label {
+  display: block;
+  margin-block-start: var(--sp-1);
+}
+figure {
+  margin: 0;
+}
+figcaption {
+  color: var(--muted);
+  font-size: var(--s-1);
+  margin-block-start: var(--sp-2);
+}
+
+/* Article and project pages: reading column centred under the full-width hero; meta strip aligned to it. */
+article.prose {
+  margin-inline: auto;
+}
+.meta--col {
+  width: min(100%, var(--measure));
+  margin-inline: auto;
+}
+
+.mt-6 {
+  margin-block-start: var(--sp-6);
+}
+.mt-12 {
+  margin-block-start: var(--sp-12);
+}

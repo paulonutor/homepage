@@ -1,0 +1,12 @@
+AGENTS.md
+PROJECT_BRIEF.md
+ARCHITECTURE.md
+wireframes/
+lab/
+lab-assets/
+prototypes/
+.astro/
+dist/
+playwright-report/
+test-results/
+package-lock.json

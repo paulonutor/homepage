@@ -1,0 +1,95 @@
+---
+interface Props {
+  placement: "head" | "control";
+}
+
+const { placement } = Astro.props;
+---
+
+{placement === "head" ? (
+  <script is:inline>
+    (() => {
+      const key = "homepage-theme";
+      const root = document.documentElement;
+      const systemDark = matchMedia("(prefers-color-scheme: dark)");
+      const scheme = document.querySelector('meta[name="color-scheme"]');
+      const themeColors = document.querySelectorAll('meta[name="theme-color"]');
+
+      function apply(choice) {
+        root.dataset.theme = choice;
+        scheme.content = choice;
+        for (const meta of themeColors) {
+          meta.media = meta.dataset.scheme === choice ? "all" : "not all";
+        }
+      }
+
+      try {
+        const choice = localStorage.getItem(key);
+        if (choice === "light" || choice === "dark") apply(choice);
+      } catch {
+        // OS colors still work when storage is unavailable.
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const button = document.querySelector("[data-theme-toggle]");
+        function updateButton() {
+          const dark = root.dataset.theme
+            ? root.dataset.theme === "dark"
+            : systemDark.matches;
+          button.setAttribute("aria-pressed", String(dark));
+        }
+
+        updateButton();
+        button.hidden = false;
+        systemDark.addEventListener("change", updateButton);
+        button.addEventListener("click", () => {
+          const choice =
+            button.getAttribute("aria-pressed") === "true" ? "light" : "dark";
+          apply(choice);
+          updateButton();
+          try {
+            localStorage.setItem(key, choice);
+          } catch {
+            // The selection still applies to this page.
+          }
+        });
+      });
+    })();
+  </script>
+) : (
+  <button
+    type="button"
+    class="btn theme-toggle"
+    data-theme-toggle
+    aria-pressed="false"
+    hidden
+  >
+    Dark mode
+  </button>
+)}
+
+<style is:global>
+  :root[data-theme="light"] {
+    color-scheme: only light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: only dark;
+  }
+
+  :root[data-theme="light"] [data-theme-img="dark"],
+  :root[data-theme="dark"] [data-theme-img="light"],
+  .theme-toggle[hidden] {
+    display: none;
+  }
+
+  :root[data-theme="light"] [data-theme-img="light"],
+  :root[data-theme="dark"] [data-theme-img="dark"] {
+    display: block;
+  }
+
+  .theme-toggle[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+</style>
