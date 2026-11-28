@@ -36,7 +36,7 @@ const { placement } = Astro.props;
           const dark = root.dataset.theme
             ? root.dataset.theme === "dark"
             : systemDark.matches;
-          button.setAttribute("aria-pressed", String(dark));
+          button.textContent = dark ? "Switch to light" : "Switch to dark";
         }
 
         updateButton();
@@ -44,7 +44,10 @@ const { placement } = Astro.props;
         systemDark.addEventListener("change", updateButton);
         button.addEventListener("click", () => {
           const choice =
-            button.getAttribute("aria-pressed") === "true" ? "light" : "dark";
+            (root.dataset.theme ?? (systemDark.matches ? "dark" : "light")) ===
+            "dark"
+              ? "light"
+              : "dark";
           apply(choice);
           updateButton();
           try {
@@ -57,14 +60,8 @@ const { placement } = Astro.props;
     })();
   </script>
 ) : (
-  <button
-    type="button"
-    class="btn theme-toggle"
-    data-theme-toggle
-    aria-pressed="false"
-    hidden
-  >
-    Dark mode
+  <button type="button" class="label theme-toggle" data-theme-toggle hidden>
+    Switch to dark
   </button>
 )}
 
@@ -88,8 +85,18 @@ const { placement } = Astro.props;
     display: block;
   }
 
-  .theme-toggle[aria-pressed="true"] {
-    background: var(--ink);
-    color: var(--bg);
+  .theme-toggle {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    padding-inline: var(--sp-2);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 </style>

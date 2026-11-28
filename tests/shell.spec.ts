@@ -38,8 +38,10 @@ for (const colorScheme of ["light", "dark"] as const) {
           backgrounds[colorScheme],
         );
         await expect(
-          page.getByRole("button", { name: "Dark mode" }),
-        ).toHaveAttribute("aria-pressed", String(colorScheme === "dark"));
+          page.getByRole("button", { name: /^Switch to (light|dark)$/ }),
+        ).toHaveText(
+          colorScheme === "dark" ? "Switch to light" : "Switch to dark",
+        );
         const { violations } = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .analyze();
@@ -62,7 +64,9 @@ for (const colorScheme of ["light", "dark"] as const) {
           page.getByRole("banner").getByRole("link", { name: "Paul" }),
         ).toBeFocused();
         await page.keyboard.press("Tab");
-        const theme = page.getByRole("button", { name: "Dark mode" });
+        const theme = page.getByRole("button", {
+          name: /^Switch to (light|dark)$/,
+        });
         await expect(theme).toBeFocused();
         await expect(theme).toHaveCSS("outline-width", "3px");
 
@@ -110,13 +114,13 @@ test("theme follows live OS changes until the override and persists between page
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   const root = page.locator("html");
-  const button = page.getByRole("button", { name: "Dark mode" });
+  const button = page.getByRole("button", { name: /^Switch to (light|dark)$/ });
   const body = page.locator("body");
   await expect(root).not.toHaveAttribute("data-theme");
   await expect(body).toHaveCSS("background-color", backgrounds.light);
 
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(button).toHaveText("Switch to light");
   await expect(body).toHaveCSS("background-color", backgrounds.dark);
   await expect(root).not.toHaveAttribute("data-theme");
 
@@ -128,7 +132,7 @@ test("theme follows live OS changes until the override and persists between page
     page.locator('meta[name="theme-color"][media="all"]'),
   ).toHaveAttribute("content", "#F5F5F2");
   await page.reload();
-  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect(button).toHaveText("Switch to dark");
   await expect(root).toHaveAttribute("data-theme", "light");
 
   await page.emulateMedia({ colorScheme: "light" });
@@ -161,10 +165,10 @@ test("the toggle still switches the current page with storage blocked", async ({
   });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  const button = page.getByRole("button", { name: "Dark mode" });
+  const button = page.getByRole("button", { name: /^Switch to (light|dark)$/ });
   await button.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(button).toHaveText("Switch to light");
 });
 
 test("the hero picture selectors follow the OS and explicit choices", async ({
@@ -185,7 +189,7 @@ test("the hero picture selectors follow the OS and explicit choices", async ({
   await expect(light).toHaveCSS("display", "none");
   await expect(dark).toHaveCSS("display", "block");
 
-  const button = page.getByRole("button", { name: "Dark mode" });
+  const button = page.getByRole("button", { name: /^Switch to (light|dark)$/ });
   await button.click();
   await expect(light).toHaveCSS("display", "block");
   await expect(dark).toHaveCSS("display", "none");
