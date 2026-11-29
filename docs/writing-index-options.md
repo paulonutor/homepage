@@ -1,0 +1,68 @@
+# Writing index at 20 articles
+
+Keep the plain list for the current set. On a 375 px screen, the 20-entry draft index runs to about 4.45 viewport heights, and two titles are fully visible before scrolling. A year jump is the first change I'd try if readers need to get to older pieces more quickly. The current tags are too uneven to justify putting every one of them above the list.
+
+## What was measured
+
+I built the five-entry baseline at `517fcd5` and the 20-entry version with `INCLUDE_DRAFTS=1` and served both through local Astro preview. I measured `document.documentElement.scrollHeight` in headless Chromium after the fonts loaded. Each viewport was 900 CSS px high, with a device scale factor of 1 and reduced motion enabled. Both themes returned the same heights. The totals include the header, hero, list and footer. The five and 20 entries have different titles and descriptions, so the delta includes text wrapping as well as the extra rows.
+
+| Viewport   | Five entries | 20 entries | Increase | 20 entries in viewport heights | Titles fully visible on load |
+| ---------- | -----------: | ---------: | -------: | -----------------------------: | ---------------------------: |
+| 1440 × 900 |     1,223 px |   2,861 px | 1,638 px |                           3.18 |                      3 of 20 |
+| 768 × 900  |     1,159 px |   2,797 px | 1,638 px |                           3.11 |                      4 of 20 |
+| 375 × 900  |     1,451 px |   4,004 px | 2,553 px |                           4.45 |                      2 of 20 |
+
+On mobile the list stacks the date above each title and wraps more descriptions. The actual scroll from the top to the footer is 3,104 px at 375 px and 1,961 px at 1440 px, or about 3.45 and 2.18 times the viewport height. There was no horizontal overflow at these widths. With JavaScript disabled at 375 px, the index displayed all 20 links, the oldest entry opened, and Back returned to the index. All 20 detail URLs returned HTTP 200 in that context.
+
+These are local layout measurements. They don't tell us how often readers look for old articles, what they look for, or how long it takes to find one. The alternatives below haven't been built or measured. The normal production build excludes the drafts.
+
+### Screenshots
+
+| Viewport   | Full page                                                                                           | Scrolled view                                                                                                                           |
+| ---------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1440 × 900 | [Light](screenshots/m3b-writing20-1440-light.png) · [Dark](screenshots/m3b-writing20-1440-dark.png) | [Light at the footer](screenshots/m3b-writing20-1440-light-end.png) · [Dark at the footer](screenshots/m3b-writing20-1440-dark-end.png) |
+| 768 × 900  | [Light](screenshots/m3b-writing20-768-light.png) · [Dark](screenshots/m3b-writing20-768-dark.png)   |                                                                                                                                         |
+| 375 × 900  | [Light](screenshots/m3b-writing20-375-light.png) · [Dark](screenshots/m3b-writing20-375-dark.png)   | [Light at 1,800 px](screenshots/m3b-writing20-375-light-scroll.png) · [Dark at 1,800 px](screenshots/m3b-writing20-375-dark-scroll.png) |
+
+### What the tags cover
+
+Counts come from the tags on the 20 rendered detail pages, including the formatting fixture. Entries can have multiple tags. Publication dates give nine entries each in 2026 and 2025, and two in 2024.
+
+| Tag          | Articles |
+| ------------ | -------: |
+| Architecture |       14 |
+| Reliability  |       11 |
+| APIs         |        4 |
+| Data         |        4 |
+| Operations   |        4 |
+| Teams        |        4 |
+| Web          |        4 |
+| Design       |        3 |
+| Motion       |        2 |
+| Media        |        1 |
+
+Architecture alone would leave 70% of the index in place. Media would lead to one article. Both pages might be worth linking in context, but putting ten equally prominent links above the archive would take up space on the small screen where readers already see the fewest titles. Topic names and coverage may also change when the owner decides what to publish.
+
+## Archive options
+
+Effort is relative to the current Astro implementation. It includes the template, keyboard and responsive checks, and publishing tests. Topic labels, their organization and maintenance also need editorial time.
+
+| Option                                        | What it helps with and what it costs readers                                                                                                                                                                                                                          | Accessibility and no JavaScript                                                                                                                                                                                           | SEO and static output                                                                                                                                                                                                                           | Effort                                                                                                                                           |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **1. Plain list**                             | Newest first with every date and description in one place. Browser Find works across the whole archive. Older entries can take several screens to reach, especially on mobile.                                                                                        | Existing list and ordinary links work with a keyboard and without script. The shared skip link reaches the main content.                                                                                                  | One archive document and one URL per article. Every article link is available in the first HTML response.                                                                                                                                       | None.                                                                                                                                            |
+| **2. Year headings and jump links**           | Someone looking for an older period can jump to it. The list stays searchable in one document. A single large year still takes scrolling, and headings add height.                                                                                                    | Use real headings and short fragment links in a labelled nav. Test target focus and placement when jumping by keyboard. No script needed.                                                                                 | Same archive route. Stable fragments such as `#2025` are shareable positions within it.                                                                                                                                                         | Low. Group the existing sorted entries, add links and test dates, fragment targets and empty states.                                             |
+| **3. Numbered static pages**                  | Reduces the length and HTML of each page. Readers can go to a known page number, but Find only sees that page. Adding a new article can shift older entries across pages.                                                                                             | Use a labelled pagination nav, descriptive previous and next links and `aria-current="page"`. All controls are links.                                                                                                     | Keep page one at `/writing/` and generate later routes such as `/writing/page/2/`. Give each page a canonical to itself and provide crawlable links between pages. Article URLs stay stable.                                                    | Medium. Generate routes at build time and cover pagination boundaries, redirects or duplicates at page one, ordering and sitemap entries.        |
+| **4. Topic links above the list**             | Good for readers who know the subject and may not know the date. A short list of curated topics fits better than one link per tag. Some of today's tags would produce broad or very thin lists.                                                                       | Wrap links on narrow screens, give the group a label and mark the current topic link on its own page. Use an “All writing” link to clear the selection. These are navigations to documents and don't need tabs or script. | Build real `/writing/topic/<tag>/` pages with unique headings, descriptions and stable slug mappings. Link to the same canonical articles. Generate public topic routes from published entries and exclude review-only routes from the sitemap. | Medium. Agree on the curated topics, cover slug collisions and empty groups, and repeat draft exclusion checks.                                  |
+| **5. Topic sidebar**                          | Keeps topic choices visible beside the list on wide screens and could handle more categories. Uses width the descriptions currently get. On mobile it still has to go above or below the list.                                                                        | Use a labelled nav with source order that matches reading and keyboard order. Avoid making a long scrollable section next to the article list. Links work without script.                                                 | The destination pages have the same static output and indexing considerations as inline topic links. Placement changes the layout only.                                                                                                         | Medium to high. Reopens the [previous decision to omit a sidebar](../DECISIONS.md), with additional layout review across widths.                 |
+| **6. Combine only the controls readers need** | Year jumps can help the full chronological index while a short topic row offers a different way in. Later, paginating the archive can limit page length. Putting years, topics and page numbers in one navigation can make it harder to tell what any link will show. | Give each nav a separate label. Keep fragments within their own page. Use full page links wherever the destination changes and keep focus order predictable.                                                              | Year fragments plus topic routes need little additional output. Paginating every topic multiplies routes and indexing decisions. Use a stable canonical for each distinct archive view and omit duplicate first-page routes.                    | Medium for years plus curated topics. Higher for archive and topic pagination together, with more route combinations and boundary cases to test. |
+
+Astro can generate numbered and nested pages with `getStaticPaths()` and `paginate()`. A static topic route can use the same filtered collection as the main index. [Astro routing and pagination](https://docs.astro.build/en/guides/routing/#pagination)
+
+## When I'd change it
+
+- **Around 20 articles or fewer.** Keep the current list. If people already ask how to get to a particular year, year links are a small change and worth testing earlier.
+- **Around 25–35 articles across several years.** Try year headings and jumps first. The measured mobile list is already tall enough for a jump to save several swipes, and the oldest year has a clear place to land. Test going straight to an old year and back to the newest entries by keyboard on mobile.
+- **Around 35–50 articles with distinct subjects.** Consider a few topic links if readers ask for subjects and the published set has enough entries to make each destination useful. Look at overlap and coverage before exposing the raw tags. This can happen before year links if readers approach the archive by subject.
+- **Around 60 articles or more.** Revisit static pagination if a year or the full archive is hard to scan. Try roughly 15–20 entries per page and compare it against year jumps for finding a known older piece. Keep topic lists on one page until a particular topic needs more room.
+
+Those counts are starting points for review, based on this list's height and tag distribution. A year link solves a different problem than a topic link. Pick the one that matches how people try to find the older piece.
