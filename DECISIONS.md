@@ -255,3 +255,9 @@ together. Draft titles have no detail links until their routes exist.
 ## Layout exploration round (2026-11-29, exploration only, nothing decided)
 
 - User asked to explore alternative layouts, e.g. a full-width dot hero. Coordinator proposed: (1) full-bleed hero, (2) dot margins, (3) dot strip header collapsing on scroll, (4) dot bands as dividers, (5) dot-matrix lettering for titles. User agreed to build 1, 3 and 4 as separate options plus a combination. Prototypes live in `prototypes/alt/` on branch `explore-layouts` (from `phase-6`); the Astro build and Phase 5 decisions are unchanged until the user chooses.
+
+## Layout exploration decision (2026-11-29)
+
+- **Decision:** keep the approved contained hero on every page (Option 2). The full-bleed idea is parked as a possible future change; nothing from `prototypes/alt/` goes into the Astro build now.
+- **Parked ideas for later:** (1) full-bleed hero with the art capped at 96rem and unlit dots fading to the viewport edges; (2) procedural JS-generated meter scene (`prototypes/alt/js/scene-meter.js`, 8px cell, seeded, 3 width tiers with tiny no-JS stills, 515–1,177 bytes; measured 0.03 ms/draw at 3440 px, 0.08 ms at 4x CPU slowdown, headless Chrome only); (3) dot bands as section dividers (alt C); (4) collapsing dot-strip header (alt B, not recommended: tight mobile header); (5) dot margins and dot-matrix lettering (not built).
+- **Where it lives:** branch `explore-layouts` (`prototypes/alt/`, README with notes and screenshots; tag `a3-before-refinement` marks the earlier A3). Known weak spots: desktop bars read as two groups around the title panel; approved Phase 5 meter still has the stronger composition.
