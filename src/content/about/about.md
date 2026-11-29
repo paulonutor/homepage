@@ -1,23 +1,10 @@
 ---
 title: About
-description: A personal site for writing, projects and things in progress.
+description: Paul Onutor, staff engineer in Berlin, on building and running software with the people who depend on it.
 hero: kite
 draft: true
-skills:
-  - group: Build
-    items: [HTML, CSS, TypeScript]
-  - group: Design
-    items: [Layout, typography, interaction]
-  - group: Tools
-    items: [Git, browser developer tools]
-timeline:
-  - period: 20XX onward
-    role: Current role placeholder
-  - period: 20XX to 20XX
-    role: Previous role placeholder
-  - period: "20XX"
-    role: Education placeholder
-now: A note about what I'm working on will go here.
+cv: paul-onutor
+now: I'm a technical lead in Wholesale & Marketplaces at Emma Sleep. Part of my work with other teams is figuring out how to follow an order as it moves between systems.
 elsewhere:
   - label: Writing
     url: /writing/
@@ -25,5 +12,6 @@ elsewhere:
     url: /rss.xml
 ---
 
-I'll use this space to share a little about myself and what I'm working on.
-For now, the skills and timeline show how the page will read.
+I'm Paul Onutor, a staff engineer based in Berlin. I started out building CRM integrations and web interfaces. These days I spend more of my time on distributed systems and helping teams make decisions about them.
+
+I like software that people can still explain a year after it ships. A good place to start is asking whoever handles the orders what happens when one goes missing. That conversation usually tells you more than another box on the diagram.

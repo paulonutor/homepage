@@ -34,19 +34,48 @@ for (const colorScheme of ["light", "dark"] as const) {
         );
         const main = page.getByRole("main");
         if (path === "/about/") {
-          for (const name of ["Skills", "Timeline", "Now", "Elsewhere"]) {
+          for (const name of [
+            "What I do",
+            "Career timeline",
+            "Languages",
+            "Now",
+            "Elsewhere",
+          ]) {
             await expect(main.getByRole("heading", { name })).toBeVisible();
           }
-          await expect(main.getByText("CV: available later")).toBeVisible();
+          await expect(main.getByText("German (native)")).toBeVisible();
+          await expect(main.getByText("English (advanced)")).toBeVisible();
+          const timeline = main.getByRole("region", {
+            name: "Career timeline",
+          });
+          const entries = timeline.getByRole("listitem");
+          await expect(entries).toHaveCount(7);
+          await expect(entries.first()).toContainText("Emma Sleep GmbH");
+          await expect(entries.first()).toContainText("Sep 2023 to present");
+          await expect(entries.first().locator("time")).toHaveAttribute(
+            "datetime",
+            "2023-09",
+          );
+          await expect(entries.last()).toContainText("vocational training");
           await expect(main.getByRole("link", { name: /CV/ })).toHaveCount(0);
         } else {
-          await expect(
-            main.getByRole("heading", { name: "How I work" }),
-          ).toBeVisible();
-          await expect(main.locator(".service")).toHaveCount(3);
+          for (const name of [
+            "Proposed freelance services",
+            "How I work",
+            "A good fit",
+            "A poor fit",
+            "Selected projects",
+            "A first conversation",
+          ]) {
+            await expect(main.getByRole("heading", { name })).toBeVisible();
+          }
+          await expect(main.locator(".service")).toHaveCount(6);
           await expect(main.locator(".card")).toHaveCount(0);
+          await expect(main.getByText("TBD.", { exact: false })).toBeVisible();
           await expect(
-            main.getByText("Contact details will be added here."),
+            main.getByText(
+              "TODO: Add a contact link once the contact method is decided.",
+            ),
           ).toBeVisible();
           await expect(main.locator('a[href^="mailto:"]')).toHaveCount(0);
         }
@@ -222,7 +251,7 @@ test("public Work cards follow the authored order and skip duplicates and drafts
             .replace("draft: true", "draft: false")
             .replace(
               "selectedProjects: [record-shelf, waveform-trimmer]",
-              "selectedProjects: [kite-notebook, record-shelf, level-meter, kite-notebook]\ncontact: owner@example.org",
+              "selectedProjects: [kite-notebook, record-shelf, level-meter, kite-notebook]\ncontact:\n  label: Project enquiry form\n  url: https://example.org/contact/",
             ),
         ),
         ...["level-meter", "kite-notebook"].map(async (slug) => {
@@ -258,9 +287,9 @@ test("public Work cards follow the authored order and skip duplicates and drafts
         "/projects/level-meter/",
       );
       await expect(
-        main.getByRole("link", { name: "owner@example.org" }),
-      ).toHaveAttribute("href", "mailto:owner@example.org");
-      await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
+        main.getByRole("link", { name: "Project enquiry form" }),
+      ).toHaveAttribute("href", "https://example.org/contact/");
+      await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
       await expect(
         page.getByRole("navigation").getByRole("link", { name: "About" }),
       ).toHaveCount(0);
@@ -271,7 +300,7 @@ test("public Work cards follow the authored order and skip duplicates and drafts
       await page.keyboard.press("Enter");
       for (const link of [
         ...(await cards.all()),
-        main.getByRole("link", { name: "owner@example.org" }),
+        main.getByRole("link", { name: "Project enquiry form" }),
       ]) {
         await page.keyboard.press("Tab");
         await expect(link).toBeFocused();

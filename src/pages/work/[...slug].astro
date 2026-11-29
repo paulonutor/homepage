@@ -18,6 +18,8 @@ const {
   draft,
   services,
   process,
+  fit,
+  firstConversation,
   availability,
   selectedProjects,
   contact,
@@ -54,51 +56,98 @@ const publishedProjects = projects.filter(isPublished);
   )}
 
   {services.length > 0 && (
-    <div class="section cols-2">
-      {services.map(({ title, description }) => (
-        <section class="service">
-          <h2>{title}</h2>
-          <p>{description}</p>
-        </section>
-      ))}
-    </div>
-  )}
-
-  {(process || availability) && (
-    <section class="section page-group" aria-labelledby="how-i-work">
-      <h2 id="how-i-work" class="label">
-        How I work
-      </h2>
-      <div class="prose">
-        {process && <p>{process}</p>}
-        {availability && <p>{availability}</p>}
-      </div>
-    </section>
-  )}
-
-  {publishedProjects.length > 0 && (
-    <section class="section" aria-labelledby="selected-projects">
-      <h2 id="selected-projects" class="label">
-        Selected projects
+    <section class="section" aria-labelledby="services">
+      <h2 id="services" class="label">
+        {draft ? "Proposed freelance services" : "Freelance services"}
       </h2>
       <div class="cols-2">
-        {publishedProjects.map((entry) => (
-          <ProjectCard entry={entry} />
+        {services.map(({ title, description }) => (
+          <section class="service">
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </section>
         ))}
       </div>
     </section>
   )}
 
-  <section id="contact" class="section" aria-labelledby="get-in-touch">
+  {process && (
+    <section class="section page-group" aria-labelledby="how-i-work">
+      <h2 id="how-i-work" class="label">
+        How I work
+      </h2>
+      <div class="prose">
+        <p>{process}</p>
+      </div>
+    </section>
+  )}
+
+  {fit && (
+    <div class="section cols-2">
+      <section class="page-group" aria-labelledby="good-fit">
+        <h2 id="good-fit" class="label">
+          A good fit
+        </h2>
+        <p>{fit.good}</p>
+      </section>
+      <section class="page-group" aria-labelledby="poor-fit">
+        <h2 id="poor-fit" class="label">
+          A poor fit
+        </h2>
+        <p>{fit.poor}</p>
+      </section>
+    </div>
+  )}
+
+  {(publishedProjects.length > 0 || (draft && selectedProjects.length > 0)) && (
+    <section class="section" aria-labelledby="selected-projects">
+      <h2 id="selected-projects" class="label">
+        Selected projects
+      </h2>
+      {publishedProjects.length > 0 ? (
+        <div class="cols-2">
+          {publishedProjects.map((entry) => (
+            <ProjectCard entry={entry} />
+          ))}
+        </div>
+      ) : (
+        <p class="prose">
+          TODO: Confirm which projects to feature. The current drafts are on the{" "}
+          <a href="/projects/">Projects page</a>.
+        </p>
+      )}
+    </section>
+  )}
+
+  <section
+    id="contact"
+    class="section page-group"
+    aria-labelledby="get-in-touch"
+  >
     <h2 id="get-in-touch" class="label">
       Get in touch
     </h2>
-    <p class="prose">
-      {contact ? (
-        <a href={`mailto:${contact}`}>{contact}</a>
-      ) : (
-        "Contact details will be added here."
+    <div class="prose">
+      {firstConversation && (
+        <>
+          <h3>A first conversation</h3>
+          <p>{firstConversation}</p>
+        </>
       )}
-    </p>
+      {availability && (
+        <p>
+          <strong>Availability.</strong> {availability}
+        </p>
+      )}
+      <p>
+        {contact ? (
+          <a href={contact.url}>{contact.label}</a>
+        ) : draft ? (
+          "TODO: Add a contact link once the contact method is decided."
+        ) : (
+          "Contact details will be added here."
+        )}
+      </p>
+    </div>
   </section>
 </DetailLayout>

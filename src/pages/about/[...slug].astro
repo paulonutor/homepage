@@ -10,8 +10,36 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { entry } = Astro.props;
-const { title, description, draft, skills, timeline, now, elsewhere } =
-  entry.data;
+const {
+  title,
+  description,
+  draft,
+  cv: cvReference,
+  now,
+  elsewhere,
+} = entry.data;
+const cv = cvReference ? (await getEntry(cvReference))?.data : undefined;
+if (cvReference && !cv) throw new Error(`Missing CV: ${cvReference.id}`);
+
+const timeline = cv
+  ? [
+      ...cv.roles,
+      ...cv.education.map(({ qualification, organisation, start, end }) => ({
+        title: qualification,
+        organisation,
+        start,
+        end,
+        summary: undefined,
+      })),
+    ]
+  : [];
+const monthLabel = new Intl.DateTimeFormat("en", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const formatMonth = (month: string) =>
+  monthLabel.format(new Date(`${month}-01`));
 const { Content } = await render(entry);
 const hero = await getEntry(
   entry.data.hero ?? { collection: "heroes", id: "kite" },
@@ -32,47 +60,56 @@ if (!hero) throw new Error("Missing the About hero");
     </div>
   )}
 
-  {(skills.length > 0 || timeline.length > 0) && (
+  {cv && (
     <div class="section cols-2">
-      {skills.length > 0 && (
-        <section class="page-group" aria-labelledby="skills">
-          <h2 id="skills" class="label">
-            Skills
-          </h2>
-          <dl class="skills">
-            {skills.map(({ group, items }) => (
+      <section class="page-group" aria-labelledby="skills">
+        <h2 id="skills" class="label">
+          What I do
+        </h2>
+        <dl class="skills">
+          {cv.skills.map(({ group, summary }) => (
+            <div>
+              <dt>{group}</dt>
+              <dd>{summary}</dd>
+            </div>
+          ))}
+        </dl>
+        <h3 class="label">Languages</h3>
+        <ul class="elsewhere-links">
+          {cv.languages.map(({ name, proficiency }) => (
+            <li>
+              {name} ({proficiency.toLowerCase()})
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="page-group" aria-labelledby="timeline">
+        <h2 id="timeline" class="label">
+          Career timeline
+        </h2>
+        <ol class="timeline">
+          {timeline.map(({ title, organisation, start, end, summary }) => (
+            <li class="timeline-entry">
+              <span class="label">
+                <time datetime={start}>{formatMonth(start)}</time>
+                {" to "}
+                {end ? (
+                  <time datetime={end}>{formatMonth(end)}</time>
+                ) : (
+                  "present"
+                )}
+              </span>
               <div>
-                <dt>{group}</dt>
-                <dd>{items.join(", ")}</dd>
+                <p>
+                  <strong>{title}</strong>
+                </p>
+                <p>{organisation}</p>
+                {summary && <p class="timeline-note">{summary}</p>}
               </div>
-            ))}
-          </dl>
-        </section>
-      )}
-      {timeline.length > 0 && (
-        <section class="page-group" aria-labelledby="timeline">
-          <h2 id="timeline" class="label">
-            Timeline
-          </h2>
-          <ul class="timeline">
-            {timeline.map(({ period, role, place, note }) => (
-              <li>
-                <div class="timeline-entry">
-                  <span class="label">{period}</span>
-                  <div>
-                    <p>
-                      {role}
-                      {place && ` · ${place}`}
-                    </p>
-                    {note && <p class="timeline-note">{note}</p>}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p class="label">CV: available later</p>
-        </section>
-      )}
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   )}
 

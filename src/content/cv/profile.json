@@ -1,0 +1,193 @@
+{
+  "paul-onutor": {
+    "profile": {
+      "name": "Paul Onutor",
+      "title": "Staff Engineer",
+      "location": "Berlin, Germany",
+      "summary": "Staff engineer with 12+ years in software engineering, with a focus on distributed systems and technical leadership."
+    },
+    "roles": [
+      {
+        "title": "Staff Engineer",
+        "organisation": "Emma Sleep GmbH",
+        "location": "Frankfurt/Main",
+        "start": "2023-09",
+        "end": null,
+        "summary": "I rebuilt the marketplace integration and worked with the people who use it to get orders out the door. It grew to 26 channels across eight countries, with faster onboarding and better monitoring.",
+        "highlights": [
+          "Technical lead for Wholesale & Marketplaces, working with key account managers, supply chain, order managers and external partners.",
+          "Rebuilt the marketplace integration to speed up onboarding, improve monitoring and reduce errors.",
+          "Contributed to Order Management System strategy and reviewed event-driven architecture and order tracking with other teams.",
+          "Mentored engineers within and across domains."
+        ],
+        "technologies": [
+          "Go",
+          "PostgreSQL",
+          "AWS",
+          "Kubernetes",
+          "Git",
+          "CI/CD"
+        ]
+      },
+      {
+        "title": "Team Lead Software Engineering / Senior Developer",
+        "organisation": "mmmake GmbH",
+        "location": "Heilbronn/Leipzig",
+        "start": "2022-02",
+        "end": "2023-08",
+        "summary": "I led a team of seven engineers working with several clients. One job was making software rollouts repeatable across clusters of on-premises servers.",
+        "highlights": [
+          "Designed automated deployment and management for on-premises servers using out-of-band management and Kubernetes.",
+          "Introduced reusable application packages for rollouts across server clusters.",
+          "Guided API and project architecture, mentored junior engineers and set frontend and backend practices."
+        ],
+        "technologies": [
+          "Go",
+          "TypeScript",
+          "React",
+          "Vue.js",
+          "Angular",
+          "PostgreSQL",
+          "Kubernetes",
+          "Azure"
+        ]
+      },
+      {
+        "title": "Software Engineer",
+        "organisation": "CinePostproduction GmbH",
+        "location": "Munich/Berlin",
+        "start": "2018-11",
+        "end": "2022-01",
+        "summary": "I led a rebuild of COPRA, an online video platform. We used a distributed queue for GPU-accelerated encoding and later moved that work to cloud encoding services to reduce costs.",
+        "highlights": [
+          "Built backend services with a GraphQL API and a distributed queue for GPU-accelerated encoding.",
+          "Developed a new frontend guided by UX principles.",
+          "Deployed the platform on-premises and on Google Cloud."
+        ],
+        "technologies": [
+          "Go",
+          "PostgreSQL",
+          "RabbitMQ",
+          "TypeScript",
+          "Vue.js",
+          "Ansible",
+          "GCP"
+        ]
+      },
+      {
+        "title": "Frontend Developer",
+        "organisation": "Dionera GmbH",
+        "location": "Berlin",
+        "start": "2018-08",
+        "end": "2018-10",
+        "summary": "I built insurance tools that guided people through their options one step at a time and used APIs to tailor the recommendations.",
+        "highlights": [
+          "Developed guided insurance comparisons and integrated APIs for client-specific recommendations."
+        ],
+        "technologies": ["TypeScript", "Aurelia", "HTML", "CSS", "Sass"]
+      },
+      {
+        "title": "Frontend Developer",
+        "organisation": "Strato AG",
+        "location": "Berlin",
+        "start": "2015-01",
+        "end": "2018-07",
+        "summary": "I worked on the new HiDrive web interface, turning UX designs into features backed by REST APIs. I also automated browser tests with Selenium.",
+        "highlights": [
+          "Built features and fixed bugs in the cloud storage frontend.",
+          "Developed client-specific versions of the frontend."
+        ],
+        "technologies": [
+          "Node.js",
+          "Backbone.js",
+          "HTML",
+          "CSS",
+          "Sass",
+          "Selenium",
+          "Git"
+        ]
+      },
+      {
+        "title": "Consultant / Developer",
+        "organisation": "SP Integration GmbH (now adesso AG)",
+        "location": "Frankfurt/Main",
+        "start": "2010-08",
+        "end": "2014-12",
+        "summary": "I connected CRM systems to other software and built custom interfaces. The job also meant keeping the servers running and teaching client teams how to use what we'd built.",
+        "highlights": [
+          "Developed CRM integrations and custom frontends.",
+          "Installed, configured and maintained enterprise server environments.",
+          "Trained client teams."
+        ],
+        "technologies": [
+          "MS Dynamics CRM",
+          "SharePoint",
+          "SQL Server",
+          "C#",
+          "ASP.NET",
+          "JavaScript"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "qualification": "IT Specialist / Application Developer (vocational training)",
+        "organisation": "SP Integration GmbH",
+        "location": "Frankfurt/Main",
+        "start": "2010-08",
+        "end": "2013-02"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Technical leadership",
+        "summary": "I work through architecture decisions with engineers and the people who rely on the software. I like mentoring for much the same reason. Explaining a decision is a good way to find out if it still makes sense.",
+        "items": [
+          "Mentoring",
+          "Architectural decision-making",
+          "Cross-team collaboration",
+          "Jira",
+          "Confluence"
+        ]
+      },
+      {
+        "group": "Backend and integrations",
+        "summary": "I build services and APIs, often with Go and PostgreSQL. With distributed systems, I want to know who owns each piece of data and how someone can trace an order when it gets stuck.",
+        "items": [
+          "Distributed systems",
+          "Go",
+          "TypeScript",
+          "GraphQL",
+          "REST",
+          "PostgreSQL",
+          "MySQL",
+          "RabbitMQ"
+        ]
+      },
+      {
+        "group": "Cloud and deployment",
+        "summary": "I've worked on cloud migrations and on keeping services available. I try to make deployments repeatable and think about who'll have to run the system after it ships.",
+        "items": [
+          "Cloud migration",
+          "High-availability infrastructure",
+          "Docker",
+          "Kubernetes",
+          "CI/CD",
+          "Git",
+          "AWS",
+          "GCP",
+          "Azure"
+        ]
+      },
+      {
+        "group": "Web interfaces",
+        "summary": "I've built web interfaces in React, Vue and Angular. Working on both sides of the API helps me spot when a decision in the backend makes a simple task harder in the browser.",
+        "items": ["JavaScript", "TypeScript", "React", "Vue.js", "Angular"]
+      }
+    ],
+    "languages": [
+      { "name": "German", "proficiency": "Native" },
+      { "name": "English", "proficiency": "Advanced" }
+    ]
+  }
+}

@@ -38,6 +38,13 @@ const publishable = z.object({
 });
 const webURL = z.url({ protocol: /^https?$/ });
 const sitePath = z.string().regex(/^\/(?!\/)[^\\\s]*$/);
+const pageLink = z.object({ label: text, url: z.union([webURL, sitePath]) });
+const careerMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+const careerPeriod = z.object({
+  organisation: text,
+  location: text,
+  start: careerMonth,
+});
 
 function singletonLoader(collection: "about" | "work") {
   return glob({
@@ -85,23 +92,40 @@ export const collections = {
   about: defineCollection({
     loader: singletonLoader("about"),
     schema: publishable.extend({
-      skills: z
-        .array(z.object({ group: text, items: z.array(text).min(1) }))
-        .default([]),
-      timeline: z
+      cv: reference("cv").optional(),
+      now: text.optional(),
+      elsewhere: z.array(pageLink).default([]),
+    }),
+  }),
+  cv: defineCollection({
+    loader: file("src/content/cv/profile.json"),
+    schema: z.strictObject({
+      profile: z.strictObject({
+        name: text,
+        title: text,
+        location: text,
+        summary: text,
+      }),
+      roles: z
         .array(
-          z.object({
-            period: text,
-            role: text,
-            place: text.optional(),
-            note: text.optional(),
+          careerPeriod.extend({
+            title: text,
+            end: careerMonth.nullable(),
+            summary: text,
+            highlights: z.array(text).min(1),
+            technologies: z.array(text).min(1),
           }),
         )
-        .default([]),
-      now: text.optional(),
-      elsewhere: z
-        .array(z.object({ label: text, url: z.union([webURL, sitePath]) }))
-        .default([]),
+        .min(1),
+      education: z.array(
+        careerPeriod.extend({ qualification: text, end: careerMonth }),
+      ),
+      skills: z
+        .array(
+          z.object({ group: text, summary: text, items: z.array(text).min(1) }),
+        )
+        .min(1),
+      languages: z.array(z.object({ name: text, proficiency: text })).min(1),
     }),
   }),
   work: defineCollection({
@@ -111,9 +135,11 @@ export const collections = {
         .array(z.object({ title: text, description: text }))
         .default([]),
       process: text.optional(),
+      fit: z.object({ good: text, poor: text }).optional(),
+      firstConversation: text.optional(),
       availability: text.optional(),
       selectedProjects: z.array(reference("projects")).default([]),
-      contact: z.email().optional(),
+      contact: pageLink.optional(),
     }),
   }),
   heroes: defineCollection({
