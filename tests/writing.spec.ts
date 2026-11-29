@@ -5,15 +5,22 @@ import { expect, test } from "@playwright/test";
 import { withBuildFixture } from "./build-fixture";
 
 const article = "/writing/designing-for-the-pause/";
+const diagramArticles = [
+  "is-this-a-queue-or-a-to-do-list",
+  "the-cancel-button-and-the-loading-dock",
+  "the-receipt-in-the-drawer",
+  "the-twenty-seventh-partner",
+  "your-video-is-still-processing",
+];
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(colorScheme, () => {
     test.use({ colorScheme });
 
-    test("writing index and long article pass axe", async ({ page }) => {
+    test("writing index and formatting article pass axe", async ({ page }) => {
       await page.goto("/writing/");
-      await expect(page.locator(".entries li")).toHaveCount(5);
+      await expect(page.locator(".entries li")).toHaveCount(20);
       const top = page.locator(".entries li").first();
       await expect(top.locator("time")).toHaveAttribute(
         "datetime",
@@ -55,6 +62,35 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(
         (await new AxeBuilder({ page }).withTags(tags).analyze()).violations,
       ).toEqual([]);
+    });
+
+    test("draft diagrams have text alternatives and fit at 320px", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 900 });
+      for (const slug of diagramArticles) {
+        await page.goto(`/writing/${slug}/`);
+        const diagram = page.locator(".prose svg");
+        await expect(diagram).toHaveRole("img");
+        await expect(diagram).toHaveAccessibleName(/\S/);
+        await expect(diagram).toHaveAccessibleDescription(/\S/);
+        await expect(diagram.locator("..").locator("figcaption")).toBeVisible();
+        const geometry = await diagram.evaluate((svg: SVGSVGElement) => {
+          const { width, height } = svg.viewBox.baseVal;
+          const { left, right } = svg.getBoundingClientRect();
+          const labelsFit = [...svg.querySelectorAll("text")].every((label) => {
+            const { x, y, width: w, height: h } = label.getBBox();
+            return x >= 0 && x + w <= width && y >= 0 && y + h <= height;
+          });
+          return { left, right, labelsFit };
+        });
+        expect(geometry.left).toBeGreaterThanOrEqual(0);
+        expect(geometry.right).toBeLessThanOrEqual(320);
+        expect(geometry.labelsFit).toBe(true);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBe(320);
+      }
     });
   });
 }
@@ -169,9 +205,19 @@ test("review build links the newest three on Home and omits drafts from valid RS
   request,
 }) => {
   await page.goto("/");
-  await expect(
-    page.locator('section[aria-labelledby="recent-writing"] .entries a'),
-  ).toHaveCount(3);
+  const recent = page.locator(
+    'section[aria-labelledby="recent-writing"] .entries a',
+  );
+  await expect(recent).toHaveCount(3);
+  expect(
+    await recent.evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href")),
+    ),
+  ).toEqual([
+    article,
+    "/writing/a-picture-made-of-missing-dots/",
+    "/writing/your-video-is-still-processing/",
+  ]);
   await expect(
     page.locator('head link[type="application/rss+xml"]'),
   ).toHaveAttribute("href", "/rss.xml");
@@ -205,10 +251,10 @@ test("review build links the newest three on Home and omits drafts from valid RS
   expect(parsed.errors).toBeUndefined();
   expect(parsed.channel).toBe("Writing · Paul");
   expect(parsed.entries).toBe(0);
-  expect(parsed.urls).toContain("https://example.com/writing/");
-  expect(
-    parsed.urls.some((url) => url?.includes("/dev/") || url?.includes(article)),
-  ).toBe(false);
+  expect(parsed.urls.filter((url) => url?.includes("/writing/"))).toEqual([
+    "https://example.com/writing/",
+  ]);
+  expect(parsed.urls.some((url) => url?.includes("/dev/"))).toBe(false);
 });
 
 test("production validates the writing schema and publishes only public content", async () => {

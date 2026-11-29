@@ -40,6 +40,11 @@ becomes the lowercase, hyphenated URL slug. Keep it stable after publication.
 Set `title`, `description` and `publishedAt` in frontmatter. Dates use quoted
 `YYYY-MM-DD` values. Add `updatedAt`, `tags` or a `hero` ID when needed.
 
+The 20 review drafts include fictional teaching pieces, a note on the site's
+dot-matrix hero and the [formatting fixture](src/content/writing/designing-for-the-pause.md).
+Follow the [writing style guide](docs/writing-style.md) when editing them. Draft
+dates and tags exercise the archive layout. Keep the review entries marked `draft: true`.
+
 Write tables in Markdown. The build adds a focusable scroll region named
 “Table” by default. For a custom name, use an HTML table with a
 `<caption>`. The build uses the caption text as the region name.
