@@ -251,3 +251,7 @@ together. Draft titles have no detail links until their routes exist.
 - All current entries are drafts. A production build has empty Writing and
   Projects indexes and an RSS feed with no items. See the deployment checklist
   in [PROGRESS.md](PROGRESS.md#before-production-deployment).
+
+## Layout exploration round (2026-11-29, exploration only, nothing decided)
+
+- User asked to explore alternative layouts, e.g. a full-width dot hero. Coordinator proposed: (1) full-bleed hero, (2) dot margins, (3) dot strip header collapsing on scroll, (4) dot bands as dividers, (5) dot-matrix lettering for titles. User agreed to build 1, 3 and 4 as separate options plus a combination. Prototypes live in `prototypes/alt/` on branch `explore-layouts` (from `phase-6`); the Astro build and Phase 5 decisions are unchanged until the user chooses.
