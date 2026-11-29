@@ -139,7 +139,7 @@ Example:
 
 **The Accidental Architect**
 
-*A story about growing systems, good intentions, and questionable decisions.*
+_A story about growing systems, good intentions, and questionable decisions._
 
 - The existing architecture
 - Understanding the limitations
@@ -199,11 +199,11 @@ Tell a story. Make it tangible. Give the reader something to think about. And ha
 
 ## Typical article structure
 
-| Step | Part | Purpose |
-| --- | --- | --- |
-| 1 | The hook | Curiosity, personality, storytelling |
-| 2 | The problem | A relatable scenario |
-| 3 | Understanding | Concepts, diagrams, analogies |
-| 4 | Exploration | Alternatives, experiments, trade-offs |
-| 5 | The decision | Context, requirements, team skills |
-| 6 | Reflection | A concise, meaningful takeaway |
+| Step | Part          | Purpose                               |
+| ---- | ------------- | ------------------------------------- |
+| 1    | The hook      | Curiosity, personality, storytelling  |
+| 2    | The problem   | A relatable scenario                  |
+| 3    | Understanding | Concepts, diagrams, analogies         |
+| 4    | Exploration   | Alternatives, experiments, trade-offs |
+| 5    | The decision  | Context, requirements, team skills    |
+| 6    | Reflection    | A concise, meaningful takeaway        |
