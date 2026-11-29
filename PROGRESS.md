@@ -180,3 +180,4 @@ RSS feed with no items, and no About or Work routes.
   masters and derivatives.
 - Confirm the default theme and whether the manual theme toggle ships.
 - **Layout exploration (2026-11-29):** alternatives A–D plus capped procedural hero A3 built on branch `explore-layouts`; user chose to keep the contained hero. Ideas parked in DECISIONS.md. `phase-6` unchanged (M1–M5 awaiting review).
+- **Content round (2026-11-29):** About/Work/CV data from the owner's CV and 20 dummy articles merged on `phase-6` (all draft). 81 Playwright tests, check, format and builds pass (Chromium). Index options in docs/writing-index-options.md awaiting a decision.
