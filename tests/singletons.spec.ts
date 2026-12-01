@@ -6,7 +6,7 @@ import { withBuildFixture } from "./build-fixture";
 import { checkInternalLinks } from "./internal-links";
 
 const routes = [
-  { id: "about", path: "/about/", title: "About", hero: "kite" },
+  { id: "about", path: "/about/", title: "About", hero: "c6-cool-sage" },
   { id: "work", path: "/work/", title: "Work with me", hero: "cassette" },
 ];
 const axeTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -80,7 +80,10 @@ for (const colorScheme of ["light", "dark"] as const) {
           await expect(main.locator('a[href^="mailto:"]')).toHaveCount(0);
         }
 
-        for (const width of [320, 375, 768, 1440]) {
+        for (const width of [320, 375, 575, 576, 768, 1024, 1440]) {
+          const about = path === "/about/";
+          const compact = width < 576;
+          const cell = about ? (compact ? 4 : 5) : 8;
           await page.setViewportSize({ width, height: 900 });
           await page.evaluate(() => document.fonts.ready);
           const grid = page.locator(".hero-wrap");
@@ -96,6 +99,9 @@ for (const colorScheme of ["light", "dark"] as const) {
               width: box.width,
               height: box.height,
               panelWidth: title.width,
+              panelHeight: title.height,
+              top: title.top - box.top,
+              right: box.right - title.right,
               left: title.left - box.left,
               bottom: box.bottom - title.bottom,
               titleBelow: title.top > box.bottom,
@@ -104,22 +110,35 @@ for (const colorScheme of ["light", "dark"] as const) {
                 document.documentElement.clientWidth,
             };
           });
-          expect(geometry.width).toBe(Math.floor(geometry.available / 24) * 24);
+          expect(geometry.width).toBe(
+            Math.floor(geometry.available / (3 * cell)) * 3 * cell,
+          );
           expect(geometry.height).toBe(geometry.width / 3);
           expect(geometry.overflow).toBe(0);
-          const still = grid.locator(`[data-theme-img="${colorScheme}"]`);
+          const still = grid.locator(
+            `[data-theme-img="${about ? "shared" : colorScheme}"]`,
+          );
+          const prefix = about
+            ? `${hero}-shared-${compact ? "mobile" : "wide"}`
+            : `${hero}-${colorScheme}`;
+          await expect(still).toHaveCSS("mask-size", `${cell}px ${cell}px`);
           await expect(still).toHaveCSS(
             "background-image",
             new RegExp(
-              `${hero}-${colorScheme}-${geometry.width / 8}x${geometry.height / 8}\\.png`,
+              `${prefix}-${geometry.width / cell}x${geometry.height / cell}\\.png`,
             ),
           );
-          if (width >= 768) {
-            expect(geometry.panelWidth % 8).toBe(0);
-            expect(geometry.left).toBe(16);
-            expect(geometry.bottom).toBe(16);
-          } else {
+          if (about && width === 375) expect(geometry.width).toBe(324);
+          if (about && width === 1440) expect(geometry.width).toBe(960);
+          if (compact) {
             expect(geometry.titleBelow).toBe(true);
+          } else {
+            expect(geometry.panelWidth % cell).toBe(0);
+            expect(geometry.panelHeight % cell).toBe(0);
+            expect(geometry.left).toBe(about ? 15 : 16);
+            expect(geometry.bottom).toBe(about ? 15 : 16);
+            expect(geometry.top).toBeGreaterThanOrEqual(2 * cell);
+            expect(geometry.right).toBeGreaterThanOrEqual(2 * cell);
           }
           const columns = await main
             .locator(".cols-2")
@@ -308,4 +327,52 @@ test("public Work cards follow the authored order and skip duplicates and drafts
       await checkInternalLinks(page, output);
     },
   );
+});
+
+test("About keeps the same decorative still when toggling the theme", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/about/");
+  const portrait = page.locator(".hero-wrap .dot-picture");
+  await expect(portrait).toHaveAttribute("aria-hidden", "true");
+  const still = portrait.locator(".dot-picture__still");
+  await expect(still).toHaveCount(1);
+  await expect(still).toBeVisible();
+  const background = await still.evaluate(
+    (layer) => getComputedStyle(layer).backgroundImage,
+  );
+  expect(background).toContain("c6-cool-sage-shared-wide-");
+  await page.getByRole("button", { name: "Switch to dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(still).toBeVisible();
+  await expect(still).toHaveCSS("background-image", background);
+  await expect(page.locator("[data-hero-playback]")).toHaveCount(0);
+});
+
+test.describe("About without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const { width, cell, grid, crop } of [
+    { width: 375, cell: 4, grid: "81x27", crop: "mobile" },
+    { width: 1440, cell: 5, grid: "192x64", crop: "wide" },
+  ]) {
+    test(`loads the ${grid} still at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const asset = page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname ===
+          `/hero/c6-cool-sage-shared-${crop}-${grid}.png`,
+      );
+      await page.goto("/about/");
+      expect((await asset).ok()).toBe(true);
+      await expect(
+        page.getByRole("heading", { name: "About", exact: true }),
+      ).toBeVisible();
+      const still = page.locator('.dots-box [data-theme-img="shared"]');
+      await expect(still).toBeVisible();
+      await expect(still).toHaveCSS("mask-size", `${cell}px ${cell}px`);
+      await expect(page.locator("[data-hero-playback]")).toHaveCount(0);
+    });
+  }
 });

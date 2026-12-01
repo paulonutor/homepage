@@ -42,7 +42,7 @@ const formatMonth = (month: string) =>
   monthLabel.format(new Date(`${month}-01`));
 const { Content } = await render(entry);
 const hero = await getEntry(
-  entry.data.hero ?? { collection: "heroes", id: "kite" },
+  entry.data.hero ?? { collection: "heroes", id: "c6-cool-sage" },
 );
 if (!hero) throw new Error("Missing the About hero");
 ---

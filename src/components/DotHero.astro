@@ -23,16 +23,17 @@ const {
   animated = false,
   level = 1,
 } = Astro.props;
-const fixed = cell !== "dynamic";
+const portrait = "shared" in hero.data;
+const fixed = portrait || cell !== "dynamic";
 const Heading = level === 1 ? "h1" : "h2";
 ---
 
 <header
   class="hero-wrap"
-  data-cell={cell}
+  data-cell={portrait ? "portrait" : cell}
   data-hero-anim={animated ? "meter" : undefined}
   style={
-    fixed
+    !portrait && cell !== "dynamic"
       ? {
           "--fixed-cell": `${fixedCells[cell]}px`,
           "--fixed-limit": `${Math.floor(maxGridWidth / (3 * fixedCells[cell])) * 3 * fixedCells[cell]}px`,

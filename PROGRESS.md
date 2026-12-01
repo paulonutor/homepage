@@ -1,5 +1,11 @@
 # Progress
 
+- **Phase 6 About portrait (2026-12-01):** Integrated the C6 cool-sage still
+  for both themes on `about-portrait`. The hero uses 5 px desktop cells, 4 px
+  mobile cells below 36rem and a 6 px desktop fallback for browsers without
+  CSS rounding. Likeness, artwork provenance and public-use permission remain
+  open for review.
+
 - **Phase 1 – Homepage wireframes:** approved (B2: top bar, prominent dot-matrix hero, bottom-left knocked-out title panel). Committed.
 - **Phase 2 – Page composition:** alternatives reviewed (`wireframes/phase2/`). Direction chosen per template (see DECISIONS.md). Pending: About page contents discussion, revised wireframes (centered narrower layout, optional writing sidebar), then approval to advance.
 

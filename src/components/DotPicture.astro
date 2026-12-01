@@ -10,7 +10,13 @@ interface Props {
 
 const { hero, size, fixed = false } = Astro.props;
 const { id, data } = hero;
-const themes = ["light", "dark"] as const;
+const layers =
+  "shared" in data
+    ? [{ theme: "shared", stills: data.shared }]
+    : [
+        { theme: "light", stills: data.light },
+        { theme: "dark", stills: data.dark },
+      ];
 ---
 
 <div
@@ -20,20 +26,18 @@ const themes = ["light", "dark"] as const;
   role={data.decorative ? undefined : "img"}
   aria-label={data.decorative ? undefined : data.alt}
 >
-  {themes.map((theme) =>
+  {layers.map(({ theme, stills }) =>
     fixed ? (
       <div
         class="dot-picture__still"
         data-theme-img={theme}
-        style={`--wide-still: url("${versionedStill(data[theme].wide)}")`}
+        style={`--wide-still: url("${versionedStill(stills.wide)}")`}
       />
     ) : (
       <img
         class="dot-picture__still"
         data-theme-img={theme}
-        src={versionedStill(
-          size === "card" ? data[theme].compact : data[theme].wide,
-        )}
+        src={versionedStill(size === "card" ? stills.compact : stills.wide)}
         width={size === "card" ? 48 : 120}
         height={size === "card" ? 16 : 40}
         alt=""

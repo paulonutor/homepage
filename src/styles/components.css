@@ -37,7 +37,7 @@
   mask-image: radial-gradient(circle closest-side, #000 88%, transparent 91%);
   mask-size: var(--tile-width) var(--tile-height);
 }
-/* DotPicture renders both theme layers. ThemeToggle overrides the OS default. */
+/* ThemeToggle overrides the OS default for pictures with separate theme layers. */
 [data-theme-img="dark"] {
   display: none;
 }
@@ -48,6 +48,20 @@
   [data-theme-img="dark"] {
     display: block;
   }
+}
+
+/* Give the portrait the prototype's full art width while retaining the page gutters. */
+#main:has(.hero-wrap[data-cell="portrait"]) {
+  container-type: inline-size;
+}
+.hero-wrap[data-cell="portrait"] {
+  container-name: portrait;
+  --portrait-width: min(960px, calc(100cqw - 2 * var(--gutter)));
+  inline-size: var(--portrait-width);
+  margin-inline-start: calc((100% - var(--portrait-width)) / 2);
+}
+.hero-wrap[data-cell="portrait"] .dots-box {
+  inline-size: var(--portrait-grid-width, 100%);
 }
 
 .dots-box canvas {
@@ -97,6 +111,19 @@
       );
       width: fit-content;
       max-width: var(--title-cap);
+    }
+    .hero-wrap[data-cell="portrait"] .hero__title:not([data-below-grid]) {
+      --panel-inset: max(
+        2 * var(--cell),
+        round(nearest, var(--sp-4), var(--cell))
+      );
+      margin: 0 0 var(--panel-inset) var(--panel-inset);
+      padding: round(nearest, var(--sp-2), var(--cell));
+      max-width: min(
+        round(down, 28rem, var(--cell)),
+        calc(var(--portrait-grid-width) - var(--panel-inset) - 2 * var(--cell))
+      );
+      width: calc-size(max-content, round(up, size, var(--cell)));
     }
     .hero__title[data-below-grid] {
       grid-area: 2 / 1;

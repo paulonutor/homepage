@@ -58,5 +58,14 @@
       "wide": "/hero/kite-dark-120x40.png",
       "compact": "/hero/kite-dark-48x16.png"
     }
+  },
+  "c6-cool-sage": {
+    "decorative": true,
+    "alt": "",
+    "shared": {
+      "wide": "/hero/c6-cool-sage-shared-wide-120x40.png",
+      "compact": "/hero/c6-cool-sage-shared-mobile-48x16.png",
+      "mobile": "/hero/c6-cool-sage-shared-mobile-81x27.png"
+    }
   }
 }

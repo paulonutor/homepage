@@ -15,8 +15,11 @@
   const fit = () => {
     heading.style.removeProperty("width");
     delete heading.dataset.belowGrid;
-    const cell = parseFloat(getComputedStyle(heading).paddingLeft);
-    if (cell <= 0) return;
+    const styles = getComputedStyle(heading);
+    const padding = parseFloat(styles.paddingLeft);
+    if (padding <= 0) return;
+    const cell = parseFloat(styles.getPropertyValue("--cell")) || padding;
+    const bottom = parseFloat(styles.marginBottom);
 
     const range = document.createRange();
     range.selectNodeContents(heading);
@@ -24,12 +27,12 @@
       0,
       ...Array.from(range.getClientRects(), (rect) => rect.width),
     );
-    const fittedWidth = Math.ceil((textWidth + 2 * cell) / cell) * cell;
+    const fittedWidth = Math.ceil((textWidth + 2 * padding) / cell) * cell;
     heading.style.width = `${fittedWidth}px`;
 
     // Long titles or larger user fonts may need the full-width heading.
     if (
-      heading.getBoundingClientRect().height + 4 * cell >
+      heading.getBoundingClientRect().height + bottom + 2 * cell >
       dots.getBoundingClientRect().height + 0.5
     ) {
       heading.style.removeProperty("width");

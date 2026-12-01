@@ -21,7 +21,10 @@ function still(columns: number) {
 
 const stills = z.object({ wide: still(120), compact: still(48) });
 const hero = z
-  .object({ light: stills, dark: stills })
+  .union([
+    z.object({ light: stills, dark: stills }),
+    z.object({ shared: stills.extend({ mobile: still(81) }) }),
+  ])
   .and(
     z.discriminatedUnion("decorative", [
       z.object({ decorative: z.literal(true), alt: z.literal("") }),

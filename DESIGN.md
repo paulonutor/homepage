@@ -56,9 +56,12 @@ that strip. Missing optional fields leave no empty slots.
 
 ## About and Work
 
-About uses the kite hero. Skills and Timeline share a row, as do Now and
-Elsewhere. The pairs stack in reading order on narrow screens. The timeline
-aligns dates against roles and puts any notes beneath the role.
+About uses the C6 cool-sage portrait in both themes. The still uses 5 px cells
+at 36rem and up, with a 6 px fallback, and a closer crop at 4 px below 36rem.
+The desktop title panel keeps its physical spacing, rounded to the cell grid.
+Skills and Timeline share a row, as do Now and Elsewhere. The pairs stack in
+reading order on narrow screens. The timeline aligns dates against roles and
+puts any notes beneath the role.
 
 Work uses the cassette hero. Services and selected project cards use the
 two-column grid and stack on narrow screens. The process and contact text
