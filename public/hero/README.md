@@ -22,3 +22,13 @@ The [hero collection](../../src/content/heroes/stills.json) maps the named
 stills to their accessible text. Astro validates the PNG dimensions when it
 loads the collection and generates the fixed-grid stylesheets. Builds use
 the checked-in PNGs alone.
+
+## About portrait
+
+The C6 cool-sage portrait uses the same AI-generated scene in both themes.
+The owner's reference photo was used locally as a likeness reference for
+generation. The photo and full-size masters are kept outside the published
+assets. The checked-in files are copies of the prepared C6 grids from
+`explore-portrait`, with a wide composition up to 192 × 64 and a closer mobile
+crop up to 129 × 43. Confirm artwork provenance and permission for public use
+before publishing.
