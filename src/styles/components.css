@@ -229,16 +229,12 @@
   inline-size: 3px;
   block-size: 3px;
   border-radius: 50%;
-  background: var(--link);
+  background: var(--ink);
   box-shadow:
-    -4px 4px var(--link),
-    4px 4px var(--link),
-    0 4px var(--link),
-    0 8px var(--link),
-    -4px 0 var(--unlit),
-    4px 0 var(--unlit),
-    -4px 8px var(--unlit),
-    4px 8px var(--unlit);
+    -4px 4px var(--ink),
+    4px 4px var(--ink),
+    0 4px var(--ink),
+    0 8px var(--ink);
 }
 .prose ol > li::before {
   content: counter(list-item);

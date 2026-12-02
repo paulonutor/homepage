@@ -287,7 +287,7 @@ together. Draft titles have no detail links until their routes exist.
 
 - **Fonts unchanged:** Space Grotesk headings, Inter body, Share Tech labels.
 - **Links:** coloured blue (`--link`) with a **dot rail** underline made of real dots. Hover darkens the blue (`--link-hover`) and the dots grow and chase sideways like an LED marquee. Reduced motion stops the chase. Header, nav and buttons opt out of the rail. Cards animate the title link when the card is hovered.
-- **Unordered lists:** 3×3 dot-matrix **plus** marker, lit dots blue and unlit dots grid grey. Ordered lists use blue Share Tech numerals. `list-style-type: ""` keeps list semantics in WebKit.
+- **Unordered lists:** 3×3 dot-matrix **plus** marker in five ink dots (no unlit corner dots, no blue). Ordered lists use blue Share Tech numerals. `list-style-type: ""` keeps list semantics in WebKit.
 - **Quote:** tinted block (`--surface-deep`, near-black in dark), 4 px **ink** left rule (not the accent), Space Grotesk text so it differs from a note in light mode. Same padding as notes and code.
 - **Note and careful blocks:** `.note` and `.note--warn`, tinted surface, square corners, no side rule, Share Tech label. Defined in CSS only; no Markdown syntax produces them yet.
 - **Buttons and inputs:** buttons are filled (grey with a darker bottom edge, `.btn--primary` solid blue); inputs are a recessed field (white or near-black) with a full border. They no longer share the outline look.
