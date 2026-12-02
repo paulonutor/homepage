@@ -243,7 +243,7 @@
   inline-size: 1.1rem;
   text-align: end;
   font: var(--s-1) / var(--lh) var(--font-label);
-  color: var(--link);
+  color: var(--muted);
 }
 /* The dotted rule: a row of unlit grid dots. */
 .prose hr {
