@@ -138,9 +138,12 @@
   font: var(--s-1)/var(--lh) var(--font-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: var(--bg);
+  background: var(--unlit);
   color: var(--ink);
-  border: 1px solid var(--ink);
+  border: 1px solid transparent;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 35%, transparent);
+  background-image: none;
+  animation: none;
   padding: var(--sp-2) var(--sp-4);
   min-height: 2.75rem;
   cursor: pointer;
@@ -149,6 +152,16 @@
   align-items: center;
 }
 .btn:hover {
+  background: var(--ink);
+  color: var(--bg);
+  animation: none;
+}
+.btn--primary {
+  background: var(--link);
+  color: var(--on-link);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.25);
+}
+.btn--primary:hover {
   background: var(--ink);
   color: var(--bg);
 }
@@ -177,18 +190,71 @@
   margin-block-start: var(--sp-12);
 }
 .prose blockquote {
-  border-inline-start: 2px solid var(--ink);
-  padding-inline-start: var(--sp-6);
+  background: var(--surface-deep);
+  border-inline-start: 4px solid var(--ink);
+  padding: var(--sp-4) calc(var(--u) * 5);
+  font: 500 var(--s1) / 1.75rem var(--font-head);
 }
+.prose blockquote > * + * {
+  margin-block-start: var(--sp-3);
+}
+.prose blockquote cite {
+  display: block;
+  font: var(--s-1) / var(--lh) var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-style: normal;
+}
+/* Lists: tiny dot-matrix glyphs. Lit dots are blue, unlit dots are grid grey.
+   list-style-type "" keeps list semantics in WebKit. */
 .prose :is(ul, ol) {
   padding-inline-start: var(--sp-6);
+  list-style-type: "";
+}
+.prose li {
+  position: relative;
+}
+.prose li + li {
+  margin-block-start: var(--sp-1);
 }
 .prose li > :is(ul, ol) {
   margin-block-start: var(--sp-1);
 }
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1.25rem;
+  inset-block-start: 0.5rem;
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: 50%;
+  background: var(--link);
+  box-shadow:
+    -4px 4px var(--link),
+    4px 4px var(--link),
+    0 4px var(--link),
+    0 8px var(--link),
+    -4px 0 var(--unlit),
+    4px 0 var(--unlit),
+    -4px 8px var(--unlit),
+    4px 8px var(--unlit);
+}
+.prose ol > li::before {
+  content: counter(list-item);
+  position: absolute;
+  inset-inline-start: -1.5rem;
+  inline-size: 1.1rem;
+  text-align: end;
+  font: var(--s-1) / var(--lh) var(--font-label);
+  color: var(--link);
+}
+/* The dotted rule: a row of unlit grid dots. */
 .prose hr {
+  block-size: 0.25rem;
   border: 0;
-  border-block-start: 1px solid var(--line);
+  background: radial-gradient(circle, var(--unlit) 1.5px, transparent 1.6px) 0
+    0 / 0.5rem 0.25rem repeat-x;
 }
 .prose code {
   font-family: ui-monospace, monospace;
@@ -202,7 +268,8 @@
   max-inline-size: 100%;
 }
 .prose pre {
-  padding: var(--sp-4);
+  background: var(--surface-deep);
+  padding: var(--sp-4) calc(var(--u) * 5);
   font-size: var(--s-1);
   line-height: var(--lh);
 }
@@ -218,6 +285,20 @@
   padding: var(--sp-2) var(--sp-4);
   border-block-end: 1px solid var(--line);
   overflow-wrap: normal;
+}
+
+/* Note and careful blocks: tinted surface, square corners, no side rule. */
+.note {
+  background: var(--surface);
+  padding: var(--sp-4) calc(var(--u) * 5);
+}
+.note--warn {
+  background: var(--surface-warn);
+}
+.note > .label {
+  display: block;
+  color: var(--ink);
+  margin-block-end: var(--sp-1);
 }
 
 .meta {
@@ -280,7 +361,13 @@
   outline-offset: 3px;
 }
 .card:hover a {
-  text-decoration-thickness: 3px;
+  color: var(--link-hover);
+  animation: dot-chase 0.5s steps(5) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:hover a {
+    animation: none;
+  }
 }
 .card p {
   color: var(--muted);

@@ -48,5 +48,12 @@
   --meter-low: light-dark(#0e8f63, #3db88c);
   --meter-mid: light-dark(#a76a00, #e8c23a);
   --meter-high: light-dark(#dc2b35, #e5545c);
+  --link-hover: light-dark(#123a91, #b3c6fa);
+  --wash: light-dark(#1d4fbf1f, #7f9ff52e);
+  --field: light-dark(#ffffff, #0b0b0a);
+  --surface: light-dark(#ecece6, #1b1b19);
+  --surface-deep: light-dark(#e9e9e2, #050505);
+  --surface-warn: light-dark(#f6ecd6, #2a2411);
+  --on-link: light-dark(#ffffff, #0b0b0a);
   --meter-band: light-dark(#eae2d4, #353229);
 }
