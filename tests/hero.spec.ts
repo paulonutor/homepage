@@ -45,17 +45,13 @@ for (const width of [320, 375, 575, 576, 768, 1024, 1440]) {
           document.documentElement.clientWidth,
       };
     });
-    const cell = 8;
-    expect(geometry.width).toBe(
-      Math.floor(geometry.availableWidth / (3 * cell)) * 3 * cell,
-    );
+    const cell = 4;
+    expect(geometry.width).toBe(Math.floor(geometry.availableWidth / 24) * 24);
     expect(geometry.height).toBe(geometry.width / 3);
     expect(geometry.mask.split(" ").every((size) => size === `${cell}px`)).toBe(
       true,
     );
-    expect(geometry.still).toContain(
-      `-${geometry.width / cell}x${geometry.height / cell}.png`,
-    );
+    expect(geometry.still).toContain("meter-dark-120x40.png");
     expect(geometry.overflow).toBe(0);
     if (width < 576) {
       expect(geometry.gridRow).toBe("auto");
@@ -63,13 +59,13 @@ for (const width of [320, 375, 575, 576, 768, 1024, 1440]) {
     } else {
       expect(geometry.gridRow).toBe("1");
       expect(geometry.panelAboveArtwork).toBe(true);
-      expect(geometry.left).toBe(2 * cell);
-      expect(geometry.bottom).toBe(2 * cell);
+      expect(geometry.left).toBe(16);
+      expect(geometry.bottom).toBe(16);
       expect(geometry.top).toBeGreaterThanOrEqual(2 * cell);
-      expect(geometry.padding).toEqual(Array(4).fill(`${cell}px`));
+      expect(geometry.padding).toEqual(Array(4).fill("8px"));
       expect(geometry.titleWidth % cell).toBe(0);
       expect(geometry.titleHeight % cell).toBe(0);
-      expect(geometry.titleWidth).toBeLessThanOrEqual(56 * cell);
+      expect(geometry.titleWidth).toBeLessThanOrEqual(448);
     }
   });
 }
@@ -102,7 +98,7 @@ async function canvasFrame(page: Page) {
     .evaluate((element: HTMLCanvasElement) => element.toDataURL());
 }
 
-test("playback, pause, theme repaint and live reduced motion", async ({
+test("playback, pause, theme parity and live reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({
@@ -121,6 +117,7 @@ test("playback, pause, theme repaint and live reduced motion", async ({
   const first = await canvasFrame(page);
   await expect.poll(() => canvasFrame(page)).not.toBe(first);
 
+  await expect(canvas).toHaveCSS("opacity", "1");
   await playback.click();
   await expect(playback).toHaveAccessibleName("Play animation");
   const pausedFrame = await canvasFrame(page);
@@ -128,7 +125,7 @@ test("playback, pause, theme repaint and live reduced motion", async ({
   expect(await canvasFrame(page)).toBe(pausedFrame);
 
   await page.getByRole("button", { name: "Switch to dark" }).click();
-  await expect.poll(() => canvasFrame(page)).not.toBe(pausedFrame);
+  expect(await canvasFrame(page)).toBe(pausedFrame);
   await expect(playback).toHaveAccessibleName("Play animation");
   await playback.focus();
 
@@ -136,7 +133,9 @@ test("playback, pause, theme repaint and live reduced motion", async ({
   await expect(canvas).toHaveCount(0);
   await expect(playback).toBeHidden();
   await expect(title).toBeFocused();
-  await expect(page.locator('.dots-box [data-theme-img="dark"]')).toBeVisible();
+  await expect(
+    page.locator('.dots-box [data-theme-img="shared"]'),
+  ).toBeVisible();
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(playback).toHaveAccessibleName("Play animation");
@@ -182,7 +181,7 @@ for (const { saveData, effectiveType } of [
     await page.goto("/");
     await expect(page.locator(".dots-box canvas")).toHaveCount(0);
     await expect(
-      page.locator('.dots-box [data-theme-img="light"]'),
+      page.locator('.dots-box [data-theme-img="shared"]'),
     ).toBeVisible();
     await page.evaluate(() => {
       const connection = Object.getOwnPropertyDescriptor(
@@ -258,7 +257,7 @@ test("an oversized title moves below the grid without covering earlier content",
   expect(title!.y).toBeGreaterThan(dots!.y + dots!.height);
 });
 
-test("a fixed hero only fetches the still for the active theme and grid", async ({
+test("Home fetches only the dark meter still across a theme change", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 900 });
@@ -267,38 +266,23 @@ test("a fixed hero only fetches the still for the active theme and grid", async 
   page.on("request", (request) => {
     const file = new URL(request.url()).pathname;
     // The review Home also has a compact meter still in a project card.
-    if (
-      file.startsWith("/hero/meter-") &&
-      file.endsWith(".png") &&
-      !file.endsWith("-48x16.png")
-    )
+    if (/^\/hero\/meter-.*\.png$/.test(file) && !file.endsWith("-48x16.png"))
       requests.push(file);
   });
-  const light = page.waitForResponse(
+  const asset = page.waitForResponse(
     (response) =>
-      new URL(response.url()).pathname === "/hero/meter-light-39x13.png",
+      new URL(response.url()).pathname === "/hero/meter-dark-120x40.png",
   );
   await page.goto("/");
-  const stylesheet = page.locator('head link[href^="/hero/meter."]');
-  await expect(stylesheet).toHaveAttribute("href", /meter\.[a-f0-9]{12}\.css$/);
-  const css = await page.request.get((await stylesheet.getAttribute("href"))!);
-  expect(await css.text()).not.toContain("fixed-6");
-  expect((await light).ok()).toBe(true);
-  expect(new URL((await light).url()).searchParams.get("v")).toMatch(
+  const response = await asset;
+  expect(response.ok()).toBe(true);
+  expect(new URL(response.url()).searchParams.get("v")).toMatch(
     /^[a-f0-9]{12}$/,
   );
-  expect(requests).toEqual(["/hero/meter-light-39x13.png"]);
 
-  const dark = page.waitForResponse(
-    (response) =>
-      new URL(response.url()).pathname === "/hero/meter-dark-39x13.png",
-  );
   await page.getByRole("button", { name: "Switch to dark" }).click();
-  expect((await dark).ok()).toBe(true);
-  expect(requests).toEqual([
-    "/hero/meter-light-39x13.png",
-    "/hero/meter-dark-39x13.png",
-  ]);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(requests).toEqual(["/hero/meter-dark-120x40.png"]);
 });
 
 for (const width of [375, 768, 1440]) {
@@ -364,18 +348,15 @@ for (const colorScheme of ["light", "dark"] as const) {
         if (!canvas) return;
         observer.disconnect();
         const still = document.querySelector<HTMLElement>(
-          ".dots-box [data-theme-img]",
-        )!;
-        const visibleStill = still.parentElement!.querySelector<HTMLElement>(
-          `[data-theme-img="${matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"}"]`,
+          '.dots-box [data-theme-img="shared"]',
         )!;
         Object.assign(window, {
           firstMeterFrame: {
             canvas: canvas.toDataURL(),
             canvasOpacity: Number(getComputedStyle(canvas).opacity),
-            still: getComputedStyle(visibleStill).backgroundImage.slice(5, -2),
+            still: getComputedStyle(still).backgroundImage.slice(5, -2),
             stillOpacity: Number(
-              getComputedStyle(visibleStill.parentElement!).opacity,
+              getComputedStyle(still.parentElement!).opacity,
             ),
           },
         });

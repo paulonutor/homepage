@@ -6,17 +6,20 @@ interface Props {
   hero: CollectionEntry<"heroes">;
   size: "hero" | "card";
   fixed?: boolean;
+  dark?: boolean;
 }
 
-const { hero, size, fixed = false } = Astro.props;
+const { hero, size, fixed = false, dark = false } = Astro.props;
 const { id, data } = hero;
 const layers =
   "shared" in data
     ? [{ theme: "shared", stills: data.shared }]
-    : [
-        { theme: "light", stills: data.light },
-        { theme: "dark", stills: data.dark },
-      ];
+    : dark
+      ? [{ theme: "shared", stills: data.dark }]
+      : [
+          { theme: "light", stills: data.light },
+          { theme: "dark", stills: data.dark },
+        ];
 ---
 
 <div

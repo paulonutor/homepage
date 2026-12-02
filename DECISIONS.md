@@ -268,3 +268,17 @@ together. Draft titles have no detail links until their routes exist.
 - **Writing style guide** saved in `docs/writing-style.md` (owner-written); all content follows it, including "no invented personal experiences": dummy articles use fictional scenarios only.
 - **About and Work drafts** written from the CV (not copied): typed `cv` collection (`src/content/cv/profile.json`, no phone/email) feeds About; Work (freelancing) content is a proposal (six services, process, fit, first conversation, availability TBD). No `/cv` page or PDF yet. Open: contact mechanism (confidential email), GitHub/LinkedIn links, rates/availability, optional dot-rendered portrait for the About hero, freelance offering approval.
 - **20 draft articles** (about 17.8k words) with 10 tags (Architecture 14, Reliability 11, APIs/Data/Operations/Teams/Web 4 each, Design 3, Motion 2, Media 1), dates 2024-12 to 2026-11. All drafts, so excluded from production. `docs/writing-index-options.md`: at 20 articles the index is about 4.45 screens tall at 375 px (4,004 px) and 3.18 at 1440; recommendation: keep the plain list for now, try year jump links at about 25–35 articles, curated topic links at about 35–50, pagination at about 60+. A sidebar would reopen the earlier no-sidebar decision. Not decided; user to choose.
+
+## Phase 6 Home and About hero treatment (2026-12-03)
+
+- The owner approved E · Extend from `explore-dark-matrix-d4d` (`885d7ef`).
+  Home and About use an always-dark, full-width band with 4 px cells in
+  both themes. Home extends the muted off-dots and confines the meter bars
+  to the art. About extends the still's lit sage wall directly to both
+  sides. The art and outer dots share one grid with straight top and
+  bottom edges. A strip shorter than a cell at the viewport edge uses the
+  same substrate as the band. The title panel retains its position,
+  snaps to whole cells, and sits below the band on small screens.
+- E supersedes the contained D1, muted-band D2, blended D3, dithered D4
+  variants and F · Muted for these two pages. No edge fade or dithering
+  ships with Extend.

@@ -32,3 +32,9 @@ assets. The checked-in files are copies of the prepared C6 grids from
 `explore-portrait`, with a wide composition up to 192 × 64 and a closer mobile
 crop up to 129 × 43. Confirm artwork provenance and permission for public use
 before publishing.
+
+The Extend hero uses the 120 × 40 dark meter, the 129 × 43 mobile portrait
+and the 192 × 64 wide portrait. CSS scales these stills into the central art
+area and applies a 4 px dot mask. The four 1 px-wide PNGs reproduce the left
+and right edge columns of the two portrait stills so the wall can continue
+to the ends of the band. The width cap applies to each source asset.

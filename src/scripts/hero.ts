@@ -59,7 +59,6 @@ function enhanceMeter(hero: HTMLElement) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const theme = matchMedia("(prefers-color-scheme: dark)");
   const connection = (
     navigator as Navigator & { connection?: NetworkInformation }
   ).connection;
@@ -68,11 +67,21 @@ function enhanceMeter(hero: HTMLElement) {
   const paletteProbe = document.createElement("span");
   paletteProbe.hidden = true;
   hero.append(paletteProbe);
+  const palette = [
+    "matrix-off",
+    "meter-band",
+    "meter-low",
+    "meter-mid",
+    "meter-high",
+  ].map((token) => {
+    paletteProbe.style.color = `var(--${token})`;
+    return getComputedStyle(paletteProbe).color;
+  });
+  paletteProbe.remove();
 
   let renderDots: ReturnType<typeof createDotRenderer>;
   let intersection: IntersectionObserver | undefined;
   let resize: ResizeObserver | undefined;
-  let themeOverride: MutationObserver | undefined;
   let request = 0;
   let onScreen = false;
   let paused = false;
@@ -80,7 +89,6 @@ function enhanceMeter(hero: HTMLElement) {
   let elapsed = 0;
   let width = 0;
   let columns = 120;
-  let palette: string[] = [];
   const staticOnly = () =>
     motion.matches ||
     connection?.saveData ||
@@ -111,8 +119,6 @@ function enhanceMeter(hero: HTMLElement) {
     listeners.abort();
     intersection?.disconnect();
     resize?.disconnect();
-    themeOverride?.disconnect();
-    paletteProbe.remove();
     restoreStill();
   }
 
@@ -162,16 +168,6 @@ function enhanceMeter(hero: HTMLElement) {
     }
   }
 
-  function updatePalette() {
-    palette = ["bg", "meter-band", "meter-low", "meter-mid", "meter-high"].map(
-      (token) => {
-        paletteProbe.style.color = `var(--${token})`;
-        return getComputedStyle(paletteProbe).color;
-      },
-    );
-    syncPlayback();
-  }
-
   function updateSize() {
     if (!box || !still) return;
     width = box.getBoundingClientRect().width;
@@ -186,7 +182,6 @@ function enhanceMeter(hero: HTMLElement) {
 
   try {
     renderDots = createDotRenderer(canvas);
-    updatePalette();
     updateSize();
     intersection = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
@@ -199,11 +194,6 @@ function enhanceMeter(hero: HTMLElement) {
     } else {
       window.addEventListener("resize", updateSize, { signal });
     }
-    themeOverride = new MutationObserver(updatePalette);
-    themeOverride.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
 
     canvas.addEventListener("contextlost", disableEnhancement, { signal });
     source.addEventListener("contextlost", disableEnhancement, { signal });
@@ -218,7 +208,6 @@ function enhanceMeter(hero: HTMLElement) {
       { signal },
     );
     document.addEventListener("visibilitychange", syncPlayback, { signal });
-    theme.addEventListener("change", updatePalette, { signal });
     motion.addEventListener("change", syncPlayback, { signal });
     connection?.addEventListener("change", syncPlayback, { signal });
   } catch {

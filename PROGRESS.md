@@ -1,10 +1,21 @@
 # Progress
 
-- **Phase 6 About portrait (2026-12-01):** Integrated the C6 cool-sage still
-  for both themes on `about-portrait`. The hero uses 5 px desktop cells, 4 px
-  mobile cells below 36rem and a 6 px desktop fallback for browsers without
-  CSS rounding. Likeness, artwork provenance and public-use permission remain
-  open for review.
+- **Phase 6 Home and About heroes (2026-12-03).** Implemented the approved
+  E · Extend treatment on `hero-dark-extend` from `about-portrait`. The real
+  page templates render the always-dark band in either theme. A CSS mask
+  supplies the 4 px cells over the existing small stills, and About repeats
+  the two outer portrait columns. The treatment ships with the page templates.
+  About content remains a draft, with likeness, artwork provenance and
+  public-use permission open for review. The branch is ready for local review
+  before integration. The ignored capture sheet is
+  `lab-assets/hero-dark-extend/compare.html`.
+
+  Chromium measured 0 px seams at 375, 768, 1024, 1440, 1920 and 2560 px.
+  At the three capture widths, the light-theme band matches the approved
+  prototype pixel for pixel. Theme toggles leave the band identical and axe
+  found zero violations in both themes at those widths. Chromium and WebKit
+  verified the no-JavaScript display at 375 and 1440 px. Firefox automation
+  could not launch its profile, and physical-device review is pending.
 
 - **Phase 1 – Homepage wireframes:** approved (B2: top bar, prominent dot-matrix hero, bottom-left knocked-out title panel). Committed.
 - **Phase 2 – Page composition:** alternatives reviewed (`wireframes/phase2/`). Direction chosen per template (see DECISIONS.md). Pending: About page contents discussion, revised wireframes (centered narrower layout, optional writing sidebar), then approval to advance.
@@ -178,7 +189,8 @@ RSS feed with no items, and no About or Work routes.
   Mark each entry ready for public use with `draft: false`.
 - Supply the public origin for `SITE_URL` and the public contact email.
 - Confirm the Work navigation label.
-- Pick the final hero grid size from fixed 8 px, fixed 6 px and dynamic.
+- Pick the final grid size for the remaining heroes from fixed 8 px,
+  fixed 6 px and dynamic.
 - Confirm the font licence review. Exact Fontsource binaries, revisions and
   OFL notices are documented in [Font licenses](public/fonts/LICENSES.md).
 - Confirm the AI artwork provenance and permission for public use, or supply

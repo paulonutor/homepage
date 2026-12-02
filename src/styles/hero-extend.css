@@ -1,0 +1,159 @@
+@property --matrix-viewport {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+#main:has(.hero-wrap[data-extend]) {
+  container-type: inline-size;
+}
+
+.hero-wrap[data-extend] {
+  max-inline-size: 960px;
+  --matrix-cell: 4px;
+  --matrix-surface: #181d1a;
+  --matrix-off: #2d3029;
+  --matrix-ink: #ecece8;
+  --matrix-mask: radial-gradient(
+    circle closest-side,
+    #000 88%,
+    transparent 91%
+  );
+  --matrix-viewport: 100cqw;
+  --matrix-left: calc(
+    max(0px, (var(--matrix-viewport) - var(--page)) / 2) + var(--gutter)
+  );
+  --matrix-width-step: 24px;
+  --meter-low: #3db88c;
+  --meter-mid: #e8c23a;
+  --meter-high: #e5545c;
+  --meter-band: #353229;
+}
+
+.hero-wrap[data-extend][data-cell="portrait"] {
+  --matrix-off: #303b35;
+  --matrix-left: max(var(--gutter), (var(--matrix-viewport) - 960px) / 2);
+  --matrix-width-step: 12px;
+  --portrait-still: var(--portrait-mobile-still);
+  --portrait-left: var(--portrait-mobile-left);
+  --portrait-right: var(--portrait-mobile-right);
+}
+
+.hero-wrap[data-extend] .hero__body {
+  --cell: var(--matrix-cell);
+  --matrix-art-width: 100cqw;
+}
+
+@supports (width: round(down, 100cqw, 4px)) {
+  .hero-wrap[data-extend] .hero__body {
+    --matrix-art-width: round(down, 100cqw, var(--matrix-width-step));
+  }
+}
+
+.hero-wrap[data-extend] .dots-box {
+  inline-size: 100%;
+  inline-size: var(--matrix-art-width);
+}
+
+.hero__band {
+  position: absolute;
+  inset-block: 0;
+  left: calc(-1 * var(--matrix-left));
+  inline-size: var(--matrix-viewport);
+  background: var(--matrix-surface);
+  pointer-events: none;
+}
+
+/* Start the dots at the art seam. The sub-cell remainder at either viewport
+   edge carries the substrate alone. */
+.hero__wing {
+  position: absolute;
+  inset-block: 0;
+  inline-size: max(0px, round(down, var(--wing-width), var(--matrix-cell)));
+  background: var(--wall-column, none) 0 0 / var(--matrix-cell) 100% repeat-x
+    var(--matrix-off);
+  background-blend-mode: lighten;
+  image-rendering: pixelated;
+  mask: var(--matrix-mask) 0 0 / var(--matrix-cell) var(--matrix-cell) repeat;
+}
+
+.hero__wing--left {
+  --wing-width: var(--matrix-left);
+  --wall-column: var(--portrait-left);
+  right: calc(var(--matrix-viewport) - var(--matrix-left));
+}
+
+.hero__wing--right {
+  --wing-width: calc(
+    var(--matrix-viewport) - var(--matrix-left) - var(--matrix-art-width)
+  );
+  --wall-column: var(--portrait-right);
+  left: calc(var(--matrix-left) + var(--matrix-art-width));
+}
+
+.hero-wrap[data-extend] .dot-picture__still {
+  --tile-width: var(--matrix-cell);
+  --tile-height: var(--matrix-cell);
+  background-color: var(--matrix-off);
+  background-blend-mode: lighten;
+  mask-image: var(--matrix-mask);
+}
+
+.hero-wrap[data-extend][data-cell="portrait"] .dot-picture__still {
+  background-image: var(--portrait-still);
+}
+
+.hero-wrap[data-extend] .hero__controls {
+  inline-size: round(down, 100cqw, var(--matrix-width-step));
+}
+
+.hero-wrap[data-extend] [data-hero-playback].btn--chip {
+  border-color: var(--ink);
+}
+
+@media (min-width: 36rem) {
+  .hero-wrap[data-extend][data-cell="portrait"] {
+    --portrait-still: var(--portrait-wide-still);
+    --portrait-left: var(--portrait-wide-left);
+    --portrait-right: var(--portrait-wide-right);
+    --matrix-title-width: round(up, 8.75rem, var(--matrix-cell));
+  }
+
+  @supports (width: round(down, 100cqw, 4px)) {
+    .hero-wrap[data-extend] .hero__title:not([data-below-grid]) {
+      --title-cap: min(
+        round(down, 28rem, var(--cell)),
+        calc(var(--matrix-art-width) - 24px)
+      );
+      margin: 0 0 16px 16px;
+      padding: 8px;
+      background: var(--matrix-surface);
+      color: var(--matrix-ink);
+      max-width: var(--title-cap);
+      width: var(--matrix-title-width, var(--title-cap));
+      width: calc-size(fit-content, round(up, size, var(--cell)));
+    }
+
+    /* Preserve the portrait panel's line spacing on the finer grid. */
+    .hero-wrap[data-extend][data-cell="portrait"]
+      .hero__title:not([data-below-grid]) {
+      line-height: round(nearest, round(nearest, 3rem, 5px), var(--cell));
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .hero-wrap[data-extend] .dots-box {
+    display: none;
+  }
+
+  .hero-wrap[data-extend] .hero__title:not([data-below-grid]) {
+    background: Canvas;
+    color: CanvasText;
+    grid-area: auto;
+    margin: 0;
+    padding: 0;
+    width: auto;
+    max-width: none;
+  }
+}

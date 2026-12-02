@@ -19,15 +19,18 @@ action it will take.
 
 ## Dot heroes
 
-The home hero uses the interim 8 px cell. The default lives in
+Home and About use the Extend display. The band stays dark in both themes
+and uses 4 px cells across the viewport. The stills sit under a repeating CSS
+mask. Home's muted outer grid surrounds the meter, and About repeats the
+portrait's sage wall. The other heroes use the interim 8 px cell defined in
 [`hero-grid.mjs`](src/lib/hero-grid.mjs). The dev-only comparison also shows
 6 px cells and a 120-column grid with dots sized to the layout width. The fixed
 grids round down in groups of three columns to keep an exact 3:1 ratio. Cards
 use a 48 × 16 source and a matching fluid mask.
 
-At 36rem and up, the title panel sits two cells from the left and bottom
-edges, with one cell of padding and a 56-cell width cap. CSS starts with an
-intrinsic width. An inline title script snaps that width to the grid before
+At 36rem and up, the title panel sits 16 px from the left and bottom
+edges on the 4 px and 8 px grids, with 8 px padding and a 28rem width cap.
+CSS starts with an intrinsic width. An inline script snaps it before
 first paint and gives unusually long headings a row below the dots. Below
 36rem every title goes below the dots. Animated heroes reserve 44 px for
 the playback button. Its name stays “Pause animation” and a pressed button
@@ -56,9 +59,8 @@ that strip. Missing optional fields leave no empty slots.
 
 ## About and Work
 
-About uses the C6 cool-sage portrait in both themes. The still uses 5 px cells
-at 36rem and up, with a 6 px fallback, and a closer crop at 4 px below 36rem.
-The desktop title panel keeps its physical spacing, rounded to the cell grid.
+About uses the C6 cool-sage portrait in both themes, with a closer crop below
+36rem. The desktop title panel keeps its physical spacing on the 4 px grid.
 Skills and Timeline share a row, as do Now and Elsewhere. The pairs stack in
 reading order on narrow screens. The timeline aligns dates against roles and
 puts any notes beneath the role.

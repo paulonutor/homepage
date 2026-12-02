@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { versionedStill } from "../lib/hero-assets";
 import {
   defaultHeroCell,
   fixedCells,
@@ -13,6 +14,7 @@ interface Props {
   title: string;
   cell?: "dynamic" | keyof typeof fixedCells;
   animated?: boolean;
+  extend?: boolean;
   level?: 1 | 2;
 }
 
@@ -21,29 +23,56 @@ const {
   title,
   cell = defaultHeroCell,
   animated = false,
+  extend = false,
   level = 1,
 } = Astro.props;
 const portrait = "shared" in hero.data;
 const fixed = portrait || cell !== "dynamic";
 const Heading = level === 1 ? "h1" : "h2";
+const portraitAssets = (crop: "mobile" | "wide", grid: string) => {
+  const asset = (suffix = "") =>
+    `url("${versionedStill(`/hero/${hero.id}-shared-${crop}-${grid}${suffix}.png`)}")`;
+  return {
+    [`--portrait-${crop}-still`]: asset(),
+    [`--portrait-${crop}-left`]: asset("-left"),
+    [`--portrait-${crop}-right`]: asset("-right"),
+  };
+};
 ---
 
 <header
   class="hero-wrap"
-  data-cell={portrait ? "portrait" : cell}
+  data-cell={portrait ? "portrait" : extend ? "fixed-4" : cell}
+  data-extend={extend || undefined}
   data-hero-anim={animated ? "meter" : undefined}
   style={
-    !portrait && cell !== "dynamic"
+    extend && portrait
       ? {
-          "--fixed-cell": `${fixedCells[cell]}px`,
-          "--fixed-limit": `${Math.floor(maxGridWidth / (3 * fixedCells[cell])) * 3 * fixedCells[cell]}px`,
+          ...portraitAssets("mobile", "129x43"),
+          ...portraitAssets("wide", "192x64"),
         }
-      : undefined
+      : !extend && !portrait && cell !== "dynamic"
+        ? {
+            "--fixed-cell": `${fixedCells[cell]}px`,
+            "--fixed-limit": `${Math.floor(maxGridWidth / (3 * fixedCells[cell])) * 3 * fixedCells[cell]}px`,
+          }
+        : undefined
   }
 >
   <div class="hero__body">
     <div class="dots-box">
-      <DotPicture hero={hero} size="hero" fixed={fixed} />
+      {extend && (
+        <div class="hero__band" aria-hidden="true">
+          <div class="hero__wing hero__wing--left"></div>
+          <div class="hero__wing hero__wing--right"></div>
+        </div>
+      )}
+      <DotPicture
+        hero={hero}
+        size="hero"
+        fixed={fixed || extend}
+        dark={extend}
+      />
     </div>
     <Heading class="hero__title">{title}</Heading>
   </div>

@@ -83,7 +83,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         for (const width of [320, 375, 575, 576, 768, 1024, 1440]) {
           const about = path === "/about/";
           const compact = width < 576;
-          const cell = about ? (compact ? 4 : 5) : 8;
+          const cell = about ? 4 : 8;
           await page.setViewportSize({ width, height: 900 });
           await page.evaluate(() => document.fonts.ready);
           const grid = page.locator(".hero-wrap");
@@ -122,11 +122,14 @@ for (const colorScheme of ["light", "dark"] as const) {
             ? `${hero}-shared-${compact ? "mobile" : "wide"}`
             : `${hero}-${colorScheme}`;
           await expect(still).toHaveCSS("mask-size", `${cell}px ${cell}px`);
+          const gridSize = about
+            ? compact
+              ? "129x43"
+              : "192x64"
+            : `${geometry.width / cell}x${geometry.height / cell}`;
           await expect(still).toHaveCSS(
             "background-image",
-            new RegExp(
-              `${prefix}-${geometry.width / cell}x${geometry.height / cell}\\.png`,
-            ),
+            new RegExp(`${prefix}-${gridSize}\\.png`),
           );
           if (about && width === 375) expect(geometry.width).toBe(324);
           if (about && width === 1440) expect(geometry.width).toBe(960);
@@ -135,8 +138,8 @@ for (const colorScheme of ["light", "dark"] as const) {
           } else {
             expect(geometry.panelWidth % cell).toBe(0);
             expect(geometry.panelHeight % cell).toBe(0);
-            expect(geometry.left).toBe(about ? 15 : 16);
-            expect(geometry.bottom).toBe(about ? 15 : 16);
+            expect(geometry.left).toBe(16);
+            expect(geometry.bottom).toBe(16);
             expect(geometry.top).toBeGreaterThanOrEqual(2 * cell);
             expect(geometry.right).toBeGreaterThanOrEqual(2 * cell);
           }
@@ -230,9 +233,14 @@ test("published singletons render cleanly with optional fields omitted", async (
         ),
       );
       await build();
+      await page.route("https://fixture.test/**", async (route) => {
+        const path = new URL(route.request().url()).pathname;
+        await route.fulfill({
+          path: join(output, path, path.endsWith("/") ? "index.html" : ""),
+        });
+      });
       for (const { path, hero } of routes) {
-        const html = await readFile(join(output, path, "index.html"), "utf8");
-        await page.setContent(html);
+        await page.goto(`https://fixture.test${path}`);
         await expect(
           page.getByRole("main").getByRole("heading", { level: 2 }),
         ).toHaveText(path === "/about/" ? [] : ["Get in touch"]);
@@ -240,6 +248,13 @@ test("published singletons render cleanly with optional fields omitted", async (
           "data-hero-id",
           hero,
         );
+        if (path === "/about/") {
+          await expect(page.locator(".hero__band")).toBeVisible();
+          await expect(page.locator(".dots-box .dot-picture__still")).toHaveCSS(
+            "mask-size",
+            "4px 4px",
+          );
+        }
         await expect(
           page.locator('.lead, [name="robots"], a[href^="mailto:"]'),
         ).toHaveCount(0);
@@ -327,52 +342,4 @@ test("public Work cards follow the authored order and skip duplicates and drafts
       await checkInternalLinks(page, output);
     },
   );
-});
-
-test("About keeps the same decorative still when toggling the theme", async ({
-  page,
-}) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/about/");
-  const portrait = page.locator(".hero-wrap .dot-picture");
-  await expect(portrait).toHaveAttribute("aria-hidden", "true");
-  const still = portrait.locator(".dot-picture__still");
-  await expect(still).toHaveCount(1);
-  await expect(still).toBeVisible();
-  const background = await still.evaluate(
-    (layer) => getComputedStyle(layer).backgroundImage,
-  );
-  expect(background).toContain("c6-cool-sage-shared-wide-");
-  await page.getByRole("button", { name: "Switch to dark" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(still).toBeVisible();
-  await expect(still).toHaveCSS("background-image", background);
-  await expect(page.locator("[data-hero-playback]")).toHaveCount(0);
-});
-
-test.describe("About without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-
-  for (const { width, cell, grid, crop } of [
-    { width: 375, cell: 4, grid: "81x27", crop: "mobile" },
-    { width: 1440, cell: 5, grid: "192x64", crop: "wide" },
-  ]) {
-    test(`loads the ${grid} still at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      const asset = page.waitForResponse(
-        (response) =>
-          new URL(response.url()).pathname ===
-          `/hero/c6-cool-sage-shared-${crop}-${grid}.png`,
-      );
-      await page.goto("/about/");
-      expect((await asset).ok()).toBe(true);
-      await expect(
-        page.getByRole("heading", { name: "About", exact: true }),
-      ).toBeVisible();
-      const still = page.locator('.dots-box [data-theme-img="shared"]');
-      await expect(still).toBeVisible();
-      await expect(still).toHaveCSS("mask-size", `${cell}px ${cell}px`);
-      await expect(page.locator("[data-hero-playback]")).toHaveCount(0);
-    });
-  }
 });

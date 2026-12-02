@@ -175,8 +175,7 @@ test("the hero picture selectors follow the OS and explicit choices", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/writing/");
   const light = page.locator('.dots-box [data-theme-img="light"]');
   const dark = page.locator('.dots-box [data-theme-img="dark"]');
   await expect(light).toHaveCSS("display", "none");
@@ -203,15 +202,9 @@ test.describe("with JavaScript disabled", () => {
       backgrounds.dark,
     );
     await expect(page.locator("[data-theme-toggle]")).toBeHidden();
-    const still = page.locator('.dots-box [data-theme-img="dark"]');
+    const still = page.locator('.dots-box [data-theme-img="shared"]');
     await expect(still).toBeVisible();
-    await expect(still).toHaveCSS(
-      "background-image",
-      /meter-dark-\d+x\d+\.png/,
-    );
-    await expect(
-      page.locator('.dots-box [data-theme-img="light"]'),
-    ).toBeHidden();
+    await expect(still).toHaveCSS("background-image", /meter-dark-120x40\.png/);
     await expect(page.locator(".dots-box canvas")).toHaveCount(0);
     await page
       .getByRole("navigation")
