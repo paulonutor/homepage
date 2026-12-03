@@ -87,6 +87,27 @@ const effectLog = (page: Page) =>
     () => (window as unknown as { effectLog: EffectLog }).effectLog,
   );
 
+// The vertical center of the cells the press is currently painting.
+function pressMiddle(page: Page) {
+  return page
+    .locator('.dots-box[data-frame="press"] .extend-frame')
+    .evaluate((canvas: HTMLCanvasElement) => {
+      const { width, height } = canvas;
+      const { data } = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, width, height);
+      let sum = 0;
+      let count = 0;
+      for (let index = 0; index < width * height; index++) {
+        if (!data[index * 4 + 3]) continue;
+        sum += Math.floor(index / width);
+        count++;
+      }
+      const rect = canvas.getBoundingClientRect();
+      return rect.top + ((sum / count + 0.5) * rect.height) / height;
+    });
+}
+
 // The horizontal center of the cells the press is currently painting, or
 // with `edge`, the right edge of the contact's rim.
 function pressCenter(page: Page, edge = false) {
@@ -431,6 +452,98 @@ for (const device of ["iPhone 13", "Pixel 7"] as const) {
     });
   }
 
+  // The owner asked on 2026-12-03 that an active press never scrolls the page.
+  for (const path of ["/", "/about/"])
+    test(`${device} touch on ${path}: an active press holds the page still in every direction`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext(phone(device));
+      try {
+        const page = await context.newPage();
+        await observeEffects(page);
+        await page.goto(`${path}?fill=0&slip=off`);
+        await expect(page.locator(".hero__band[data-press]")).toBeAttached();
+        await page.evaluate(() => document.fonts.ready);
+        const still = await stillCapture(page, path);
+        const art = (await page.locator(".dots-box").boundingBox())!;
+        const y = art.y + art.height / 2;
+        const touch = touchscreen(context, page);
+        const frame = page.locator('.dots-box[data-frame="press"]');
+        const scrollY = () => page.evaluate(() => window.scrollY);
+        let scrolls = 0;
+        await page.exposeFunction("noteScroll", () => scrolls++);
+        await page.evaluate(() =>
+          addEventListener("scroll", () =>
+            (window as unknown as { noteScroll(): void }).noteScroll(),
+          ),
+        );
+
+        // Hold, then drag down and back up over the band and past its edges.
+        await touch("touchStart", 150, y);
+        await expect(frame).toBeAttached();
+        let previous = await pressMiddle(page);
+        for (let step = 1; step <= 8; step++)
+          await touch("touchMove", 150 + step, y + step * 5);
+        await expect
+          .poll(() => pressMiddle(page))
+          .toBeGreaterThan(previous + 4);
+        expect(await scrollY()).toBe(0);
+        previous = await pressMiddle(page);
+        for (let step = 1; step <= 16; step++)
+          await touch("touchMove", 158 - step, y + 40 - step * 5);
+        await expect.poll(() => pressMiddle(page)).toBeLessThan(previous - 4);
+        expect(await scrollY()).toBe(0);
+        for (const dy of [120, 240, -200, 300])
+          for (let step = 1; step <= 6; step++)
+            await touch("touchMove", 150, y + (dy * step) / 6);
+        await expect(frame).toBeAttached();
+        await page.waitForTimeout(100);
+        expect(await scrollY()).toBe(0);
+        expect(scrolls).toBe(0);
+        await touch("touchEnd");
+        await expect(frame).toHaveCount(0);
+        expect((await stillCapture(page, path)).equals(still)).toBe(true);
+
+        // A press started by a horizontal drag holds the page still as well.
+        await touch("touchStart", 200, y);
+        await touch("touchMove", 212, y + 2);
+        await expect(frame).toBeAttached();
+        for (let step = 1; step <= 10; step++)
+          await touch("touchMove", 212, y + 2 - step * 12);
+        await page.waitForTimeout(100);
+        expect(await scrollY()).toBe(0);
+        await touch("touchEnd");
+        await expect(frame).toHaveCount(0);
+        expect(scrolls).toBe(0);
+
+        // A finger that drifts a few pixels before the hold is still held,
+        // and a cancelled touch recovers the still.
+        await touch("touchStart", 150, y);
+        for (let step = 1; step <= 6; step++)
+          await touch("touchMove", 150, y - step);
+        await expect(frame).toBeAttached();
+        for (let step = 1; step <= 8; step++)
+          await touch("touchMove", 150, y - 6 - step * 15);
+        await page.waitForTimeout(100);
+        expect(await scrollY()).toBe(0);
+        await touch("touchCancel");
+        await expect(frame).toHaveCount(0);
+        expect((await stillCapture(page, path)).equals(still)).toBe(true);
+        expect(scrolls).toBe(0);
+
+        // After release, a quick vertical swipe over the band scrolls again.
+        const presses = (await effectLog(page)).press.length;
+        await touch("touchStart", 150, y + 30);
+        for (let step = 1; step <= 6; step++)
+          await touch("touchMove", 151, y + 30 - step * 12);
+        await touch("touchEnd");
+        await expect.poll(scrollY).toBeGreaterThan(0);
+        expect((await effectLog(page)).press).toHaveLength(presses);
+      } finally {
+        await context.close();
+      }
+    });
+
   test(`${device}: the touch press reaches well past a fingertip`, async ({
     browser,
   }) => {
@@ -583,8 +696,21 @@ test("WebKit on an iPhone profile fills, slips, presses and recovers", async ({
     await expect(frame).toHaveCount(0);
     await pointer("pointerup", 101, y + 12);
 
+    // The band cancels touch moves only while a press is active. WebKit has
+    // no TouchEvent constructor, so a plain event stands in for the move.
+    const touchMove = () =>
+      page.evaluate(() => {
+        const event = new Event("touchmove", {
+          bubbles: true,
+          cancelable: true,
+        });
+        document.querySelector(".hero__band")!.dispatchEvent(event);
+        return event.defaultPrevented;
+      });
     await pointer("pointerdown", 100, y);
+    expect(await touchMove()).toBe(false);
     await expect(frame).toBeAttached();
+    expect(await touchMove()).toBe(true);
     const log = await effectLog(page);
     expect(log.press[0] - log.down).toBeGreaterThanOrEqual(150);
     let previous = await pressCenter(page);
@@ -593,7 +719,13 @@ test("WebKit on an iPhone profile fills, slips, presses and recovers", async ({
       await expect.poll(() => pressCenter(page)).toBeGreaterThan(previous);
       previous = await pressCenter(page);
     }
-    await pointer("pointerup", 280, y);
+    // A vertical drag keeps the press and the page hold until release.
+    await pointer("pointermove", 280, y + 40);
+    await pointer("pointermove", 280, y - 120);
+    expect(await touchMove()).toBe(true);
+    await expect(frame).toBeAttached();
+    await pointer("pointerup", 280, y - 120);
+    expect(await touchMove()).toBe(false);
     await expect(frame).toHaveCount(0);
     expect((await band.screenshot()).equals(still)).toBe(true);
 

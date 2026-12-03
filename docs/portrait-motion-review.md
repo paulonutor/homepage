@@ -54,8 +54,26 @@ Mouse contact starts immediately, and hover leaves the still alone.
 Touch starts after a 150 ms hold, or an 8 px horizontal drag with
 horizontal travel more than 1.25 times vertical travel. The band uses
 `touch-action: pan-y pinch-zoom` only while the press is available, so
-vertical swipes scroll and pinch zoom stays native. A vertical move
-after a hold hands the gesture back to the page.
+a vertical swipe that moves before the hold scrolls the page and pinch
+zoom stays native.
+
+Once a touch press is active, the page does not scroll until the finger
+lifts, and the press follows the finger in every direction. The owner
+asked for this on 2026-12-03. `touch-action` cannot change during a
+gesture, so the band has one non-passive `touchmove` listener that
+cancels the move while a touch press is active and does nothing
+otherwise. Browsers decide at touch start whether a gesture's moves can
+be cancelled, so the listener stays attached rather than being added on
+activation. Cancelled moves also keep pull-to-refresh and scroll
+chaining from starting. The band is not a scroll container, so
+`overscroll-behavior` would have no effect and is not used. Touch
+pointers are captured by the band implicitly, so moves outside the band
+still reach the press. A cancelled touch recovers the still like a
+release.
+
+Chromium does not let a page cancel the moves of a touch that lands while
+the page is still coasting from a fling. If that touch holds and then
+drags vertically, the page scrolls and the press releases as before.
 
 The native cross-document transition runs between any two hero pages.
 The outgoing hero fades out over 280 ms above the incoming fill, and
@@ -120,6 +138,11 @@ and About they check that:
 
 - A vertical swipe over the band scrolls the page and never starts the
   press.
+- After a hold, a horizontal drag start or a few pixels of drift, vertical
+  drags down, up and past the band leave `scrollY` at 0 with no scroll
+  event, and the press follows the finger vertically.
+- A cancelled touch recovers the still, and a swipe after release
+  scrolls again.
 - A still finger starts the press 150 ms or more after contact.
 - A horizontal drag starts it in under 150 ms without scrolling.
 - The trough follows the finger, with the rim less than 150 px ahead.
@@ -134,7 +157,10 @@ The fill and a row slip also run on both profiles.
 Headless WebKit with the iPhone 13 profile runs the fill, a slip and
 the press, and recovers the still pixel for pixel. Playwright cannot
 drag a real touch in WebKit, so that test drives the runtime with touch
-pointer events. It does not verify Safari's scroll gesture handling.
+pointer events. It also checks that the band cancels a `touchmove` only
+while a press is active, including after vertical moves. It does not
+verify Safari's scroll gesture handling, so whether iOS Safari honours
+the cancelled moves is unverified, as is Android pull-to-refresh.
 WebKit also confirms `-webkit-user-select: none` and the transparent tap
 highlight on the art, and selection in the title. Desktop WebKit does not
 support `-webkit-touch-callout`, so the iOS long-press callout and
@@ -168,7 +194,7 @@ position under the finger with no offset. The ignored gallery is
 `lab-assets/hero-touch-polish/compare.html` in the main checkout.
 
 Removing the control row moves the content below the hero 52 px up on
-wide screens.
+wide screens. The owner confirmed this spacing on 2026-12-03.
 
 The meter's frame loop read the reduced-motion query on every frame.
 Chromium then dropped the query's change event, so a running meter

@@ -294,6 +294,18 @@ function enhance(hero: HTMLElement) {
       },
       { passive: true },
     );
+    // touch-action cannot change mid-gesture, so an active press cancels the
+    // touch moves that would scroll the page or pull to refresh. Browsers
+    // decide at touch start whether moves can be cancelled, so the listener
+    // stays on the band and acts only while a press is active.
+    band.addEventListener(
+      "touchmove",
+      (event) => {
+        if (contact?.touch && !contact.waiting && event.cancelable)
+          event.preventDefault();
+      },
+      { passive: false },
+    );
     window.addEventListener("pointerup", clearContact, { passive: true });
     window.addEventListener("pointercancel", clearContact, { passive: true });
     window.addEventListener("blur", () => clearContact());

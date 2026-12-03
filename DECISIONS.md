@@ -331,3 +331,11 @@ together. Draft titles have no detail links until their routes exist.
 - **Open:** WCAG 2.2.2 (Pause, Stop, Hide) stays open. The owner chose
   unlimited running effects without a pause control for now and will
   revisit 2.2.2 later.
+
+## Hero scroll lock (2026-12-03)
+
+- **Approved:** while a touch press on the hero is active, the page does
+  not scroll vertically, however the finger moves, until release. A quick
+  vertical swipe before the press starts still scrolls the page.
+- **Approved:** the content below the hero stays 52 px higher on wide
+  screens after the playback control row was removed. No spacing change.

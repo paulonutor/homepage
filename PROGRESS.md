@@ -1,5 +1,13 @@
 # Progress
 
+- **Hero scroll lock (2026-12-03).** The `hero-scroll-lock` branch from
+  `main` stops vertical page scrolling while a touch press is active. A
+  non-passive `touchmove` listener on the band cancels moves only during
+  an active press. Swipes before the press still scroll. Chromium touch
+  tests on the iPhone 13 and Pixel 7 profiles pass. Real iOS Safari,
+  Android pull-to-refresh and integration into `main` are pending. The
+  owner confirmed the 52 px higher content below wide heroes.
+
 - **Unlimited hero effects (2026-12-03).** The `hero-no-limit` branch from
   `main` removes the three-slip limit, so row slips continue at random
   intervals while the hero is visible. Home's meter already had no time
