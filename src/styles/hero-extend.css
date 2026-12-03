@@ -28,11 +28,13 @@
   --matrix-surface: #181d1a;
   --matrix-off: #2d3029;
   --matrix-ink: #ecece8;
-  --matrix-mask: radial-gradient(
-    circle closest-side,
-    #000 88%,
-    transparent 91%
-  );
+  /* One dot per cell, drawn as an SVG pattern rather than a repeated 4 px
+     gradient tile. Page zoom gives a cell a fractional device size, such as
+     4.4 px at 110%. Chromium stores a repeated tile in 1/64 px steps, so
+     separate gradient tiles drifted apart and their dots changed size. One
+     large tile keeps the pitch exact and every dot round at every zoom. */
+  --matrix-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2048 128'%3E%3Cpattern id='d' width='1' height='1' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='.5' cy='.5' r='.45'/%3E%3C/pattern%3E%3Crect width='2048' height='128' fill='url(%23d)'/%3E%3C/svg%3E")
+    0 0 / calc(2048 * var(--matrix-cell)) calc(128 * var(--matrix-cell)) repeat;
   --matrix-viewport: 100cqw;
   --matrix-frame: min(var(--hero-max), 100cqw - 2 * var(--gutter));
   --matrix-left: max(
@@ -92,7 +94,7 @@
     var(--matrix-off);
   background-blend-mode: lighten;
   image-rendering: pixelated;
-  mask: var(--matrix-mask) 0 0 / var(--matrix-cell) var(--matrix-cell) repeat;
+  mask: var(--matrix-mask);
 }
 
 .hero__wing--left {
@@ -110,11 +112,15 @@
 }
 
 .hero-wrap[data-extend] .dot-picture__still {
-  --tile-width: var(--matrix-cell);
-  --tile-height: var(--matrix-cell);
   background-color: var(--matrix-off);
   background-blend-mode: lighten;
-  mask-image: var(--matrix-mask);
+  mask: var(--matrix-mask);
+}
+
+/* Home's live meter paints one canvas pixel per cell under the same mask. */
+.hero-wrap[data-extend] .dots-box > canvas {
+  image-rendering: pixelated;
+  mask: var(--matrix-mask);
 }
 
 .hero-wrap[data-extend][data-cell="portrait"] .dot-picture__still {

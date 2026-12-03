@@ -24,7 +24,7 @@
     var(--matrix-cell)
   );
   image-rendering: pixelated;
-  mask: var(--matrix-mask) 0 0 / var(--matrix-cell) var(--matrix-cell) repeat;
+  mask: var(--matrix-mask);
   pointer-events: none;
 }
 

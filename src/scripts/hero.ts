@@ -77,7 +77,6 @@ function enhanceMeter(hero: HTMLElement) {
   let onScreen = false;
   let lastFrame: number | undefined;
   let elapsed = 0;
-  let width = 0;
   let columns = 120;
   const staticOnly = () =>
     motion.matches ||
@@ -111,7 +110,7 @@ function enhanceMeter(hero: HTMLElement) {
     try {
       if (!context || !box || !picture) return;
       paintMeter(context, elapsed / 1000, palette);
-      const cells = renderDots(source, width, columns);
+      const cells = renderDots(source, columns);
       if (!cells) return;
       // The Extend overlay mixes its slip and press into the live colors.
       box.dispatchEvent(new CustomEvent("meterframe", { detail: cells }));
@@ -153,15 +152,15 @@ function enhanceMeter(hero: HTMLElement) {
     }
   }
 
+  // Sizes are in CSS pixels, so a zoom or display change that keeps the box
+  // size needs no new grid: the canvas holds one pixel per cell.
   function updateSize() {
-    if (!box || !still) return;
-    width = box.getBoundingClientRect().width;
-    const maskSize = getComputedStyle(still).maskSize;
-    const cell = parseFloat(maskSize);
-    columns =
-      cell > 0 && maskSize.endsWith("px")
-        ? Math.round(width / cell / 3) * 3
-        : 120;
+    if (!box) return;
+    const width = box.getBoundingClientRect().width;
+    const cell = parseFloat(
+      getComputedStyle(box).getPropertyValue("--matrix-cell"),
+    );
+    columns = cell > 0 ? Math.round(width / cell / 3) * 3 : 120;
     syncPlayback();
   }
 

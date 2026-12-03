@@ -199,7 +199,7 @@ for (const [width, height] of Object.entries(heroHeights)) {
       expect(frame).toEqual(frames[0]);
       expect(frame.art.split(" ")[2]).toBe(String(height));
       expect(frame.band).toBe(`0 ${width} ${height}`);
-      expect(frame.mask).toBe("4px 4px");
+      expect(frame.mask).toBe("8192px 512px");
       expect(frame.motion).toBe("review");
     }
   });

@@ -25,6 +25,41 @@ Home's art used to follow the text column and a 24 px step, giving
 About geometry. The title panel stays 16 px from the art's left and
 bottom edges on whole cells, and moves below the band under 36rem.
 
+## Browser zoom
+
+Browser zoom (Cmd + and Cmd −) gives the 4 px cell a fractional device
+size, such as 4.4 px at 110% or 3.2 px at 80%. On 2026-12-03 the owner
+reported wings whose dots did not scale like the art, and a 1 px gap
+beside Home's meter.
+
+The cause was the dot mask. Each wing and the still repeated its own
+4 px radial-gradient tile. Chromium stores a repeated tile size in 1/64
+device pixel steps, so at 110% every tile was 4.39 px instead of 4.4 px.
+Each element drifted from its own left edge, and the grids no longer met
+at the seams. Gradient tiles also resolve at pixel centers, so at 1×
+density their dots covered 75% of a cell and the size changed with zoom.
+Home's meter drew anti-aliased canvas circles with 64% coverage instead,
+so its dots never matched the wings.
+
+The wings, the still, Home's meter and the effect frame now share one
+mask. It is a single SVG pattern tile of 2048 × 128 cells, sized from
+`--matrix-cell`, with a circle of radius 0.45 cells per cell. The tile
+covers any band, so the dot positions come from vector coordinates. The
+meter canvas holds one pixel per cell and scales with
+`image-rendering: pixelated`, like the effect frame, so neither depends
+on the device pixel ratio. A display change needs no redraw. A zoom
+changes the band in CSS pixels, so the existing resize observers rebuild
+the effect grid and the meter's column count.
+
+Real Chromium page zoom from 33% to 500% at 1× and 2× density measured
+seam offsets of 0.11 device pixels or less after the fix, against up to
+2.1 pixels before. At 25% and 2× density a cell is 2 device pixels, too
+small to measure a pitch, so the test checks only the geometry there. Within one wing, Chromium can still compress the grid
+by up to 0.6 device pixels when the wing starts at a fractional device
+position. `tests/hero-zoom.spec.ts` drives real page zoom through a small
+generated extension. Neither an emulated device scale factor nor CSS
+`zoom` reproduces it.
+
 ## Effects
 
 | Effect       | Below 576 px                           | 576 px and wider                       |

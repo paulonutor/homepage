@@ -48,9 +48,8 @@ for (const width of [320, 375, 575, 576, 768, 1024, 1440]) {
     const cell = 4;
     expect(geometry.width).toBe(Math.floor(geometry.availableWidth / 12) * 12);
     expect(geometry.height).toBe(geometry.width / 3);
-    expect(geometry.mask.split(" ").every((size) => size === `${cell}px`)).toBe(
-      true,
-    );
+    // One mask tile holds 2048 × 128 cells, so the dot pitch stays exact under zoom.
+    expect(geometry.mask).toBe(`${2048 * cell}px ${128 * cell}px`);
     expect(geometry.still).toContain("meter-dark-120x40.png");
     expect(geometry.overflow).toBe(0);
     if (width < 576) {

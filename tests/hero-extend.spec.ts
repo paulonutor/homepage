@@ -73,14 +73,14 @@ for (const width of [375, 768, 1024, 1440, 1920, 2560]) {
         expect(wing.width % 4).toBe(0);
         expect(wing.top).toBe(matrix.top);
         expect(wing.bottom).toBe(matrix.bottom);
-        expect(wing.mask).toBe("4px 4px");
+        expect(wing.mask).toBe("8192px 512px");
       }
 
       const art = page.locator(".dots-box .dot-picture");
       await expect(art).toHaveAttribute("aria-hidden", "true");
       await expect(art.locator(".dot-picture__still")).toHaveCSS(
         "mask-size",
-        "4px 4px",
+        "8192px 512px",
       );
       const light = await band.screenshot();
       await page.getByRole("button", { name: "Switch to dark" }).click();
@@ -223,7 +223,7 @@ test.describe("without JavaScript", () => {
           );
           await expect(page.locator(".dots-box .dot-picture__still")).toHaveCSS(
             "mask-size",
-            "4px 4px",
+            "8192px 512px",
           );
           await expect(page.locator(".dots-box canvas")).toHaveCount(0);
           await expect(page.locator(".hero-wrap button")).toHaveCount(0);

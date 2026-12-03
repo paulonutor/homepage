@@ -122,7 +122,10 @@ for (const colorScheme of ["light", "dark"] as const) {
           const prefix = about
             ? `${hero}-shared-${compact ? "mobile" : "wide"}`
             : `${hero}-dark`;
-          await expect(still).toHaveCSS("mask-size", `${cell}px ${cell}px`);
+          await expect(still).toHaveCSS(
+            "mask-size",
+            `${2048 * cell}px ${128 * cell}px`,
+          );
           const gridSize = about ? (compact ? "129x43" : "192x64") : "120x40";
           await expect(still).toHaveCSS(
             "background-image",
@@ -248,7 +251,7 @@ test("published singletons render cleanly with optional fields omitted", async (
           await expect(page.locator(".hero__band")).toBeVisible();
           await expect(page.locator(".dots-box .dot-picture__still")).toHaveCSS(
             "mask-size",
-            "4px 4px",
+            "8192px 512px",
           );
         }
         await expect(

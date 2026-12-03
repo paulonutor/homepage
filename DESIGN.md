@@ -20,9 +20,10 @@ action it will take.
 ## Dot heroes
 
 Every page hero uses the Extend display. The band stays dark in both themes
-and uses 4 px cells across the viewport. The stills sit under a repeating CSS
-mask. A muted outer grid surrounds the art, and About repeats the portrait's
-sage wall instead. The `--hero-*` tokens in
+and uses 4 px cells across the viewport. The stills, Home's meter and the
+outer grid share one SVG dot mask, so browser zoom keeps a single grid. A
+muted outer grid surrounds the art, and About repeats the portrait's sage wall
+instead. The `--hero-*` tokens in
 [`tokens.css`](src/styles/tokens.css) give every hero the same 3:1 art frame:
 the page width, less the gutters on narrow screens, snapped to 12 px. The band
 is 108 px tall at 375 px, 232 px at 768 px and 320 px from 1024 px. The

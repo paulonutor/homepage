@@ -1,5 +1,18 @@
 # Progress
 
+- **Hero zoom fix (2026-12-03, bug fix).** The `hero-zoom-fix` branch from
+  `main` keeps the hero wings and art on one 4 px grid under browser zoom.
+  The owner reported wing dots that did not scale like the art and a 1 px
+  seam beside Home's meter. Every dot layer now uses one SVG dot mask, and
+  Home's meter paints one canvas pixel per cell under it. Under real
+  Chromium page zoom, seam offsets fell from up to 2.1 device pixels to
+  0.11 or less. Home's wing and meter dots now match in size, where their
+  brightness differed by up to 4% before. Format, Astro check, both builds
+  and all 146 Playwright tests pass, including axe and four new zoom
+  tests. Real Safari and Firefox zoom and integration into `main` are
+  pending. The ignored capture sheet is
+  `lab-assets/hero-zoom-fix/compare.html`.
+
 - **Hero scroll lock (2026-12-03).** The `hero-scroll-lock` branch from
   `main` stops vertical page scrolling while a touch press is active. A
   non-passive `touchmove` listener on the band cancels moves only during

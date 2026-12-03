@@ -339,3 +339,17 @@ together. Draft titles have no detail links until their routes exist.
   vertical swipe before the press starts still scrolls the page.
 - **Approved:** the content below the hero stays 52 px higher on wide
   screens after the playback control row was removed. No spacing change.
+
+## Hero zoom fix (2026-12-03, bug fix)
+
+- No design change. Browser zoom scales the hero uniformly: the 4 px cell,
+  the art, the wings and the canvases stay on one grid with no seam.
+- The dot mask is one SVG pattern tile of 2048 × 128 cells sized from
+  `--matrix-cell`, not a repeated 4 px gradient. Chromium stores a repeated
+  tile size in 1/64 px steps, so separate 4 px tiles drifted apart under
+  fractional zoom. Home's meter paints one canvas pixel per cell under the
+  same mask, so it no longer depends on the device pixel ratio. Dots are
+  circles of 0.45 cells, as the meter already drew them. Screens with a
+  device pixel ratio of 1 therefore show slightly smaller dots than the
+  previous gradient. See the
+  [hero effects notes](docs/portrait-motion-review.md#browser-zoom).
