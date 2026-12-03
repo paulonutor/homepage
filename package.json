@@ -15,7 +15,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "pretest": "NODE_ENV=test INCLUDE_DRAFTS=1 npm run build",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:headers": "npm run pretest && playwright test -c playwright.headers.config.ts",
+    "serve:dist": "node scripts/serve-dist.mjs",
+    "csp:check": "node scripts/csp.mjs check",
+    "csp:update": "node scripts/csp.mjs update"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

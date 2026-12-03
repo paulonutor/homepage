@@ -6,3 +6,8 @@ node_modules/
 dist/
 playwright-report/
 test-results/
+
+# Vercel CLI project link and local environment files
+.vercel/
+.env
+.env*.local
