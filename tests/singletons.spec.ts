@@ -165,6 +165,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 test("About links follow reading order and footer Contact reaches Work", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/about/");
   const main = page.getByRole("main");
   const footer = page.getByRole("contentinfo");

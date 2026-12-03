@@ -94,7 +94,7 @@ test("the hero comparison is excluded from the production build", async ({
 
 async function canvasFrame(page: Page) {
   return page
-    .locator(".dots-box canvas")
+    .locator(".dots-box > canvas")
     .evaluate((element: HTMLCanvasElement) => element.toDataURL());
 }
 
@@ -105,12 +105,12 @@ test("playback, pause, theme parity and live reduced motion", async ({
     colorScheme: "light",
     reducedMotion: "no-preference",
   });
-  await page.goto("/");
+  await page.goto("/?fill=0");
   const playback = page.getByRole("button", {
     name: /^(Pause|Play) animation$/,
   });
   const title = page.getByRole("heading", { level: 1 });
-  const canvas = page.locator(".dots-box canvas");
+  const canvas = page.locator(".dots-box > canvas");
 
   await expect(playback).toHaveAccessibleName("Pause animation");
   expect(await playback.getAttribute("aria-pressed")).toBeNull();
@@ -151,7 +151,7 @@ test("reduced motion on first load leaves the still and reserves the control row
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const controls = page.locator(".hero__controls");
-  await expect(page.locator(".dots-box canvas")).toHaveCount(0);
+  await expect(page.locator(".dots-box > canvas")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Pause animation" }),
   ).toBeHidden();
@@ -179,7 +179,7 @@ for (const { saveData, effectiveType } of [
       { saveData, effectiveType },
     );
     await page.goto("/");
-    await expect(page.locator(".dots-box canvas")).toHaveCount(0);
+    await expect(page.locator(".dots-box > canvas")).toHaveCount(0);
     await expect(
       page.locator('.dots-box [data-theme-img="shared"]'),
     ).toBeVisible();
@@ -200,7 +200,7 @@ for (const { saveData, effectiveType } of [
 test("offscreen and hidden-document playback suspend and resume", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?fill=0");
   await expect(
     page.getByRole("button", { name: "Pause animation" }),
   ).toBeVisible();
@@ -344,7 +344,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.addInitScript(() => {
       const observer = new MutationObserver(() => {
         const canvas =
-          document.querySelector<HTMLCanvasElement>(".dots-box canvas");
+          document.querySelector<HTMLCanvasElement>(".dots-box > canvas");
         if (!canvas) return;
         observer.disconnect();
         const still = document.querySelector<HTMLElement>(
@@ -364,8 +364,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       observer.observe(document, { childList: true, subtree: true });
     });
 
-    await page.goto("/");
-    const canvas = page.locator(".dots-box canvas");
+    await page.goto("/?fill=0");
+    const canvas = page.locator(".dots-box > canvas");
     await expect(canvas).toHaveCount(1);
     const comparison = await page.evaluate(async () => {
       const frame = (

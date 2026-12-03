@@ -17,7 +17,12 @@ const {
 } = Astro.props;
 ---
 
-<SiteLayout title={title} hero={extendHero ? undefined : hero} {...metadata}>
+<SiteLayout
+  title={title}
+  hero={extendHero ? undefined : hero}
+  extendMotion={extendHero}
+  {...metadata}
+>
   {hero ? (
     <DotHero hero={hero} title={title} extend={extendHero} />
   ) : (

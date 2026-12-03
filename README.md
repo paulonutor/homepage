@@ -20,6 +20,13 @@ npm run dev
   `npm test` builds the draft review site, runs Chromium and axe against Astro
   preview, and verifies publishing in isolated production builds.
 
+## Extend hero motion review
+
+Run `INCLUDE_DRAFTS=1 npm run build` and `npm run preview`, then open
+`/about/` to try the full-width fill, row slip and liquid press. See the
+[motion review](docs/portrait-motion-review.md) for comparison URLs, timings
+and local captures.
+
 ## Project structure
 
 - [`src/pages/`](src/pages/) contains the routes.

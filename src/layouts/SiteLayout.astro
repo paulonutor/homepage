@@ -4,6 +4,9 @@ import Footer from "../components/Footer.astro";
 import type { CollectionEntry } from "astro:content";
 import { heroStylesheet } from "../lib/hero-styles";
 import { noIndex as noIndexDirective } from "../lib/robots.mjs";
+import { heroMotionConfig } from "../lib/hero-motion.mjs";
+import extendHead from "../scripts/extend-head.js?raw";
+import ExtendMotion from "../components/ExtendMotion.astro";
 import { getSingleton } from "../lib/singletons";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
@@ -20,6 +23,7 @@ interface Props {
   noIndex?: boolean;
   kind?: "article" | "website";
   shareImage?: string;
+  extendMotion?: boolean;
   hero?: CollectionEntry<"heroes">;
 }
 
@@ -31,7 +35,9 @@ const {
   kind = "website",
   shareImage,
   hero,
+  extendMotion = false,
 } = Astro.props;
+const motion = extendMotion && heroMotionConfig(import.meta.env.DEV);
 const pageTitle = `${title} · Paul`;
 const socialImage = shareImage && new URL(shareImage, Astro.site);
 const heroCss = hero && heroStylesheet(hero);
@@ -63,6 +69,7 @@ const [about, work] = await Promise.all([
     {heroCss && (
       <link rel="stylesheet" href={`/hero/${heroCss.filename}.css`} />
     )}
+    {motion && <ExtendMotion config={motion} head={extendHead} />}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}

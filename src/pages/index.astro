@@ -17,7 +17,7 @@ const projects = (await getProjects()).slice(0, 3);
 const about = await getSingleton("about");
 ---
 
-<SiteLayout title="Home" description={title}>
+<SiteLayout title="Home" description={title} extendMotion>
   <DotHero hero={meter} title={title} animated extend />
   <p class="lead">
     Short intro placeholder in one or two sentences about what this site is.

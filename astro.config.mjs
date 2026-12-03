@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+import { heroMotionConfig } from "./src/lib/hero-motion.mjs";
 import { wrapTables } from "./src/lib/markdown-tables.mjs";
 import { isNoIndexPage } from "./src/lib/robots.mjs";
 
@@ -49,7 +50,7 @@ export default defineConfig({
     {
       name: "site-environment",
       hooks: {
-        "astro:config:setup": ({ command, injectRoute }) => {
+        "astro:config:setup": ({ command, injectRoute, updateConfig }) => {
           if (
             command === "build" &&
             process.env.VERCEL_ENV === "production" &&
@@ -59,6 +60,15 @@ export default defineConfig({
               "Set SITE_URL to the public origin before building for Vercel production.",
             );
           }
+          updateConfig({
+            vite: {
+              define: {
+                "import.meta.env.EXTEND_MOTION": JSON.stringify(
+                  Boolean(heroMotionConfig(command === "dev")),
+                ),
+              },
+            },
+          });
           if (command === "dev") {
             injectRoute({
               pattern: "/dev/hero-compare",

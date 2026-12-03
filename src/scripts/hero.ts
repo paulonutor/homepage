@@ -219,7 +219,24 @@ function enhanceHeroes() {
   for (const hero of document.querySelectorAll<HTMLElement>(
     '[data-hero-anim="meter"]',
   )) {
-    enhanceMeter(hero);
+    if (
+      import.meta.env.EXTEND_MOTION &&
+      hero.dataset.extendMotion === "review" &&
+      new URLSearchParams(location.search).get("fx") === "all"
+    )
+      continue;
+    const root = document.documentElement;
+    if (
+      import.meta.env.EXTEND_MOTION &&
+      root.hasAttribute("data-extend-fill")
+    ) {
+      const observer = new MutationObserver(() => {
+        if (root.hasAttribute("data-extend-fill")) return;
+        observer.disconnect();
+        enhanceMeter(hero);
+      });
+      observer.observe(root, { attributeFilter: ["data-extend-fill"] });
+    } else enhanceMeter(hero);
   }
 }
 

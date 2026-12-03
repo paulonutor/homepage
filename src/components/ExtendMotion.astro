@@ -1,0 +1,19 @@
+---
+import styles from "../scripts/extend-motion.css?raw";
+
+interface Props {
+  config: { review: boolean; fill: boolean; transition: boolean };
+  head: string;
+}
+
+const { config, head } = Astro.props;
+---
+
+<style is:inline set:html={styles}></style>
+<script
+  is:inline
+  set:html={`const heroConfig = ${JSON.stringify(config)};\n${head}`}
+></script>
+<script>
+  if (import.meta.env.EXTEND_MOTION) void import("../scripts/extend-motion");
+</script>

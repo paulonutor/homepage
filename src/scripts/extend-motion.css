@@ -1,0 +1,73 @@
+[data-extend-fill="pending"]
+  .hero-wrap[data-extend-motion]
+  .dots-box
+  .dot-picture__still,
+[data-extend-fill="pending"] .hero-wrap[data-extend-motion] .hero__wing {
+  background-image: none;
+}
+
+[data-extend-motion] .hero__band[data-press] {
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[data-extend-motion] .dots-box > .extend-frame {
+  inset: 0 auto 0 var(--frame-left);
+  inline-size: var(--frame-width);
+  max-inline-size: var(--matrix-viewport);
+  /* Keep the overlay in the viewport while ResizeObserver retires an old grid. */
+  --frame-remainder: mod(var(--matrix-left), var(--matrix-cell));
+  left: calc(var(--frame-remainder) - var(--matrix-left));
+  inline-size: round(
+    down,
+    calc(var(--matrix-viewport) - var(--frame-remainder)),
+    var(--matrix-cell)
+  );
+  image-rendering: pixelated;
+  mask: var(--matrix-mask) 0 0 / var(--matrix-cell) var(--matrix-cell) repeat;
+  pointer-events: none;
+}
+
+/* The band and art need to be one snapshot, including the procedural meter. */
+[data-extend-motion] .dots-box {
+  isolation: isolate;
+}
+
+[data-extend-motion] .hero__band {
+  z-index: -1;
+}
+
+[data-extend-motion] .dot-picture {
+  pointer-events: none;
+}
+
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(outgoing-hero),
+::view-transition-group(incoming-hero-title),
+::view-transition-new(incoming-hero-title) {
+  animation: none;
+}
+
+::view-transition-group(incoming-hero-title) {
+  z-index: 1;
+}
+
+::view-transition-old(outgoing-hero) {
+  animation: extend-dissolve 280ms ease-out both;
+  mix-blend-mode: normal;
+}
+
+@keyframes extend-dissolve {
+  to {
+    opacity: 0;
+  }
+}

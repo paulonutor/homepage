@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { heroMotionConfig } from "../lib/hero-motion.mjs";
 import { versionedStill } from "../lib/hero-assets";
 import {
   defaultHeroCell,
@@ -26,6 +27,7 @@ const {
   extend = false,
   level = 1,
 } = Astro.props;
+const motion = extend && heroMotionConfig(import.meta.env.DEV);
 const portrait = "shared" in hero.data;
 const fixed = portrait || cell !== "dynamic";
 const Heading = level === 1 ? "h1" : "h2";
@@ -44,6 +46,9 @@ const portraitAssets = (crop: "mobile" | "wide", grid: string) => {
   class="hero-wrap"
   data-cell={portrait ? "portrait" : extend ? "fixed-4" : cell}
   data-extend={extend || undefined}
+  data-extend-motion={
+    motion ? (motion.review ? "review" : "enabled") : undefined
+  }
   data-hero-anim={animated ? "meter" : undefined}
   style={
     extend && portrait
@@ -76,7 +81,7 @@ const portraitAssets = (crop: "mobile" | "wide", grid: string) => {
     </div>
     <Heading class="hero__title">{title}</Heading>
   </div>
-  {animated && (
+  {(animated || motion) && (
     <div class="hero__controls">
       <button type="button" class="btn" data-hero-playback hidden>
         Pause animation

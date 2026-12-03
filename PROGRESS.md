@@ -1,5 +1,12 @@
 # Progress
 
+- **Extend motion review (2026-12-03).** The `hero-effects-extend` branch adds
+  a full-band random fill on Home and About, one-cell row slips and a liquid
+  press across About, and a native Home/About transition. The candidate runs
+  in review builds. See the [motion review](docs/portrait-motion-review.md)
+  for parameters, measurements and the local gallery. Owner review and
+  physical-device validation are pending.
+
 - **Phase 6 Home and About heroes (2026-12-03).** Implemented the approved
   E · Extend treatment on `hero-dark-extend` from `about-portrait`. The real
   page templates render the always-dark band in either theme. A CSS mask
