@@ -16,6 +16,16 @@
   --measure: 66ch;
   --gutter: clamp(1.25rem, 5vw, 2rem);
 
+  /* Page heroes: one always-dark band of 4 px cells around a 3:1 art frame.
+     The frame spans the page width, keeps the gutters on narrow screens and
+     snaps to three cells, so every hero has the same height at a given
+     viewport width. The hero resolves these against the main element. */
+  --hero-cell: 4px;
+  --hero-max: var(--page);
+  --hero-frame: min(var(--hero-max), 100cqw - 2 * var(--gutter));
+  --hero-art-width: round(down, var(--hero-frame), calc(3 * var(--hero-cell)));
+  --hero-height: calc(var(--hero-art-width) / 3);
+
   /* spacing steps (multiples of the unit) */
   --sp-1: calc(var(--u) * 1);
   --sp-2: calc(var(--u) * 2);

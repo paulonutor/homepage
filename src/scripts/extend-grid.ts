@@ -141,6 +141,24 @@ export async function loadExtendGrid(
     context!.putImageData(frame, 0, 0);
   }
 
+  const still = source.data.slice();
+
+  // Replace the art cells with a live frame of the same grid, such as the
+  // meter, or return to the prepared still.
+  function setArt(art: Uint8ClampedArray | null) {
+    const width = artEnd - artStart;
+    if (!art || art.length !== width * rows * 4) {
+      source.data.set(still);
+      return;
+    }
+    for (let y = 0; y < rows; y++) {
+      source.data.set(
+        art.subarray(y * width * 4, (y + 1) * width * 4),
+        (y * columns + artStart) * 4,
+      );
+    }
+  }
+
   return {
     canvas,
     columns,
@@ -148,6 +166,7 @@ export async function loadExtendGrid(
     cell,
     paintFill,
     paintEffects,
+    setArt,
     finishFill: () => {
       order = undefined;
     },

@@ -137,16 +137,13 @@ for (const [width, columns] of [
         titleBelow: panel.top > box.bottom,
       };
     });
-    expect(geometry.width).toBe(Math.floor(geometry.available / 24) * 24);
+    expect(geometry.width).toBe(Math.floor(geometry.available / 12) * 12);
     expect(geometry.height).toBe(geometry.width / 3);
-    await expect(page.locator('.hero-wrap [data-theme-img="light"]')).toHaveCSS(
-      "background-image",
-      new RegExp(
-        `record-light-${geometry.width / 8}x${geometry.height / 8}\\.png`,
-      ),
-    );
+    await expect(
+      page.locator('.hero-wrap [data-theme-img="shared"]'),
+    ).toHaveCSS("background-image", /record-dark-120x40\.png/);
     if (width >= 576) {
-      expect(geometry.panelWidth % 8).toBe(0);
+      expect(geometry.panelWidth % 4).toBe(0);
       expect(geometry.panelLeft).toBe(16);
       expect(geometry.panelBottom).toBe(16);
     } else {
@@ -165,6 +162,10 @@ test("one keyboard stop per card, then project links in order", async ({
     page.getByRole("link", { name: "Skip to content" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Pause animation" }),
+  ).toBeFocused();
   for (const name of titles) {
     await page.keyboard.press("Tab");
     const card = page.getByRole("link", { name, exact: true });
@@ -191,6 +192,10 @@ test("one keyboard stop per card, then project links in order", async ({
     page.getByRole("link", { name: "Skip to content" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Pause animation" }),
+  ).toBeFocused();
   for (const name of linkNames) {
     await page.keyboard.press("Tab");
     const link = page.getByRole("link", { name, exact: true });

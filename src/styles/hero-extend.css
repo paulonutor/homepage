@@ -4,13 +4,27 @@
   initial-value: 0px;
 }
 
+/* Registered so the shared hero tokens resolve on the hero against main. */
+@property --matrix-art-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --matrix-height {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 #main:has(.hero-wrap[data-extend]) {
   container-type: inline-size;
 }
 
+/* Every page hero shares one frame: the art spans the page width, sits
+   centered over the gutters and has the same height on every page. */
 .hero-wrap[data-extend] {
-  max-inline-size: 960px;
-  --matrix-cell: 4px;
+  --matrix-cell: var(--hero-cell);
   --matrix-surface: #181d1a;
   --matrix-off: #2d3029;
   --matrix-ink: #ecece8;
@@ -20,20 +34,31 @@
     transparent 91%
   );
   --matrix-viewport: 100cqw;
-  --matrix-left: calc(
-    max(0px, (var(--matrix-viewport) - var(--page)) / 2) + var(--gutter)
+  --matrix-frame: min(var(--hero-max), 100cqw - 2 * var(--gutter));
+  --matrix-left: max(
+    var(--gutter),
+    (var(--matrix-viewport) - var(--hero-max)) / 2
   );
-  --matrix-width-step: 24px;
+  --matrix-art-width: var(--matrix-frame);
+  --matrix-height: calc(var(--matrix-frame) / 3);
   --meter-low: #3db88c;
   --meter-mid: #e8c23a;
   --meter-high: #e5545c;
   --meter-band: #353229;
+  inline-size: var(--matrix-frame);
+  max-inline-size: none;
+  margin-inline-start: calc((100% - var(--matrix-frame)) / 2);
+}
+
+@supports (width: round(down, 100cqw, 4px)) {
+  .hero-wrap[data-extend] {
+    --matrix-art-width: var(--hero-art-width);
+    --matrix-height: var(--hero-height);
+  }
 }
 
 .hero-wrap[data-extend][data-cell="portrait"] {
   --matrix-off: #303b35;
-  --matrix-left: max(var(--gutter), (var(--matrix-viewport) - 960px) / 2);
-  --matrix-width-step: 12px;
   --portrait-still: var(--portrait-mobile-still);
   --portrait-left: var(--portrait-mobile-left);
   --portrait-right: var(--portrait-mobile-right);
@@ -41,18 +66,11 @@
 
 .hero-wrap[data-extend] .hero__body {
   --cell: var(--matrix-cell);
-  --matrix-art-width: 100cqw;
-}
-
-@supports (width: round(down, 100cqw, 4px)) {
-  .hero-wrap[data-extend] .hero__body {
-    --matrix-art-width: round(down, 100cqw, var(--matrix-width-step));
-  }
 }
 
 .hero-wrap[data-extend] .dots-box {
-  inline-size: 100%;
   inline-size: var(--matrix-art-width);
+  block-size: var(--matrix-height);
 }
 
 .hero__band {
@@ -104,7 +122,7 @@
 }
 
 .hero-wrap[data-extend] .hero__controls {
-  inline-size: round(down, 100cqw, var(--matrix-width-step));
+  inline-size: var(--matrix-art-width);
 }
 
 .hero-wrap[data-extend] [data-hero-playback].btn--chip {

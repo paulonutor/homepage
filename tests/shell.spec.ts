@@ -175,9 +175,10 @@ test("the hero picture selectors follow the OS and explicit choices", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/writing/");
-  const light = page.locator('.dots-box [data-theme-img="light"]');
-  const dark = page.locator('.dots-box [data-theme-img="dark"]');
+  // Page heroes stay dark; project cards keep separate theme artwork.
+  await page.goto("/projects/");
+  const light = page.locator('.card [data-theme-img="light"]').first();
+  const dark = page.locator('.card [data-theme-img="dark"]').first();
   await expect(light).toHaveCSS("display", "none");
   await expect(dark).toHaveCSS("display", "block");
 

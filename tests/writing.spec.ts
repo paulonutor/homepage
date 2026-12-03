@@ -100,6 +100,8 @@ for (const width of [320, 375, 768, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
+    // Check the still rather than a frame of the initial fill.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     for (const path of ["/writing/", article]) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
@@ -120,13 +122,11 @@ for (const width of [320, 375, 768, 1440]) {
           background: getComputedStyle(still).backgroundImage,
         };
       });
-      expect(geometry.width).toBe(Math.floor(geometry.available / 24) * 24);
+      expect(geometry.width).toBe(Math.floor(geometry.available / 12) * 12);
       expect(geometry.height).toBe(geometry.width / 3);
-      expect(geometry.background).toContain(
-        `waveform-light-${geometry.width / 8}x${geometry.height / 8}.png`,
-      );
+      expect(geometry.background).toContain("waveform-dark-120x40.png");
       if (width >= 576) {
-        expect(geometry.panelWidth % 8).toBe(0);
+        expect(geometry.panelWidth % 4).toBe(0);
         expect(geometry.panelLeft).toBe(16);
         expect(geometry.panelBottom).toBe(16);
         expect(geometry.panelTop).toBeGreaterThanOrEqual(16);

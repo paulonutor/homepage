@@ -84,7 +84,8 @@ function enhanceMeter(hero: HTMLElement) {
   let resize: ResizeObserver | undefined;
   let request = 0;
   let onScreen = false;
-  let paused = false;
+  // The Extend runtime may have paused the shared control during the fill.
+  let paused = button.classList.contains("btn--chip");
   let lastFrame: number | undefined;
   let elapsed = 0;
   let width = 0;
@@ -107,6 +108,7 @@ function enhanceMeter(hero: HTMLElement) {
 
     const moveFocus = document.activeElement === button;
     canvas.remove();
+    box?.dispatchEvent(new CustomEvent("meterframe", { detail: null }));
     picture?.style.removeProperty("opacity");
     if (button) button.hidden = true;
     if (moveFocus && title) {
@@ -126,7 +128,10 @@ function enhanceMeter(hero: HTMLElement) {
     try {
       if (!context || !box || !picture || !button) return;
       paintMeter(context, elapsed / 1000, palette);
-      if (!renderDots(source, width, columns)) return;
+      const cells = renderDots(source, width, columns);
+      if (!cells) return;
+      // The Extend overlay mixes its slip and press into the live colors.
+      box.dispatchEvent(new CustomEvent("meterframe", { detail: cells }));
 
       // The prepared artwork differs from the procedural meter at t=0.
       const opacity = Math.min(1, elapsed / fadeDuration);
@@ -219,12 +224,6 @@ function enhanceHeroes() {
   for (const hero of document.querySelectorAll<HTMLElement>(
     '[data-hero-anim="meter"]',
   )) {
-    if (
-      import.meta.env.EXTEND_MOTION &&
-      hero.dataset.extendMotion === "review" &&
-      new URLSearchParams(location.search).get("fx") === "all"
-    )
-      continue;
     const root = document.documentElement;
     if (
       import.meta.env.EXTEND_MOTION &&

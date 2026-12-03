@@ -1,4 +1,5 @@
 // Sample the source once per cell and paint those same samples as circles.
+// Returns the cell samples, or false when the grid is too small.
 export function createDotRenderer(canvas: HTMLCanvasElement) {
   const output = canvas.getContext("2d");
   const sample = document.createElement("canvas");
@@ -40,6 +41,6 @@ export function createDotRenderer(canvas: HTMLCanvasElement) {
         output.fill();
       }
     }
-    return true;
+    return data;
   };
 }

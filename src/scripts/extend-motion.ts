@@ -18,10 +18,9 @@ function enhance(hero: HTMLElement) {
   const title = hero.querySelector<HTMLElement>(".hero__title");
   const review = hero.dataset.extendMotion === "review";
   const portrait = hero.dataset.cell === "portrait";
-  const interactive = portrait || (review && options.get("fx") === "all");
-  const pressEnabled =
-    interactive && (!review || options.get("press") !== "off");
-  const slipEnabled = interactive && (!review || options.get("slip") !== "off");
+  // Review builds can isolate one effect for comparison.
+  const pressEnabled = !review || options.get("press") !== "off";
+  const slipEnabled = !review || options.get("slip") !== "off";
 
   if (!box || !band || !art || !left || !right || !button || !title) return;
   if (!("IntersectionObserver" in window) || !("ResizeObserver" in window))
@@ -44,6 +43,9 @@ function enhance(hero: HTMLElement) {
   let size = "";
   let generation = 0;
   let failed = false;
+  // Home's procedural meter publishes its current cell colors.
+  let liveArt: Uint8ClampedArray | null = null;
+  let appliedArt: Uint8ClampedArray | null = null;
   let contact:
     | { id: number; x: number; y: number; hold: number; waiting: boolean }
     | undefined;
@@ -61,10 +63,6 @@ function enhance(hero: HTMLElement) {
     fillStart = undefined;
     delete root.dataset.extendFill;
     grid?.finishFill();
-    if (!interactive && hero.hasAttribute("data-extend-fill-owner")) {
-      delete hero.dataset.extendFillOwner;
-      button!.hidden = true;
-    }
   }
 
   function stopClock() {
@@ -150,6 +148,7 @@ function enhance(hero: HTMLElement) {
         ? pressure
         : undefined;
       if (slipping || pressing) {
+        if (liveArt !== appliedArt) grid.setArt((appliedArt = liveArt));
         grid.paintEffects(
           slipping && {
             row: slipping.row,
@@ -204,6 +203,7 @@ function enhance(hero: HTMLElement) {
       );
       if (version !== generation) return;
       grid = prepared;
+      appliedArt = null;
       grid.canvas.addEventListener("contextlost", fail, { once: true });
       if (pressEnabled) {
         pressure = createPortraitPressure(
@@ -227,15 +227,12 @@ function enhance(hero: HTMLElement) {
   function sync() {
     const unavailable = failed || blocked();
     if (unavailable) restore();
-    const available =
-      !unavailable && (fill || (interactive && (pressEnabled || slipEnabled)));
-    if (interactive || hero.hasAttribute("data-extend-fill-owner")) {
-      if (!available && document.activeElement === button) {
-        title!.tabIndex = -1;
-        title!.focus({ preventScroll: true });
-      }
-      button!.hidden = !available;
+    const available = !unavailable && (fill || pressEnabled || slipEnabled);
+    if (!available && document.activeElement === button) {
+      title!.tabIndex = -1;
+      title!.focus({ preventScroll: true });
     }
+    button!.hidden = !available;
     const running = available && onScreen && !document.hidden && !paused;
     if (!running) {
       stopClock();
@@ -321,10 +318,11 @@ function enhance(hero: HTMLElement) {
     sync();
   }
 
-  if (fill && !interactive) hero.dataset.extendFillOwner = "";
-  if (fill || interactive) {
+  box.addEventListener("meterframe", (event) => {
+    liveArt = (event as CustomEvent<Uint8ClampedArray | null>).detail;
+  });
+  if (fill || pressEnabled || slipEnabled) {
     button.addEventListener("click", () => {
-      if (!interactive && !fill) return;
       paused = !paused;
       button.textContent = paused ? "Play animation" : "Pause animation";
       button.classList.toggle("btn--chip", paused);
@@ -353,10 +351,11 @@ function enhance(hero: HTMLElement) {
     const destination = activation?.entry.url
       ? new URL(activation.entry.url)
       : undefined;
+    // Only pages with a hero opt in, so the incoming page decides the rest.
     if (
       activation?.navigationType !== "push" ||
       !destination ||
-      !["/", "/about/"].includes(destination.pathname) ||
+      destination.origin !== location.origin ||
       destination.pathname === location.pathname ||
       destination.hash ||
       document.hidden ||

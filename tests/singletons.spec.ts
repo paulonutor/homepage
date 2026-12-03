@@ -83,7 +83,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         for (const width of [320, 375, 575, 576, 768, 1024, 1440]) {
           const about = path === "/about/";
           const compact = width < 576;
-          const cell = about ? 4 : 8;
+          const cell = 4;
           await page.setViewportSize({ width, height: 900 });
           await page.evaluate(() => document.fonts.ready);
           const grid = page.locator(".hero-wrap");
@@ -113,26 +113,21 @@ for (const colorScheme of ["light", "dark"] as const) {
           expect(geometry.width).toBe(
             Math.floor(geometry.available / (3 * cell)) * 3 * cell,
           );
+          // Every page hero shares the About-derived frame.
+          if (width === 375) expect(geometry.width).toBe(324);
+          if (width >= 1024) expect(geometry.width).toBe(960);
           expect(geometry.height).toBe(geometry.width / 3);
           expect(geometry.overflow).toBe(0);
-          const still = grid.locator(
-            `[data-theme-img="${about ? "shared" : colorScheme}"]`,
-          );
+          const still = grid.locator('[data-theme-img="shared"]');
           const prefix = about
             ? `${hero}-shared-${compact ? "mobile" : "wide"}`
-            : `${hero}-${colorScheme}`;
+            : `${hero}-dark`;
           await expect(still).toHaveCSS("mask-size", `${cell}px ${cell}px`);
-          const gridSize = about
-            ? compact
-              ? "129x43"
-              : "192x64"
-            : `${geometry.width / cell}x${geometry.height / cell}`;
+          const gridSize = about ? (compact ? "129x43" : "192x64") : "120x40";
           await expect(still).toHaveCSS(
             "background-image",
             new RegExp(`${prefix}-${gridSize}\\.png`),
           );
-          if (about && width === 375) expect(geometry.width).toBe(324);
-          if (about && width === 1440) expect(geometry.width).toBe(960);
           if (compact) {
             expect(geometry.titleBelow).toBe(true);
           } else {
@@ -334,6 +329,7 @@ test("public Work cards follow the authored order and skip duplicates and drafts
       ).toBeFocused();
       await page.keyboard.press("Enter");
       for (const link of [
+        page.getByRole("button", { name: "Pause animation" }),
         ...(await cards.all()),
         main.getByRole("link", { name: "Project enquiry form" }),
       ]) {

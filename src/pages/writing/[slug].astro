@@ -26,6 +26,7 @@ const minutes = readingMinutes(entry.body ?? "");
   hero={hero}
   kind="article"
   noIndex={data.draft}
+  extendHero
 >
   <Fragment slot="meta">
     <time datetime={data.publishedAt}>{data.publishedAt}</time>

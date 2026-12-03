@@ -13,8 +13,8 @@ const [hero, entries] = await Promise.all([
 if (!hero) throw new Error("Missing the writing waveform asset");
 ---
 
-<SiteLayout title="Writing" description={description} hero={hero}>
-  <DotHero hero={hero} title="Writing" />
+<SiteLayout title="Writing" description={description} extendMotion>
+  <DotHero hero={hero} title="Writing" extend />
   <p class="lead">{description}</p>
   <div class="section">
     <EntryList entries={entries} />

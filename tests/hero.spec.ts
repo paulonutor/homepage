@@ -46,7 +46,7 @@ for (const width of [320, 375, 575, 576, 768, 1024, 1440]) {
       };
     });
     const cell = 4;
-    expect(geometry.width).toBe(Math.floor(geometry.availableWidth / 24) * 24);
+    expect(geometry.width).toBe(Math.floor(geometry.availableWidth / 12) * 12);
     expect(geometry.height).toBe(geometry.width / 3);
     expect(geometry.mask.split(" ").every((size) => size === `${cell}px`)).toBe(
       true,

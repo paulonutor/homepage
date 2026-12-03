@@ -1,8 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { withBuildFixture } from "./build-fixture";
 
 for (const width of [375, 1440, 1920, 2560]) {
   test(`one random fill covers the Extend grid and returns to the still at ${width}px`, async ({
@@ -72,27 +69,6 @@ test("missing motion script restores the still via the head timeout", async ({
   const still = page.locator(".dot-picture--hero .dot-picture__still");
   await expect(still).not.toHaveCSS("background-image", "none");
   await expect(page.locator(".extend-frame")).toHaveCount(0);
-});
-
-test("Home hands the shared control back to the meter after its fill", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const frame = page.locator(".extend-frame");
-  await expect(frame).toBeAttached();
-  const pause = page.getByRole("button", { name: "Pause animation" });
-  await pause.evaluate((button: HTMLButtonElement) => button.click());
-  const initial = await frame.evaluate((canvas: HTMLCanvasElement) =>
-    canvas.toDataURL(),
-  );
-  await page.waitForTimeout(500);
-  expect(
-    await frame.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()),
-  ).toBe(initial);
-  await page.getByRole("button", { name: "Play animation" }).click();
-  await expect(frame).toHaveCount(0);
-  await expect(page.locator(".dots-box > canvas")).toBeAttached();
-  await expect(pause).toBeVisible();
 });
 
 test("full-band mouse press responds on both sides of the art seam and recovers", async ({
@@ -254,18 +230,6 @@ for (const width of [375, 1920]) {
     }
   });
 }
-
-test("default build excludes review styles, head gate and runtime", async () => {
-  await withBuildFixture("extend-motion", async ({ output, build }) => {
-    await build();
-    const html = await readFile(join(output, "index.html"), "utf8");
-    expect(html).not.toMatch(/data-extend-motion|extendFill|ExtendMotion/);
-    const assets = await readdir(join(output, "_astro"));
-    expect(
-      assets.filter((file) => /^ExtendMotion|^extend-motion/.test(file)),
-    ).toEqual([]);
-  });
-});
 
 test("slips select different rows and the art comparison keeps wing dots untouched", async ({
   page,

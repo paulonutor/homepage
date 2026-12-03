@@ -39,8 +39,14 @@
   z-index: -1;
 }
 
-[data-extend-motion] .dot-picture {
+/* Input reaches the band beneath the art, the meter and the effect frame. */
+[data-extend-motion] :is(.dot-picture, .dots-box > canvas) {
   pointer-events: none;
+}
+
+/* The effect frame stays above Home's live meter. */
+[data-extend-motion] .dots-box > .extend-frame {
+  z-index: 1;
 }
 
 :root {

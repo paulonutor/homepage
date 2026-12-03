@@ -13,8 +13,8 @@ const [hero, projects] = await Promise.all([
 if (!hero) throw new Error("Missing the projects record player asset");
 ---
 
-<SiteLayout title="Projects" description={description} hero={hero}>
-  <DotHero hero={hero} title="Projects" />
+<SiteLayout title="Projects" description={description} extendMotion>
+  <DotHero hero={hero} title="Projects" extend />
   <p class="lead">{description}</p>
   <section class="section" aria-labelledby="project-list">
     <h2 class="visually-hidden" id="project-list">
