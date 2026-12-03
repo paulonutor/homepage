@@ -1,5 +1,11 @@
 # Progress
 
+- **Unlimited hero effects (2026-12-03).** The `hero-no-limit` branch from
+  `main` removes the three-slip limit, so row slips continue at random
+  intervals while the hero is visible. Home's meter already had no time
+  limit. WCAG 2.2.2 stays open for the owner. Integration into `main` is
+  pending.
+
 - **Hero touch polish (2026-12-03).** The `hero-touch-polish` branch from
   `main` removes the Pause/Play control from every hero. It doubles the
   touch press radius to 50 px below 576 px and 62 px above, and keeps the

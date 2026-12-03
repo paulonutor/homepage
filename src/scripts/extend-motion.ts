@@ -32,7 +32,6 @@ function enhance(hero: HTMLElement) {
   let canvasLoading = false;
   let pressure: ReturnType<typeof createPortraitPressure> | undefined;
   let slip: { row: number; start: number; shift: number } | undefined;
-  let slips = 0;
   let frame = 0;
   let wake = 0;
   let sleepingSince: number | undefined;
@@ -57,8 +56,6 @@ function enhance(hero: HTMLElement) {
   const wide = matchMedia("(min-width: 36rem)");
   const fillDuration = wide.matches ? 480 : 360;
   const slipDuration = 140;
-  // Without a pause control, slips stop after a few per page view.
-  const slipLimit = 3;
   // A fingertip covers about 30 px, so touch doubles the mouse radius.
   const pressRadius = (touch: boolean) =>
     (wide.matches ? 31 : 25) * (touch ? 2 : 1);
@@ -151,7 +148,7 @@ function enhance(hero: HTMLElement) {
       }
 
       if (slip && activeTime >= slip.start + slipDuration)
-        slip = ++slips < slipLimit ? nextSlip(slip.row) : undefined;
+        slip = nextSlip(slip.row);
       const slipping = slip && activeTime >= slip.start ? slip : undefined;
       const pressing = pressure?.advance(activeTime / 1000)
         ? pressure
@@ -216,7 +213,7 @@ function enhance(hero: HTMLElement) {
       grid.canvas.addEventListener("contextlost", fail, { once: true });
       if (pressEnabled)
         pressure = createPortraitPressure(grid.columns, grid.rows, grid.cell);
-      if (slipEnabled && slips < slipLimit) slip = nextSlip();
+      if (slipEnabled) slip = nextSlip();
     } catch {
       if (version === generation) fail();
     } finally {

@@ -1,6 +1,6 @@
 ---
 title: A picture made of missing dots
-description: A small tour of the site's dot-matrix hero, with a narrow screen and a pause button for company.
+description: A small tour of the site's dot-matrix hero, with a narrow screen and the reduced-motion setting for company.
 publishedAt: "2026-11-06"
 tags: [Design, Web, Motion]
 hero: waveform
@@ -19,4 +19,4 @@ Scaling one picture freely would make sense for artwork whose details hold up at
 
 The site's home hero can move, with a still available underneath the animation. On a device set to reduce motion, the still gets to be the picture. It also means the heading and navigation can arrive without waiting for the animation. Giving the still the same care as a frame in the loop makes that arrangement feel quite ordinary.
 
-Try opening the site in both themes and making the window narrow. Then pause the home illustration and scroll down and back. The picture may be the first thing you see. The pleasing part of the exercise is how little you have to think about it once you're there to read something.
+Try opening the site in both themes and making the window narrow. Then turn on the reduced-motion setting, which keeps the home illustration still, and scroll down and back. The picture may be the first thing you see. The pleasing part of the exercise is how little you have to think about it once you're there to read something.

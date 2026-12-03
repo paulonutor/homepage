@@ -36,7 +36,7 @@ bottom edges on whole cells, and moves below the band under 36rem.
 Every hero page starts with a muted unlit grid. One random fill covers
 the full band, then reveals the still. The slip lasts 140 ms every
 8–20 seconds of visible playback and shifts one random row by one cell.
-Slips stop after three per page view. The press squeezes the film under
+Slips continue for as long as the hero is visible. The press squeezes the film under
 the contact, leaves a wake and rebounds. Only affected cells receive the
 Canvas overlay, and release recovers the still exactly.
 
@@ -81,17 +81,19 @@ press.
 
 The fill is one-shot and ends within 0.5 seconds. A press runs only while
 the reader touches the art. It settles about 2.3 seconds after a mouse
-release and 2.8 seconds after a touch release. Each slip lasts 140 ms, and slips stop after three per page
-view, so they end within about a minute of visible time. That still
-spans more than five seconds. A strict reading of 2.2.2 would need all
-slips within the first five seconds, which would change the look.
+release and 2.8 seconds after a touch release. Each slip lasts 140 ms
+and repeats every 8–20 seconds of visible time with no limit.
 
-Home's procedural meter is the open risk. It moves continuously while
-the hero is visible. Without the control, the only ways to stop it are a
-reduced-motion, Save-Data or 2G preference, or scrolling it off screen.
-The smallest compliant options are to let the meter settle on the still
-after five seconds, or to restore a pause control on Home only. Both
-need an owner decision.
+Home's procedural meter moves continuously while the hero is visible.
+Without a control, the only ways to stop the meter and the slips are a
+reduced-motion, Save-Data or 2G preference, or scrolling the hero off
+screen. A strict reading of 2.2.2 would need a pause control or an end
+within five seconds.
+
+On 2026-12-03 the owner chose unlimited running effects with no pause
+control for now. An earlier three-slip limit was removed, and no effect
+settles on a timer. 2.2.2 remains open, and the owner will revisit it
+later. Reduced motion still stops everything.
 
 ## Review controls
 
@@ -109,7 +111,7 @@ injects. Builds contain no review panel.
 
 `tests/hero-effects-ship.spec.ts` covers the shared height on all
 seven hero routes, the default build, Home's live meter, slip timing
-and the three-slip limit, the absent playback control, art and title
+and slips continuing past three, the absent playback control, art and title
 selection, and axe on every enhanced hero.
 
 Chromium touch tests use the iPhone 13 and Pixel 7 profiles and send

@@ -317,7 +317,17 @@ together. Draft titles have no detail links until their routes exist.
   and copyable.
 - **Open:** WCAG 2.2.2 (Pause, Stop, Hide). Without the control, Home's
   procedural meter moves for as long as the hero is visible, with no way to
-  stop it other than a reduced-motion or data-saving preference. The
-  implementation stops row slips after three per page view, pending owner
-  review. See the
+  stop it other than a reduced-motion or data-saving preference. See the
   [hero effects notes](docs/portrait-motion-review.md#wcag-222-pause-stop-hide).
+
+## Unlimited hero effects (2026-12-03)
+
+- **Approved:** the hero effects never stop after a set time. Row slips
+  keep coming at random 8–20 second intervals for as long as the hero is
+  visible, and Home's meter keeps running. This removes the three-slip
+  limit from the hero touch polish. There is still no pause control.
+  Reduced motion, Save-Data, 2G and forced colors still stop everything,
+  and offscreen heroes and hidden tabs still suspend the effects.
+- **Open:** WCAG 2.2.2 (Pause, Stop, Hide) stays open. The owner chose
+  unlimited running effects without a pause control for now and will
+  revisit 2.2.2 later.

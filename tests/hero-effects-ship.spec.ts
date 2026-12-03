@@ -305,7 +305,7 @@ test("no page hero has a Pause or Play control", async ({ page }) => {
   }
 });
 
-test("slips stop after three per page view", async ({ page }) => {
+test("slips keep coming beyond three per page view", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await observeEffects(page);
   const start = new Date("2026-01-01");
@@ -313,11 +313,13 @@ test("slips stop after three per page view", async ({ page }) => {
   await page.clock.pauseAt(new Date(+start + 1000));
   await page.goto("/writing/?fill=0&press=off");
   await expect(page.locator(".hero__band")).toBeAttached();
-  // Three slips take at most 3 × 20 s; then a further minute stays still.
-  for (let elapsed = 0; elapsed < 120000; elapsed += 250)
+  // Each slip starts within 20 s of the last, so 120 s hold at least five.
+  let frames = 0;
+  for (let elapsed = 0; elapsed < 120000 && frames < 5; elapsed += 250) {
     await page.clock.runFor(250);
-  expect((await effectLog(page)).frames).toBe(3);
-  await expect(page.locator(".extend-frame")).toHaveCount(0);
+    if (elapsed % 2000 === 0) frames = (await effectLog(page)).frames;
+  }
+  expect((await effectLog(page)).frames).toBeGreaterThanOrEqual(5);
 });
 
 for (const width of [375, 1440]) {
