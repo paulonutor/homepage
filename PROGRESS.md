@@ -1,11 +1,25 @@
 # Progress
 
+- **Hero effects ship (2026-12-03).** The `hero-effects-ship` branch turns
+  on the random fill, row slip, liquid press and hero-to-hero transition in
+  the default build. It applies them to every page hero: Home, About,
+  Writing, Projects, Work, articles and project details. All heroes now
+  share one tokenized frame. Bands are 108 px at 375 px, 232 px at 768 px
+  and 320 px from 1024 px. Home gains the press and slip over its live
+  meter. Format, Astro check, the build, the serial Playwright suite and
+  axe pass. The tests include Chromium touch on iPhone 13 and Pixel 7
+  profiles and headless WebKit. See the
+  [hero effects notes](docs/portrait-motion-review.md). Physical devices,
+  owner review of the converted Writing, Projects and Work heroes, M6 budget
+  approval and integration into `main` are pending. The branch is based on
+  `hero-effects-extend`, while `main` has since gained three typography
+  commits.
+
 - **Extend motion review (2026-12-03).** The `hero-effects-extend` branch adds
   a full-band random fill on Home and About, one-cell row slips and a liquid
   press across About, and a native Home/About transition. The candidate runs
-  in review builds. See the [motion review](docs/portrait-motion-review.md)
-  for parameters, measurements and the local gallery. Owner review and
-  physical-device validation are pending.
+  in review builds. The owner approved it for production, and
+  `hero-effects-ship` ships it.
 
 - **Phase 6 Home and About heroes (2026-12-03).** Implemented the approved
   E · Extend treatment on `hero-dark-extend` from `about-portrait`. The real

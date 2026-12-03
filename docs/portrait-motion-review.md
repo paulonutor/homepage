@@ -1,71 +1,139 @@
-# Extend hero motion review
+# Hero effects
 
-On the review build, Home and About start with a muted unlit grid. One random
-fill covers the full band, including the sage extension on About. Home then
-hands its Pause/Play control back to the existing meter. About keeps the
-control for the row slip and liquid press.
+The owner approved the random fill, row slip, liquid press and hero
+transition for production on 2026-12-03, on desktop and touch screens.
+The default build ships them on every page hero: Home, About, Writing,
+Projects, Work, articles and project details. All of these heroes use
+the same always-dark band, 4 px cells and height.
+
+## Shared hero frame
+
+Tokens in [`tokens.css`](../src/styles/tokens.css) define one 3:1 art
+frame for every hero. The frame spans the 60rem page, keeps the gutters
+on narrow screens and snaps to 12 px, so its height is whole cells. The
+hero resolves the tokens against the main element. The band extends the
+art to both viewport edges.
+
+| Viewport  | Art frame | Band height |
+| --------- | --------- | ----------- |
+| 375 px    | 324 px    | 108 px      |
+| 768 px    | 696 px    | 232 px      |
+| 1024 px + | 960 px    | 320 px      |
+
+Home's art used to follow the text column and a 24 px step, giving
+104 px at 375 px and 296 px at desktop widths. It now follows the
+About geometry. The title panel stays 16 px from the art's left and
+bottom edges on whole cells, and moves below the band under 36rem.
+
+## Effects
 
 | Effect       | Below 576 px                           | 576 px and wider                       |
 | ------------ | -------------------------------------- | -------------------------------------- |
-| Fill         | 360 ms, full band                      | 480 ms, full band through 2560 px      |
+| Fill         | 360 ms, full band                      | 480 ms, full band                      |
 | Row slip     | 4 px row, 4 px offset, up to 55% blend | 4 px row, 4 px offset, up to 48% blend |
 | Liquid press | 25 px contact radius                   | 31 px contact radius                   |
 
-The fill shuffles the cell order once, advances a cursor through it, and
-uploads one grid-resolution Canvas frame per refresh. Clearing a cell
-reveals the underlying CSS-rendered art at that position, including the
-approved portrait resampling. The final frame removes the overlay.
-The Home wings already use the off-dot color, so visibly lit cells
-appear only in the meter art.
+Every hero page starts with a muted unlit grid. One random fill covers
+the full band, then reveals the still. The slip lasts 140 ms every
+8–20 seconds of visible playback and shifts one random row by one cell.
+The press squeezes the film under the contact, leaves a wake and
+rebounds. Only affected cells receive the Canvas overlay, and release
+recovers the still exactly.
 
-The slip lasts 140 ms, separated by 8–20 seconds of visible playback. It
-shifts one randomly chosen row, avoids repeating the previous row, and fades
-back into alignment. The flat wings repeat their edge columns horizontally,
-so a one-cell shift usually has no visible effect on them. At 1920 px, the
-captured full-band and art-only frames matched pixel for pixel. Prefer the
-full-band addressing model and keep the one-cell limit.
+Home's procedural meter starts after the fill and keeps running under
+the slip and press. Each meter frame publishes its cell colors, so the
+overlay mixes into the live bars rather than the prepared still. If the
+meter stops, the overlay returns to the still.
 
-The press uses the previous liquid film's squeeze, diffusion, wake and
-rebound, with the working area bounded by the contact and its wake. The
-rim blends toward muted sage, and the trough blends toward the dark
-substrate. Only affected cells receive a Canvas overlay. The effect carries
-across the seam and is easier to see against the outer wall than over
-faces and other detailed artwork. Retain the full-band input area. Mouse
-contact starts immediately, and hover leaves the still alone. Touch starts
-after a 150 ms hold or an 8 px horizontal drag with horizontal travel more
-than 1.25 times vertical travel. Vertical pans and pinch zoom remain native.
+Mouse contact starts immediately, and hover leaves the still alone.
+Touch starts after a 150 ms hold, or an 8 px horizontal drag with
+horizontal travel more than 1.25 times vertical travel. The band uses
+`touch-action: pan-y pinch-zoom` only while the press is available, so
+vertical swipes scroll and pinch zoom stays native. A vertical move
+after a hold hands the gesture back to the page.
 
-The Home/About transition uses the browser's cross-document snapshots and
-a 280 ms outgoing fade over the incoming random fill. It no longer encodes
-a dissolve sprite at navigation time. The outgoing band includes the wings,
-and the incoming title remains above it. The two bands have different
-heights, so the extra rows appear at the outer edge of the overlap.
-Unsupported browsers use normal navigation and the same incoming fill.
+The native cross-document transition runs between any two hero pages.
+The outgoing hero fades out over 280 ms above the incoming fill, and
+the incoming title stays on top. It adds no navigation delay. Browsers
+without cross-document view transitions navigate normally.
+
+The still remains the state without JavaScript, with reduced motion,
+forced colors, Save-Data or 2G. The initial unlit state times out after
+1.2 seconds if enhancement fails to start. Offscreen heroes, hidden
+tabs and the Pause control suspend all effects. The control is a native
+44 px button on every hero, between the hero and the page content in
+the tab order.
 
 ## Review controls
 
-Open these routes in local development or an `INCLUDE_DRAFTS=1` build.
+Local development and `INCLUDE_DRAFTS=1` builds accept these query
+flags. Production ignores them.
 
-- `/about/` for the whole candidate or `/about/?slip=art` for art-only slip.
-- `/about/?fill=0&slip=off` to isolate the press.
-- `/?fx=all` to try slip and press on Home instead of the procedural meter.
-- `?fx=0` to turn off the candidate or `?transition=0` to isolate navigation.
-  On Home, `?fx=0` retains the existing meter.
+- `?fx=0` turns the effects off. On Home the meter still runs.
+- `?fill=0`, `?slip=off`, `?slip=art` and `?press=off` isolate one effect.
+- `?transition=0` isolates navigation.
 
-The still stays available with JavaScript disabled, reduced motion, forced
-colors, Save-Data or 2G. The initial unlit state times out after 1.2 seconds
-if enhancement fails to start. Pause/Play, offscreen and hidden tabs suspend
-active time. Reduced motion and Save-Data remove the active overlay.
-`heroMotion.ship` remains false and the default build omits the candidate
-styles, head gate and runtime.
+The only development route is `/dev/hero-compare`, which `astro dev`
+injects. Builds contain no review panel.
 
-The local frame gallery and raw timing data are in the Git-ignored
-`lab-assets/hero-effects-extend/` directory. Open `compare.html` there and
-select a frame to inspect the grid at full resolution. The gallery includes
-375, 1440, 1920 and 2560 px fills, both slip scopes, press and drag at 375
-and 1920 px, and the Home-to-About transition.
+## Verification (2026-12-03)
 
-## Measurements
+`tests/hero-effects-ship.spec.ts` covers the shared height on all
+seven hero routes, the default build, Home's live meter, slip timing,
+the playback control and axe on every enhanced hero.
+
+Chromium touch tests use the iPhone 13 and Pixel 7 profiles and send
+touches through DevTools input, which applies `touch-action`. On Home
+and About they check that:
+
+- A vertical swipe over the band scrolls the page and never starts the
+  press.
+- A still finger starts the press 150 ms or more after contact.
+- A horizontal drag starts it in under 150 ms without scrolling.
+- The trough follows the finger, with the rim less than 75 px ahead.
+- Release restores the still pixel for pixel.
+
+The fill and a row slip also run on both profiles.
+
+Headless WebKit with the iPhone 13 profile runs the fill, a slip and
+the press, and recovers the still pixel for pixel. Playwright cannot
+drag a real touch in WebKit, so that test drives the runtime with touch
+pointer events. It does not verify Safari's scroll gesture handling.
+Physical iOS and Android devices remain unverified.
+
+## Production measurements
+
+Playwright 1.65.1 drove headless Chromium at DPR 1 on a Mac14,3. Each
+row is the median of five fresh contexts. Home and Writing came from a
+default build served without compression. About is a draft, so its row
+came from the review build. Reduced motion stands in for the build
+without effects.
+
+| Page and width   | LCP, reduced / effects | Fill start / end |
+| ---------------- | ---------------------- | ---------------- |
+| Home, 375 px     | 20 / 20 ms             | 22 / 388 ms      |
+| Home, 1440 px    | 24 / 24 ms             | 23 / 505 ms      |
+| Writing, 375 px  | 20 / 20 ms             | 21 / 389 ms      |
+| Writing, 1440 px | 24 / 24 ms             | 22 / 505 ms      |
+| About, 375 px    | 24 / 24 ms             | 38 / 406 ms      |
+| About, 1440 px   | 28 / 28 ms             | 39 / 523 ms      |
+
+There were no long tasks. Layout shift was zero, except for 0.0004 on
+Writing at 1440 px with and without effects.
+
+The effect runtime is two modules: a 1,894-byte loader and the
+10,546-byte `extend-motion` chunk. Together they are 5.8 KB with gzip
+and 5.2 KB with Brotli. Each hero page also inlines about 6 KB of head
+gate, styles, title fitting and theme scripts. Home adds the meter
+module, for 22.6 KB of script in total, or 8.7 KB with gzip. These are
+measurements only. The M6 budgets are not yet approved.
+
+The local gallery is in the Git-ignored
+`lab-assets/hero-effects-ship/` directory. Its `compare.html` shows
+Home and About at 375, 768, 1440 and 1920 px, along with fill, slip and
+press strips. `measurements.json` holds the raw timings.
+
+## Review measurements (`hero-effects-extend`)
 
 Playwright 1.65.1 drove headless Chromium at DPR 1 on a Mac14,3. Each
 fill and still-only baseline used five fresh browser contexts per width.

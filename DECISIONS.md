@@ -295,3 +295,11 @@ together. Draft titles have no detail links until their routes exist.
 - **Rejected:** serif body, yellow accent, plain underline and wash links, square/dash/chevron markers.
 - **Open:** Shiki sets its own inline background on code blocks, so they do not use `--surface-deep` yet; `.note` has no authoring route yet.
 - Comparison page: `prototypes/typography/index.html`.
+
+## Hero effects ship (2026-12-03)
+
+- **Approved:** the random pixel fill, row address slip and liquid finger
+  press ship in production on desktop and mobile touch screens.
+- **Approved:** the native hero-to-hero view transition stays, with no added
+  navigation delay.
+- **Approved:** all page heroes share the same size, style and effects.

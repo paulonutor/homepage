@@ -19,23 +19,27 @@ action it will take.
 
 ## Dot heroes
 
-Home and About use the Extend display. The band stays dark in both themes
+Every page hero uses the Extend display. The band stays dark in both themes
 and uses 4 px cells across the viewport. The stills sit under a repeating CSS
-mask. Home's muted outer grid surrounds the meter, and About repeats the
-portrait's sage wall. The other heroes use the interim 8 px cell defined in
-[`hero-grid.mjs`](src/lib/hero-grid.mjs). The dev-only comparison also shows
-6 px cells and a 120-column grid with dots sized to the layout width. The fixed
-grids round down in groups of three columns to keep an exact 3:1 ratio. Cards
-use a 48 × 16 source and a matching fluid mask.
+mask. A muted outer grid surrounds the art, and About repeats the portrait's
+sage wall instead. The `--hero-*` tokens in
+[`tokens.css`](src/styles/tokens.css) give every hero the same 3:1 art frame:
+the page width, less the gutters on narrow screens, snapped to 12 px. The band
+is 108 px tall at 375 px, 232 px at 768 px and 320 px from 1024 px. The
+dev-only comparison still shows the earlier 8 px, 6 px and 120-column grids.
+Cards use a 48 × 16 source and a matching fluid mask in each theme.
+
+Every hero ships the random fill, row slip, liquid press and hero-to-hero
+transition described in the [hero effects notes](docs/portrait-motion-review.md).
 
 At 36rem and up, the title panel sits 16 px from the left and bottom
-edges on the 4 px and 8 px grids, with 8 px padding and a 28rem width cap.
+edges on the 4 px grid, with 8 px padding and a 28rem width cap.
 CSS starts with an intrinsic width. An inline script snaps it before
 first paint and gives unusually long headings a row below the dots. Below
-36rem every title goes below the dots. Animated heroes reserve 44 px for
-the playback button. Its name stays “Pause animation” and a pressed button
-means the reader has paused motion. The still stays visible as the canvas
-fades in over 400 ms.
+36rem every title goes below the dots. Every hero reserves 44 px for
+the playback button. It reads “Pause animation” while the effects play and
+“Play animation” while paused. On Home, the still stays visible as the meter
+canvas fades in over 400 ms.
 
 ## Writing
 

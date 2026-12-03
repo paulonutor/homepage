@@ -493,3 +493,22 @@ test("WebKit on an iPhone profile fills, slips, presses and recovers", async ({
     await browser.close();
   }
 });
+
+test("the hero transition also runs between Writing and Projects", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    addEventListener("pagereveal", (event) => {
+      if (event.viewTransition)
+        document.documentElement.dataset.observedTransition = "";
+    });
+  });
+  await page.goto("/writing/?fill=0");
+  await page.locator('header a[href="/projects/"]').first().click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-observed-transition",
+    "",
+  );
+});
