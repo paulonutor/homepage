@@ -19,7 +19,8 @@
     "test:headers": "npm run pretest && playwright test -c playwright.headers.config.ts",
     "serve:dist": "node scripts/serve-dist.mjs",
     "csp:check": "node scripts/csp.mjs check",
-    "csp:update": "node scripts/csp.mjs update"
+    "csp:update": "node scripts/csp.mjs update",
+    "cv:pdf": "node scripts/cv-pdf.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
