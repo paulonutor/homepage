@@ -1,5 +1,18 @@
 # Progress
 
+- **M6 re-run on `main` (2026-12-04, not approved).** The `m6-audit-main`
+  branch from `main` audits the shipped Extend heroes. Axe found zero
+  violations on every route of both builds in both themes at 375 and
+  1440 px. Keyboard order, focus, skip link, zoom reflow, text spacing,
+  target size and motion preferences pass. Three earlier M6 fixes that never
+  reached `main` are ported: font-swap layout shift (project CLS 0.0996 down
+  to 0.0026), unnamed code scroll regions, and list semantics in WebKit.
+  Format, Astro check, both builds and the serial Playwright suite pass. See
+  the [audit report](docs/a11y-perf-report.md). The proposed performance
+  budgets and the WCAG 2.2.2 policy await the owner, and screen readers,
+  real Safari and Firefox, and physical devices remain unverified. Not
+  merged into `main`.
+
 - **Hero zoom fix (2026-12-03, bug fix).** The `hero-zoom-fix` branch from
   `main` keeps the hero wings and art on one 4 px grid under browser zoom.
   The owner reported wing dots that did not scale like the art and a 1 px

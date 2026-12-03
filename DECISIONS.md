@@ -353,3 +353,19 @@ together. Draft titles have no detail links until their routes exist.
   device pixel ratio of 1 therefore show slightly smaller dots than the
   previous gradient. See the
   [hero effects notes](docs/portrait-motion-review.md#browser-zoom).
+
+## M6 re-run: open decisions (2026-12-04)
+
+Nothing here is approved. See the [audit report](docs/a11y-perf-report.md).
+
+- **Open:** performance budgets. The report proposes per-route limits from
+  the 2026-12-04 measurements: 150 KB cold transfer, 28 KiB decoded JS on
+  Home and 24 KiB on other hero pages, 90 KB fonts with one preload, LCP
+  1.0 s and CLS 0.01 on the throttled lab profile, and hero frame limits.
+  The December 2 proposal's 8 KiB JS cap no longer fits the shipped hero
+  runtime. The owner must choose between raising it and shrinking the
+  runtime.
+- **Open:** WCAG 2.2.2 (Pause, Stop, Hide) policy. Unlimited effects with
+  no control remain as the owner chose on 2026-12-03. The report lists the
+  options: stop the meter and slips after 5 s, add a site-wide motion
+  toggle, or restore a pause control.
