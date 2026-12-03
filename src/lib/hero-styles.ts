@@ -1,7 +1,6 @@
 import type { CollectionEntry } from "astro:content";
-import { checkGridPng, fingerprint, versionedStill } from "./hero-assets";
+import { checkGridPng, versionedStill } from "./hero-assets";
 import {
-  defaultHeroCell,
   fixedCells,
   fixedStill,
   gridColumns,
@@ -76,9 +75,4 @@ ${grid(4, "mobile")}
 @supports (width:round(down, 100cqw, 15px)){${grid(5, "wide")}}
 @supports not (width:round(down, 100cqw, 15px)){${grid(6, "wide")}}
 }`;
-}
-
-export function heroStylesheet(hero: CollectionEntry<"heroes">) {
-  const css = heroStyles(hero, defaultHeroCell);
-  return { filename: `${hero.id}.${fingerprint(css)}`, css };
 }

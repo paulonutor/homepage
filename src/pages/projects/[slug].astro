@@ -27,7 +27,6 @@ if (!hero) throw new Error(`Missing the hero for ${entry.id}`);
   hero={hero}
   kind="article"
   noIndex={data.draft}
-  extendHero
 >
   <Fragment slot="meta">
     <span>{projectStatuses[data.status]}</span>

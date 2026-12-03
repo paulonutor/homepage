@@ -174,7 +174,7 @@
 
 /* ---- Text ---- */
 .lead {
-  max-width: 60ch;
+  max-width: var(--measure-short);
   margin-block-start: var(--sp-8);
   color: var(--muted);
   font-size: var(--s1);
@@ -328,7 +328,7 @@
 }
 .entry p {
   color: var(--muted);
-  max-width: 60ch;
+  max-width: var(--measure-short);
 }
 .entry a {
   font-size: var(--s1);

@@ -16,6 +16,8 @@
   /* 66 Inter zero glyphs (66ch once Inter loads). Keep the same measure
      while the fallback font paints, so text does not reflow on font swap. */
   --measure: calc(66 * 0.630859375em);
+  /* Leads and list excerpts: 60 Inter zero glyphs, swap-stable like --measure. */
+  --measure-short: calc(60 * 0.630859375em);
   --gutter: clamp(1.25rem, 5vw, 2rem);
 
   /* Page heroes: one always-dark band of 4 px cells around a 3:1 art frame.

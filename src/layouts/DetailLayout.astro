@@ -1,33 +1,19 @@
 ---
 import type { ComponentProps } from "astro/types";
+import type { CollectionEntry } from "astro:content";
 import DotHero from "../components/DotHero.astro";
 import SiteLayout from "./SiteLayout.astro";
 
 type Props = ComponentProps<typeof SiteLayout> & {
+  hero: CollectionEntry<"heroes">;
   wide?: boolean;
-  extendHero?: boolean;
 };
 
-const {
-  title,
-  hero,
-  wide = false,
-  extendHero = false,
-  ...metadata
-} = Astro.props;
+const { title, hero, wide = false, ...metadata } = Astro.props;
 ---
 
-<SiteLayout
-  title={title}
-  hero={extendHero ? undefined : hero}
-  extendMotion={extendHero}
-  {...metadata}
->
-  {hero ? (
-    <DotHero hero={hero} title={title} extend={extendHero} />
-  ) : (
-    <h1>{title}</h1>
-  )}
+<SiteLayout title={title} extendMotion {...metadata}>
+  <DotHero hero={hero} title={title} extend />
   {wide ? (
     <slot />
   ) : (

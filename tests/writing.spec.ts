@@ -166,6 +166,36 @@ for (const width of [320, 375, 768, 1440]) {
   });
 }
 
+test("writing lead and excerpts keep their width when fonts swap at 1440px", async ({
+  page,
+}) => {
+  let loadFonts!: () => void;
+  const fontsHeld = new Promise<void>((resolve) => {
+    loadFonts = resolve;
+  });
+  await page.route(/\.woff2$/, async (route) => {
+    await fontsHeld;
+    await route.continue();
+  });
+  const widths = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".lead, .entry p")].map(
+        (element) => element.getBoundingClientRect().width,
+      ),
+    );
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/writing/", { waitUntil: "domcontentloaded" });
+    const fallback = await widths();
+    expect(fallback.length).toBeGreaterThan(1);
+    loadFonts();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await widths()).toEqual(fallback);
+  } finally {
+    loadFonts();
+  }
+});
+
 test("code and table scroll independently at 320px and retain keyboard access", async ({
   page,
 }) => {

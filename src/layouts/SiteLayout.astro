@@ -1,8 +1,6 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import type { CollectionEntry } from "astro:content";
-import { heroStylesheet } from "../lib/hero-styles";
 import { noIndex as noIndexDirective } from "../lib/robots.mjs";
 import { heroMotionConfig } from "../lib/hero-motion.mjs";
 import extendHead from "../scripts/extend-head.js?raw";
@@ -24,7 +22,6 @@ interface Props {
   kind?: "article" | "website";
   shareImage?: string;
   extendMotion?: boolean;
-  hero?: CollectionEntry<"heroes">;
 }
 
 const {
@@ -34,13 +31,11 @@ const {
   noIndex = false,
   kind = "website",
   shareImage,
-  hero,
   extendMotion = false,
 } = Astro.props;
 const motion = extendMotion && heroMotionConfig(import.meta.env.DEV);
 const pageTitle = `${title} · Paul`;
 const socialImage = shareImage && new URL(shareImage, Astro.site);
-const heroCss = hero && heroStylesheet(hero);
 const canonical = !isNotFound && new URL(Astro.url.pathname, Astro.site);
 const [about, work] = await Promise.all([
   getSingleton("about"),
@@ -66,9 +61,6 @@ const [about, work] = await Promise.all([
       data-scheme="dark"
       media="(prefers-color-scheme: dark)"
     />
-    {heroCss && (
-      <link rel="stylesheet" href={`/hero/${heroCss.filename}.css`} />
-    )}
     {motion && <ExtendMotion config={motion} head={extendHead} />}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />

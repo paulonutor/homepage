@@ -32,15 +32,20 @@ Cards use a 48 × 16 source and a matching fluid mask in each theme.
 
 Every hero ships the random fill, row slip, liquid press and hero-to-hero
 transition described in the [hero effects notes](docs/portrait-motion-review.md).
+The effects have no time limit: row slips repeat at random 8–20 s intervals
+and Home's meter keeps running while the hero is visible. No hero has a
+Pause/Play control. Reduced motion, Save-Data, 2G and forced colors show
+the still instead, and offscreen heroes and hidden tabs suspend the effects.
+WCAG 2.2.2 (Pause, Stop, Hide) is an open owner decision; see
+[DECISIONS.md](DECISIONS.md#unlimited-hero-effects-2026-12-03).
 
 At 36rem and up, the title panel sits 16 px from the left and bottom
 edges on the 4 px grid, with 8 px padding and a 28rem width cap.
 CSS starts with an intrinsic width. An inline script snaps it before
 first paint and gives unusually long headings a row below the dots. Below
-36rem every title goes below the dots. Every hero reserves 44 px for
-the playback button. It reads “Pause animation” while the effects play and
-“Play animation” while paused. On Home, the still stays visible as the meter
-canvas fades in over 400 ms.
+36rem every title goes below the dots. The hero art cannot be selected or
+dragged; the title stays selectable. On Home, the still stays visible as
+the meter canvas fades in over 400 ms.
 
 ## Writing
 

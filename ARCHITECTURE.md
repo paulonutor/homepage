@@ -56,7 +56,7 @@ const project = publishable.extend({
 })
 ```
 
-Each hero reference resolves four named stills. Build checks require exactly 120×40 for `wide` and 48×16 for `compact`, and verify the extra fixed-grid variants when building each hero stylesheet. Add optional share-image metadata when editorial images exist. Sort articles newest first and projects by explicit order, with ID as a stable tie-breaker. One publishing filter excludes drafts from public routes, related links, RSS and sitemap.
+Each hero reference resolves four named stills. Build checks require exactly 120×40 for `wide` and 48×16 for `compact`, and the development comparison verifies the extra fixed-grid variants it uses. Add optional share-image metadata when editorial images exist. Sort articles newest first and projects by explicit order, with ID as a stable tie-breaker. One publishing filter excludes drafts from public routes, related links, RSS and sitemap.
 
 About and Work are singleton Markdown collections using the shared page schema. Work can reference selected projects and falls back to an empty selection. Keep prose in Markdown and render contact information only once supplied. Reserve a future typed CV entry with public profile, roles, education and skills. Confirm its fields and privacy scope before wiring About or exposing `/cv`. The printable route and PDF generation are roadmap work with their own approval.
 
