@@ -98,7 +98,7 @@ async function canvasFrame(page: Page) {
     .evaluate((element: HTMLCanvasElement) => element.toDataURL());
 }
 
-test("playback, pause, theme parity and live reduced motion", async ({
+test("the meter keeps running across a theme change and stops under live reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({
@@ -106,61 +106,38 @@ test("playback, pause, theme parity and live reduced motion", async ({
     reducedMotion: "no-preference",
   });
   await page.goto("/?fill=0");
-  const playback = page.getByRole("button", {
-    name: /^(Pause|Play) animation$/,
-  });
-  const title = page.getByRole("heading", { level: 1 });
   const canvas = page.locator(".dots-box > canvas");
-
-  await expect(playback).toHaveAccessibleName("Pause animation");
-  expect(await playback.getAttribute("aria-pressed")).toBeNull();
+  await expect(canvas).toHaveCount(1);
   const first = await canvasFrame(page);
   await expect.poll(() => canvasFrame(page)).not.toBe(first);
-
   await expect(canvas).toHaveCSS("opacity", "1");
-  await playback.click();
-  await expect(playback).toHaveAccessibleName("Play animation");
-  const pausedFrame = await canvasFrame(page);
-  await page.waitForTimeout(180);
-  expect(await canvasFrame(page)).toBe(pausedFrame);
 
   await page.getByRole("button", { name: "Switch to dark" }).click();
-  expect(await canvasFrame(page)).toBe(pausedFrame);
-  await expect(playback).toHaveAccessibleName("Play animation");
-  await playback.focus();
+  const themed = await canvasFrame(page);
+  await expect.poll(() => canvasFrame(page)).not.toBe(themed);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(canvas).toHaveCount(0);
-  await expect(playback).toBeHidden();
-  await expect(title).toBeFocused();
   await expect(
     page.locator('.dots-box [data-theme-img="shared"]'),
   ).toBeVisible();
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(playback).toHaveAccessibleName("Play animation");
+  await expect(canvas).toHaveCount(1);
   const restoredFrame = await canvasFrame(page);
-  await playback.click();
-  await expect(playback).toHaveAccessibleName("Pause animation");
   await expect.poll(() => canvasFrame(page)).not.toBe(restoredFrame);
 });
 
-test("reduced motion on first load leaves the still and reserves the control row", async ({
+test("reduced motion on first load leaves the still without a playback control", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const controls = page.locator(".hero__controls");
   await expect(page.locator(".dots-box > canvas")).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "Pause animation" }),
-  ).toBeHidden();
-  await expect(controls).toHaveCSS("height", "44px");
+  await expect(page.locator(".hero-wrap button")).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(
-    page.getByRole("button", { name: "Pause animation" }),
-  ).toBeVisible();
-  await expect(controls).toHaveCSS("height", "44px");
+  await expect(page.locator(".dots-box > canvas")).toHaveCount(1);
+  await expect(page.locator(".hero-wrap button")).toHaveCount(0);
 });
 
 for (const { saveData, effectiveType } of [
@@ -191,9 +168,7 @@ for (const { saveData, effectiveType } of [
       Object.assign(connection, { saveData: false, effectiveType: "4g" });
       connection.dispatchEvent(new Event("change"));
     });
-    await expect(
-      page.getByRole("button", { name: "Pause animation" }),
-    ).toBeVisible();
+    await expect(page.locator(".dots-box > canvas")).toHaveCount(1);
   });
 }
 
@@ -201,9 +176,7 @@ test("offscreen and hidden-document playback suspend and resume", async ({
   page,
 }) => {
   await page.goto("/?fill=0");
-  await expect(
-    page.getByRole("button", { name: "Pause animation" }),
-  ).toBeVisible();
+  await expect(page.locator(".dots-box > canvas")).toHaveCount(1);
   const dots = page.locator(".dots-box");
   await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
   await expect(dots).not.toBeInViewport();

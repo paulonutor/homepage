@@ -31,14 +31,19 @@ bottom edges on whole cells, and moves below the band under 36rem.
 | ------------ | -------------------------------------- | -------------------------------------- |
 | Fill         | 360 ms, full band                      | 480 ms, full band                      |
 | Row slip     | 4 px row, 4 px offset, up to 55% blend | 4 px row, 4 px offset, up to 48% blend |
-| Liquid press | 25 px contact radius                   | 31 px contact radius                   |
+| Liquid press | 25 px mouse, 50 px touch radius        | 31 px mouse, 62 px touch radius        |
 
 Every hero page starts with a muted unlit grid. One random fill covers
 the full band, then reveals the still. The slip lasts 140 ms every
 8–20 seconds of visible playback and shifts one random row by one cell.
-The press squeezes the film under the contact, leaves a wake and
-rebounds. Only affected cells receive the Canvas overlay, and release
-recovers the still exactly.
+Slips stop after three per page view. The press squeezes the film under
+the contact, leaves a wake and rebounds. Only affected cells receive the
+Canvas overlay, and release recovers the still exactly.
+
+A fingertip covers about 10 mm, which is roughly a 30 px radius on
+current phones. Touch therefore uses twice the mouse radius, so the
+trough and rim show around and beyond the finger. The mouse radius is
+unchanged.
 
 Home's procedural meter starts after the fill and keeps running under
 the slip and press. Each meter frame publishes its cell colors, so the
@@ -59,10 +64,34 @@ without cross-document view transitions navigate normally.
 
 The still remains the state without JavaScript, with reduced motion,
 forced colors, Save-Data or 2G. The initial unlit state times out after
-1.2 seconds if enhancement fails to start. Offscreen heroes, hidden
-tabs and the Pause control suspend all effects. The control is a native
-44 px button on every hero, between the hero and the page content in
-the tab order.
+1.2 seconds if enhancement fails to start. Offscreen heroes and hidden
+tabs suspend all effects. The owner removed the Pause/Play control on
+2026-12-03, so no hero has a button.
+
+The art is not text, and selection would collide with the press. On
+desktop and touch screens the art, band and canvases use
+`user-select: none`, `-webkit-touch-callout: none` and a transparent tap
+highlight. The canvases are not draggable. The art cancels `selectstart`,
+`dragstart` and `contextmenu`, so a right click or long press shows no
+menu there. The title sits outside the art box. It keeps
+`user-select: text`, can be selected and copied, and never starts the
+press.
+
+### WCAG 2.2.2 (Pause, Stop, Hide)
+
+The fill is one-shot and ends within 0.5 seconds. A press runs only while
+the reader touches the art. It settles about 2.3 seconds after a mouse
+release and 2.8 seconds after a touch release. Each slip lasts 140 ms, and slips stop after three per page
+view, so they end within about a minute of visible time. That still
+spans more than five seconds. A strict reading of 2.2.2 would need all
+slips within the first five seconds, which would change the look.
+
+Home's procedural meter is the open risk. It moves continuously while
+the hero is visible. Without the control, the only ways to stop it are a
+reduced-motion, Save-Data or 2G preference, or scrolling it off screen.
+The smallest compliant options are to let the meter settle on the still
+after five seconds, or to restore a pause control on Home only. Both
+need an owner decision.
 
 ## Review controls
 
@@ -79,8 +108,9 @@ injects. Builds contain no review panel.
 ## Verification (2026-12-03)
 
 `tests/hero-effects-ship.spec.ts` covers the shared height on all
-seven hero routes, the default build, Home's live meter, slip timing,
-the playback control and axe on every enhanced hero.
+seven hero routes, the default build, Home's live meter, slip timing
+and the three-slip limit, the absent playback control, art and title
+selection, and axe on every enhanced hero.
 
 Chromium touch tests use the iPhone 13 and Pixel 7 profiles and send
 touches through DevTools input, which applies `touch-action`. On Home
@@ -90,8 +120,12 @@ and About they check that:
   press.
 - A still finger starts the press 150 ms or more after contact.
 - A horizontal drag starts it in under 150 ms without scrolling.
-- The trough follows the finger, with the rim less than 75 px ahead.
+- The trough follows the finger, with the rim less than 150 px ahead.
 - Release restores the still pixel for pixel.
+- A held touch paints more than three times the area of a held mouse
+  press and reaches more than 60 px from the contact.
+- A 900 ms long press on the art selects nothing, and any context menu
+  event is cancelled.
 
 The fill and a row slip also run on both profiles.
 
@@ -99,7 +133,46 @@ Headless WebKit with the iPhone 13 profile runs the fill, a slip and
 the press, and recovers the still pixel for pixel. Playwright cannot
 drag a real touch in WebKit, so that test drives the runtime with touch
 pointer events. It does not verify Safari's scroll gesture handling.
-Physical iOS and Android devices remain unverified.
+WebKit also confirms `-webkit-user-select: none` and the transparent tap
+highlight on the art, and selection in the title. Desktop WebKit does not
+support `-webkit-touch-callout`, so the iOS long-press callout and
+loupe are unverified. Physical iOS and Android devices remain
+unverified.
+
+## Touch press measurements (2026-12-03)
+
+Playwright 1.65.1 drove headless Chromium on a Mac14,3 with the iPhone 13
+and Pixel 7 profiles and DevTools touch input. Each held press was read
+750 ms after touch start on About's wall. Callback p95 covers three
+hold, drag and release runs at 4× CPU throttle. Visible change counts CSS
+pixels whose color moved by 12 or more levels. A 10 mm fingertip is
+about a 30 px radius on both phones.
+
+| About, held press    | Painted area | Reach  | Visible outside finger | Callback p95 | Recovery |
+| -------------------- | ------------ | ------ | ---------------------- | ------------ | -------- |
+| iPhone 13, 25 px     | 3,168 px²    | 45 px  | 98 px²                 | 0.1 ms       | 2.3 s    |
+| iPhone 13, 50 px     | 12,032 px²   | 73 px  | 1,049 px²              | 0.2–0.3 ms   | 2.8 s    |
+| Pixel 7, 25 px       | 3,280 px²    | 45 px  | 121 px²                | 0.1–0.2 ms   | 2.3 s    |
+| Pixel 7, 50 px       | 12,416 px²   | 72 px  | 1,692 px²              | 0.2 ms       | 2.8 s    |
+| 1920 px touch, 31 px | 5,024 px²    | 53 px  | –                      | 0.2 ms       | 2.3 s    |
+| 1920 px touch, 62 px | 21,024 px²   | 119 px | –                      | 0.5–0.7 ms   | 2.8 s    |
+
+The mouse at 1920 px is unchanged at 31 px, with a 0.3 ms p95. All
+callback times stay below the earlier 0.8–1.1 ms press figures. On Home
+the measured callbacks include the live meter, about 3 ms p95 with either
+radius. A 2.5× touch radius reached about 100 px and nearly filled the
+108 px band at 375 px, so the branch uses 2×. The press keeps its
+position under the finger with no offset. The ignored gallery is
+`lab-assets/hero-touch-polish/compare.html` in the main checkout.
+
+Removing the control row moves the content below the hero 52 px up on
+wide screens.
+
+The meter's frame loop read the reduced-motion query on every frame.
+Chromium then dropped the query's change event, so a running meter
+ignored reduced motion switched on while it played. The old tests paused
+the meter first and missed this. A frame that cannot paint now settles
+the playback state itself.
 
 ## Production measurements
 

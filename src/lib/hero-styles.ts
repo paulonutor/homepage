@@ -41,7 +41,7 @@ export function heroStyles(hero: CollectionEntry<"heroes">, mode: FixedMode) {
 @container ${mode} (min-width:${3 * cell}px){
 ${wrapper} .hero__body{--cell:var(--fixed-cell)}
 ${wrapper} .dot-picture--hero{--tile-width:var(--fixed-cell);--tile-height:var(--fixed-cell)}
-${wrapper} :is(.dots-box,.hero__controls){inline-size:round(down,100cqw,calc(3 * var(--fixed-cell)))}
+${wrapper} .dots-box{inline-size:round(down,100cqw,calc(3 * var(--fixed-cell)))}
 }
 ${rules.join("\n")}
 }`;

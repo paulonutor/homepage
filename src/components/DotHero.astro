@@ -81,13 +81,6 @@ const portraitAssets = (crop: "mobile" | "wide", grid: string) => {
     </div>
     <Heading class="hero__title">{title}</Heading>
   </div>
-  {(animated || motion) && (
-    <div class="hero__controls">
-      <button type="button" class="btn" data-hero-playback hidden>
-        Pause animation
-      </button>
-    </div>
-  )}
 </header>
 
 <script is:inline set:html={fitTitle} />

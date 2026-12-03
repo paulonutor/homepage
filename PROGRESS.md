@@ -1,5 +1,15 @@
 # Progress
 
+- **Hero touch polish (2026-12-03).** The `hero-touch-polish` branch from
+  `main` removes the Pause/Play control from every hero. It doubles the
+  touch press radius to 50 px below 576 px and 62 px above, and keeps the
+  mouse radius. The hero art can no longer be selected, dragged or opened
+  in a context menu, and the title stays selectable. Row slips stop after
+  three per page view. Home's continuously moving meter is an open WCAG
+  2.2.2 point for the owner. See the
+  [hero effects notes](docs/portrait-motion-review.md). Physical iOS and
+  Android checks and integration into `main` are pending.
+
 - **Hero effects ship (2026-12-03).** The `hero-effects-ship` branch turns
   on the random fill, row slip, liquid press and hero-to-hero transition in
   the default build. It applies them to every page hero: Home, About,

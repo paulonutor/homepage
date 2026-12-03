@@ -162,10 +162,6 @@ test("one keyboard stop per card, then project links in order", async ({
     page.getByRole("link", { name: "Skip to content" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("button", { name: "Pause animation" }),
-  ).toBeFocused();
   for (const name of titles) {
     await page.keyboard.press("Tab");
     const card = page.getByRole("link", { name, exact: true });
@@ -192,10 +188,6 @@ test("one keyboard stop per card, then project links in order", async ({
     page.getByRole("link", { name: "Skip to content" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("button", { name: "Pause animation" }),
-  ).toBeFocused();
   for (const name of linkNames) {
     await page.keyboard.press("Tab");
     const link = page.getByRole("link", { name, exact: true });

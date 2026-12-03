@@ -58,6 +58,7 @@ export async function loadExtendGrid(
   canvas.height = rows;
   canvas.className = "extend-frame";
   canvas.setAttribute("aria-hidden", "true");
+  canvas.draggable = false;
   canvas.style.setProperty("--frame-width", `${columns * cell}px`);
   canvas.style.setProperty("--frame-left", `${left.left - boxRect.left}px`);
 

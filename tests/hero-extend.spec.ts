@@ -226,7 +226,7 @@ test.describe("without JavaScript", () => {
             "4px 4px",
           );
           await expect(page.locator(".dots-box canvas")).toHaveCount(0);
-          await expect(page.locator("[data-hero-playback]")).toBeHidden();
+          await expect(page.locator(".hero-wrap button")).toHaveCount(0);
         }
       }
     });

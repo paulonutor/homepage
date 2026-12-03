@@ -38,17 +38,7 @@ function enhanceMeter(hero: HTMLElement) {
   const box = hero.querySelector<HTMLElement>(".dots-box");
   const picture = box?.querySelector<HTMLElement>(".dot-picture");
   const still = picture?.querySelector(".dot-picture__still");
-  const title = hero.querySelector<HTMLElement>(".hero__title");
-  const button = hero.querySelector<HTMLButtonElement>("[data-hero-playback]");
-  if (
-    !box ||
-    !picture ||
-    !still ||
-    !title ||
-    !button ||
-    !("IntersectionObserver" in window)
-  )
-    return;
+  if (!box || !picture || !still || !("IntersectionObserver" in window)) return;
 
   const source = document.createElement("canvas");
   source.width = sourceWidth;
@@ -58,6 +48,7 @@ function enhanceMeter(hero: HTMLElement) {
 
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
+  canvas.draggable = false;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const connection = (
     navigator as Navigator & { connection?: NetworkInformation }
@@ -84,8 +75,6 @@ function enhanceMeter(hero: HTMLElement) {
   let resize: ResizeObserver | undefined;
   let request = 0;
   let onScreen = false;
-  // The Extend runtime may have paused the shared control during the fill.
-  let paused = button.classList.contains("btn--chip");
   let lastFrame: number | undefined;
   let elapsed = 0;
   let width = 0;
@@ -106,15 +95,9 @@ function enhanceMeter(hero: HTMLElement) {
     stop();
     if (!canvas.isConnected) return;
 
-    const moveFocus = document.activeElement === button;
     canvas.remove();
     box?.dispatchEvent(new CustomEvent("meterframe", { detail: null }));
     picture?.style.removeProperty("opacity");
-    if (button) button.hidden = true;
-    if (moveFocus && title) {
-      title.tabIndex = -1;
-      title.focus({ preventScroll: true });
-    }
   }
 
   function disableEnhancement() {
@@ -126,7 +109,7 @@ function enhanceMeter(hero: HTMLElement) {
 
   function paint() {
     try {
-      if (!context || !box || !picture || !button) return;
+      if (!context || !box || !picture) return;
       paintMeter(context, elapsed / 1000, palette);
       const cells = renderDots(source, width, columns);
       if (!cells) return;
@@ -137,10 +120,7 @@ function enhanceMeter(hero: HTMLElement) {
       const opacity = Math.min(1, elapsed / fadeDuration);
       canvas.style.opacity = String(opacity);
       picture.style.opacity = opacity === 1 ? "0" : "1";
-      if (!canvas.isConnected) {
-        box.append(canvas);
-        button.hidden = false;
-      }
+      if (!canvas.isConnected) box.append(canvas);
     } catch {
       disableEnhancement();
     }
@@ -148,7 +128,10 @@ function enhanceMeter(hero: HTMLElement) {
 
   function frame(now: number) {
     request = 0;
-    if (paused || signal.aborted || !canPaint()) return;
+    if (signal.aborted) return;
+    // Reading the media query each frame can swallow its change event, so a
+    // frame that cannot paint settles the playback state itself.
+    if (!canPaint()) return syncPlayback();
 
     const delta = lastFrame === undefined ? frameInterval : now - lastFrame;
     if (delta >= frameInterval) {
@@ -165,9 +148,6 @@ function enhanceMeter(hero: HTMLElement) {
       restoreStill();
     } else if (!canPaint()) {
       stop();
-    } else if (paused) {
-      stop();
-      paint();
     } else if (!request) {
       request = requestAnimationFrame(frame);
     }
@@ -202,16 +182,6 @@ function enhanceMeter(hero: HTMLElement) {
 
     canvas.addEventListener("contextlost", disableEnhancement, { signal });
     source.addEventListener("contextlost", disableEnhancement, { signal });
-    button.addEventListener(
-      "click",
-      () => {
-        paused = !paused;
-        button.textContent = paused ? "Play animation" : "Pause animation";
-        button.classList.toggle("btn--chip", paused);
-        syncPlayback();
-      },
-      { signal },
-    );
     document.addEventListener("visibilitychange", syncPlayback, { signal });
     motion.addEventListener("change", syncPlayback, { signal });
     connection?.addEventListener("change", syncPlayback, { signal });

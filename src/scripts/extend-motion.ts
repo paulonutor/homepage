@@ -14,27 +14,25 @@ function enhance(hero: HTMLElement) {
   const art = box?.querySelector<HTMLElement>(".dot-picture__still");
   const left = band?.querySelector<HTMLElement>(".hero__wing--left");
   const right = band?.querySelector<HTMLElement>(".hero__wing--right");
-  const button = hero.querySelector<HTMLButtonElement>("[data-hero-playback]");
-  const title = hero.querySelector<HTMLElement>(".hero__title");
   const review = hero.dataset.extendMotion === "review";
   const portrait = hero.dataset.cell === "portrait";
   // Review builds can isolate one effect for comparison.
   const pressEnabled = !review || options.get("press") !== "off";
   const slipEnabled = !review || options.get("slip") !== "off";
 
-  if (!box || !band || !art || !left || !right || !button || !title) return;
+  if (!box || !band || !art || !left || !right) return;
   if (!("IntersectionObserver" in window) || !("ResizeObserver" in window))
     return;
   const random = dotRandom(20261203);
   const artOnly = review && options.get("slip") === "art";
   let fill = root.dataset.extendFill === "pending";
   let fillStart: number | undefined;
-  let paused = false;
   let onScreen = inViewport(box);
   let grid: Awaited<ReturnType<typeof loadExtendGrid>> | undefined;
   let canvasLoading = false;
   let pressure: ReturnType<typeof createPortraitPressure> | undefined;
   let slip: { row: number; start: number; shift: number } | undefined;
+  let slips = 0;
   let frame = 0;
   let wake = 0;
   let sleepingSince: number | undefined;
@@ -47,11 +45,23 @@ function enhance(hero: HTMLElement) {
   let liveArt: Uint8ClampedArray | null = null;
   let appliedArt: Uint8ClampedArray | null = null;
   let contact:
-    | { id: number; x: number; y: number; hold: number; waiting: boolean }
+    | {
+        id: number;
+        x: number;
+        y: number;
+        hold: number;
+        waiting: boolean;
+        touch: boolean;
+      }
     | undefined;
   const wide = matchMedia("(min-width: 36rem)");
   const fillDuration = wide.matches ? 480 : 360;
   const slipDuration = 140;
+  // Without a pause control, slips stop after a few per page view.
+  const slipLimit = 3;
+  // A fingertip covers about 30 px, so touch doubles the mouse radius.
+  const pressRadius = (touch: boolean) =>
+    (wide.matches ? 31 : 25) * (touch ? 2 : 1);
 
   function removeFrame() {
     grid?.canvas.remove();
@@ -118,8 +128,7 @@ function enhance(hero: HTMLElement) {
 
   function tick(now: number) {
     frame = 0;
-    if (!grid || paused || !onScreen || document.hidden || blocked())
-      return sync();
+    if (!grid || !onScreen || document.hidden || blocked()) return sync();
     try {
       if (previous !== undefined) activeTime += now - previous;
       previous = now;
@@ -142,7 +151,7 @@ function enhance(hero: HTMLElement) {
       }
 
       if (slip && activeTime >= slip.start + slipDuration)
-        slip = nextSlip(slip.row);
+        slip = ++slips < slipLimit ? nextSlip(slip.row) : undefined;
       const slipping = slip && activeTime >= slip.start ? slip : undefined;
       const pressing = pressure?.advance(activeTime / 1000)
         ? pressure
@@ -205,15 +214,9 @@ function enhance(hero: HTMLElement) {
       grid = prepared;
       appliedArt = null;
       grid.canvas.addEventListener("contextlost", fail, { once: true });
-      if (pressEnabled) {
-        pressure = createPortraitPressure(
-          grid.columns,
-          grid.rows,
-          grid.cell,
-          wide.matches ? 31 : 25,
-        );
-      }
-      if (slipEnabled) slip = nextSlip();
+      if (pressEnabled)
+        pressure = createPortraitPressure(grid.columns, grid.rows, grid.cell);
+      if (slipEnabled && slips < slipLimit) slip = nextSlip();
     } catch {
       if (version === generation) fail();
     } finally {
@@ -228,12 +231,7 @@ function enhance(hero: HTMLElement) {
     const unavailable = failed || blocked();
     if (unavailable) restore();
     const available = !unavailable && (fill || pressEnabled || slipEnabled);
-    if (!available && document.activeElement === button) {
-      title!.tabIndex = -1;
-      title!.focus({ preventScroll: true });
-    }
-    button!.hidden = !available;
-    const running = available && onScreen && !document.hidden && !paused;
+    const running = available && onScreen && !document.hidden;
     if (!running) {
       stopClock();
       clearContact();
@@ -260,7 +258,7 @@ function enhance(hero: HTMLElement) {
     clearTimeout(contact.hold);
     contact.waiting = false;
     stopClock();
-    pressure.press(point(x, y), activeTime / 1000);
+    pressure.press(point(x, y), activeTime / 1000, pressRadius(contact.touch));
     sync();
   }
 
@@ -275,17 +273,15 @@ function enhance(hero: HTMLElement) {
           contact
         )
           return;
-        const { pointerId: id, clientX: x, clientY: y, pointerType } = event;
-        contact = { id, x, y, hold: 0, waiting: pointerType === "touch" };
+        const { pointerId: id, clientX: x, clientY: y } = event;
+        const touch = event.pointerType === "touch";
+        contact = { id, x, y, hold: 0, waiting: touch, touch };
         if (contact.waiting)
           contact.hold = window.setTimeout(() => activate(x, y), 150);
         else activate(x, y);
       },
       { passive: true },
     );
-    band.addEventListener("contextmenu", (event) => {
-      if (band.hasAttribute("data-press")) event.preventDefault();
-    });
     window.addEventListener(
       "pointermove",
       (event) => {
@@ -318,16 +314,15 @@ function enhance(hero: HTMLElement) {
     sync();
   }
 
+  // The art is not text: keep selection, drag ghosts and the long-press
+  // menu out of the press. The title sits outside the box and stays selectable.
+  for (const type of ["selectstart", "dragstart", "contextmenu"])
+    box.addEventListener(type, (event) => event.preventDefault());
+
   box.addEventListener("meterframe", (event) => {
     liveArt = (event as CustomEvent<Uint8ClampedArray | null>).detail;
   });
   if (fill || pressEnabled || slipEnabled) {
-    button.addEventListener("click", () => {
-      paused = !paused;
-      button.textContent = paused ? "Play animation" : "Pause animation";
-      button.classList.toggle("btn--chip", paused);
-      sync();
-    });
     new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
       sync();

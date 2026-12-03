@@ -303,3 +303,21 @@ together. Draft titles have no detail links until their routes exist.
 - **Approved:** the native hero-to-hero view transition stays, with no added
   navigation delay.
 - **Approved:** all page heroes share the same size, style and effects.
+
+## Hero touch polish (2026-12-03)
+
+- **Approved:** no hero has a Pause/Play control. This supersedes the
+  playback button decisions of Phase 5 and Phase 6 (M1–M5). Reduced
+  motion, Save-Data, 2G, forced colors, offscreen heroes and hidden tabs
+  still show or keep the still.
+- **Approved:** the press covers a larger area on touch than with a mouse,
+  so the deformation shows around and beyond the fingertip.
+- **Approved:** the hero art cannot be selected, dragged or long-pressed
+  for a menu on desktop or touch screens. The hero title stays selectable
+  and copyable.
+- **Open:** WCAG 2.2.2 (Pause, Stop, Hide). Without the control, Home's
+  procedural meter moves for as long as the hero is visible, with no way to
+  stop it other than a reduced-motion or data-saving preference. The
+  implementation stops row slips after three per page view, pending owner
+  review. See the
+  [hero effects notes](docs/portrait-motion-review.md#wcag-222-pause-stop-hide).

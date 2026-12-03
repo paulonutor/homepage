@@ -33,7 +33,13 @@ function phone(name: "iPhone 13" | "Pixel 7") {
 // Records press activation and fill states as the page reports them.
 async function observeEffects(context: BrowserContext | Page) {
   await context.addInitScript(() => {
-    const log = { fill: [] as string[], press: [] as number[], down: 0 };
+    const log = {
+      fill: [] as string[],
+      press: [] as number[],
+      down: 0,
+      frames: 0,
+      menus: [] as boolean[],
+    };
     Object.assign(window, { effectLog: log });
     // The init script runs before the root element exists.
     new MutationObserver(() => {
@@ -54,11 +60,28 @@ async function observeEffects(context: BrowserContext | Page) {
       new MutationObserver(() => {
         if (box.dataset.frame === "press") log.press.push(performance.now());
       }).observe(box, { attributeFilter: ["data-frame"] });
+      // Each effect run attaches the overlay frame once.
+      new MutationObserver((records) => {
+        for (const record of records)
+          for (const node of record.addedNodes)
+            if ((node as Element).classList?.contains("extend-frame"))
+              log.frames++;
+      }).observe(box, { childList: true });
+      // Records whether the page let a context menu through.
+      addEventListener("contextmenu", (event) =>
+        log.menus.push(event.defaultPrevented),
+      );
     });
   });
 }
 
-type EffectLog = { fill: string[]; press: number[]; down: number };
+type EffectLog = {
+  fill: string[];
+  press: number[];
+  down: number;
+  frames: number;
+  menus: boolean[];
+};
 const effectLog = (page: Page) =>
   page.evaluate(
     () => (window as unknown as { effectLog: EffectLog }).effectLog,
@@ -87,6 +110,31 @@ function pressCenter(page: Page, edge = false) {
       const cell = edge ? right + 1 : sum / count + 0.5;
       return rect.left + (cell * rect.width) / width;
     }, edge);
+}
+
+// The painted area and the farthest painted cell from a contact point.
+function pressFootprint(page: Page, x: number, y: number) {
+  return page.locator('.dots-box[data-frame="press"] .extend-frame').evaluate(
+    (canvas: HTMLCanvasElement, { x, y }) => {
+      const { width, height } = canvas;
+      const { data } = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, width, height);
+      const rect = canvas.getBoundingClientRect();
+      const cell = rect.width / width;
+      let cells = 0;
+      let reach = 0;
+      for (let index = 0; index < width * height; index++) {
+        if (!data[index * 4 + 3]) continue;
+        cells++;
+        const cx = rect.left + ((index % width) + 0.5) * cell;
+        const cy = rect.top + (Math.floor(index / width) + 0.5) * cell;
+        reach = Math.max(reach, Math.hypot(cx - x, cy - y));
+      }
+      return { area: cells * cell * cell, reach };
+    },
+    { x, y },
+  );
 }
 
 // Wing pixels stay comparable while Home's meter animates.
@@ -166,9 +214,7 @@ test("the default build ships the effects without review flags or dev routes", a
     await expect(page.locator(".hero__band[data-press]")).toBeAttached();
     expect((await effectLog(page)).fill).toEqual(["pending", "running"]);
     await expect(page.locator(".dots-box > canvas")).toBeAttached();
-    await expect(
-      page.getByRole("button", { name: "Pause animation" }),
-    ).toBeVisible();
+    await expect(page.locator(".hero-wrap button")).toHaveCount(0);
   });
 });
 
@@ -223,9 +269,6 @@ for (const path of ["/", "/writing/"]) {
     await page.clock.install({ time: start });
     await page.clock.pauseAt(new Date(+start + 1000));
     await page.goto(`${path}?fill=0&press=off`);
-    await expect(
-      page.getByRole("button", { name: "Pause animation" }),
-    ).toBeVisible();
     const frame = page.locator('.dots-box[data-frame="slip"] .extend-frame');
     for (let elapsed = 0; elapsed < 21000 && !(await frame.count());) {
       await page.clock.runFor(100);
@@ -248,27 +291,33 @@ for (const path of ["/", "/writing/"]) {
   });
 }
 
-test("the playback control is a 24 px or larger keyboard control on every page hero", async ({
-  page,
-}) => {
+// The owner removed the Pause/Play control on 2026-12-03.
+test("no page hero has a Pause or Play control", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   for (const path of heroRoutes) {
-    await page.goto(`${path}?fill=0`);
-    const pause = page.getByRole("button", { name: "Pause animation" });
-    await expect(pause).toBeVisible();
-    const box = (await pause.boundingBox())!;
-    expect(box.width).toBeGreaterThanOrEqual(24);
-    expect(box.height).toBeGreaterThanOrEqual(24);
-    await pause.focus();
-    await page.keyboard.press("Enter");
-    await expect(
-      page.getByRole("button", { name: "Play animation" }),
-    ).toBeFocused();
-    await expect(page.locator(".hero__band[data-press]")).toHaveCount(0);
-    await page.keyboard.press("Space");
-    await expect(pause).toBeFocused();
+    await page.goto(path);
     await expect(page.locator(".hero__band[data-press]")).toBeAttached();
+    await expect(page.locator(".hero-wrap button")).toHaveCount(0);
+    await expect(page.locator(".hero__controls")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /^(Pause|Play) animation$/ }),
+    ).toHaveCount(0);
   }
+});
+
+test("slips stop after three per page view", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await observeEffects(page);
+  const start = new Date("2026-01-01");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(+start + 1000));
+  await page.goto("/writing/?fill=0&press=off");
+  await expect(page.locator(".hero__band")).toBeAttached();
+  // Three slips take at most 3 × 20 s; then a further minute stays still.
+  for (let elapsed = 0; elapsed < 120000; elapsed += 250)
+    await page.clock.runFor(250);
+  expect((await effectLog(page)).frames).toBe(3);
+  await expect(page.locator(".extend-frame")).toHaveCount(0);
 });
 
 for (const width of [375, 1440]) {
@@ -341,10 +390,10 @@ for (const device of ["iPhone 13", "Pixel 7"] as const) {
             .poll(() => pressCenter(page))
             .toBeGreaterThan(previous + 20);
           previous = await pressCenter(page);
-          // The rim leads the finger by less than three contact radii.
+          // The rim leads the finger by less than three 50 px touch radii.
           const lead = (await pressCenter(page, true)) - x;
           expect(lead).toBeGreaterThan(0);
-          expect(lead).toBeLessThan(75);
+          expect(lead).toBeLessThan(150);
         }
         await touch("touchEnd");
         await expect(frame).toHaveCount(0);
@@ -379,6 +428,75 @@ for (const device of ["iPhone 13", "Pixel 7"] as const) {
       }
     });
   }
+
+  test(`${device}: the touch press reaches well past a fingertip`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext(phone(device));
+    try {
+      const page = await context.newPage();
+      await page.goto("/about/?fill=0&slip=off");
+      await expect(page.locator(".hero__band[data-press]")).toBeAttached();
+      const art = (await page.locator(".dots-box").boundingBox())!;
+      const x = art.x + art.width * 0.15;
+      const y = art.y + art.height / 2;
+      const frame = page.locator('.dots-box[data-frame="press"]');
+
+      // The mouse keeps the 25 px radius that touch used before.
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await expect(frame).toBeAttached();
+      await page.waitForTimeout(700);
+      const mouse = await pressFootprint(page, x, y);
+      await page.mouse.up();
+      await expect(frame).toHaveCount(0);
+
+      const touch = touchscreen(context, page);
+      await touch("touchStart", x, y);
+      await expect(frame).toBeAttached();
+      await page.waitForTimeout(700);
+      const finger = await pressFootprint(page, x, y);
+      await touch("touchEnd");
+      await expect(frame).toHaveCount(0);
+
+      // A 10 mm fingertip covers about a 30 px radius on these phones.
+      expect(finger.area).toBeGreaterThan(3 * mouse.area);
+      expect(finger.reach).toBeGreaterThan(1.5 * mouse.reach);
+      expect(finger.reach).toBeGreaterThan(2 * 30);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`${device}: a long press on the art selects nothing and shows no menu`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext(phone(device));
+    try {
+      const page = await context.newPage();
+      await observeEffects(page);
+      await page.goto("/about/?fill=0&slip=off");
+      await expect(page.locator(".hero__band[data-press]")).toBeAttached();
+      for (const selector of [".dots-box", ".hero__band"])
+        await expect(page.locator(selector)).toHaveCSS(
+          "-webkit-tap-highlight-color",
+          "rgba(0, 0, 0, 0)",
+        );
+      const art = (await page.locator(".dots-box").boundingBox())!;
+      const touch = touchscreen(context, page);
+      await touch("touchStart", art.x + 100, art.y + art.height / 2);
+      await page.waitForTimeout(900);
+      await touch("touchEnd");
+      await expect(page.locator('.dots-box[data-frame="press"]')).toHaveCount(
+        0,
+      );
+      expect(await page.evaluate(() => getSelection()!.toString())).toBe("");
+      const { menus } = await effectLog(page);
+      expect(menus.every(Boolean)).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
 
   test(`${device} runs the fill and a row slip on About`, async ({
     browser,
@@ -489,6 +607,192 @@ test("WebKit on an iPhone profile fills, slips, presses and recovers", async ({
     await page.clock.runFor(200);
     await expect(slip).toHaveCount(0);
     await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+// Dispatches cancelable selection, drag and menu events at each element and
+// reports which ones the page cancelled.
+function cancelled(page: Page, selectors: string[]) {
+  return page.evaluate((selectors) => {
+    return selectors.map((selector) => {
+      const target = document.querySelector(selector)!;
+      return ["selectstart", "dragstart", "contextmenu"].map(
+        (type) =>
+          !target.dispatchEvent(
+            new Event(type, { bubbles: true, cancelable: true }),
+          ),
+      );
+    });
+  }, selectors);
+}
+
+const selection = (page: Page) =>
+  page.evaluate(() => {
+    const current = getSelection()!;
+    const title = document.querySelector(".hero__title")!;
+    const box = document.querySelector(".dots-box")!;
+    return {
+      text: current.toString().trim(),
+      inTitle:
+        current.rangeCount > 0 &&
+        title.contains(current.getRangeAt(0).commonAncestorContainer),
+      touchesArt:
+        current.rangeCount > 0 && current.getRangeAt(0).intersectsNode(box),
+    };
+  });
+
+for (const path of ["/", "/about/"]) {
+  test(`${path} art cannot be selected or dragged while the title can`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await observeEffects(page);
+    await page.goto(`${path}?fill=0&slip=off`);
+    await expect(page.locator(".hero__band[data-press]")).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    for (const selector of [
+      ".dots-box",
+      ".hero__band",
+      ".dots-box .dot-picture",
+    ])
+      await expect(page.locator(selector)).toHaveCSS("user-select", "none");
+    const title = page.locator(".hero__title");
+    await expect(title).toHaveCSS("user-select", "text");
+    const titleText = (await title.textContent())!.trim();
+
+    // Selection, drag and menu events are cancelled in the art only.
+    expect(
+      await cancelled(page, [
+        ".hero__band",
+        ".hero__wing--left",
+        ".dot-picture__still",
+        ".dots-box",
+      ]),
+    ).toEqual(Array(4).fill([true, true, true]));
+    expect(await cancelled(page, [".hero__title"])).toEqual([
+      [false, false, false],
+    ]);
+
+    // The title selects by double and triple click and by script, and a
+    // press on it never starts the effect.
+    const heading = (await title.boundingBox())!;
+    await page.mouse.dblclick(heading.x + 24, heading.y + heading.height / 2);
+    const word = await selection(page);
+    expect(word.text.length).toBeGreaterThan(0);
+    expect(titleText).toContain(word.text);
+    expect(word.inTitle).toBe(true);
+    await page.mouse.click(heading.x + 24, heading.y + heading.height / 2, {
+      clickCount: 3,
+    });
+    expect((await selection(page)).text).toBe(titleText);
+    await title.evaluate((element) =>
+      getSelection()!.selectAllChildren(element),
+    );
+    expect((await selection(page)).text).toBe(titleText);
+    expect((await effectLog(page)).press).toEqual([]);
+
+    // Double click, triple click and a drag that starts in the art select
+    // nothing, even when the drag crosses the title.
+    await page.evaluate(() => getSelection()!.removeAllRanges());
+    const art = (await page.locator(".dots-box").boundingBox())!;
+    const spot = { x: art.x + art.width - 120, y: art.y + 40 };
+    await page.mouse.dblclick(spot.x, spot.y);
+    expect((await selection(page)).text).toBe("");
+    await page.mouse.click(spot.x, spot.y, { clickCount: 3 });
+    expect((await selection(page)).text).toBe("");
+    await page.mouse.move(spot.x, spot.y);
+    await page.mouse.down();
+    await page.mouse.move(heading.x + 24, heading.y + heading.height / 2, {
+      steps: 12,
+    });
+    await page.mouse.up();
+    // Overlay canvases and the meter cannot start a native drag.
+    const draggable = await page
+      .locator(".dots-box canvas")
+      .evaluateAll((canvases) =>
+        canvases.map((canvas) => (canvas as HTMLElement).draggable),
+      );
+    expect(draggable.length).toBeGreaterThan(0);
+    expect(draggable).not.toContain(true);
+    const dragged = await selection(page);
+    expect(dragged.text).toBe("");
+    expect(dragged.touchesArt).toBe(false);
+    expect((await effectLog(page)).press.length).toBeGreaterThan(0);
+    const menus = (await effectLog(page)).menus.length;
+    await page.mouse.click(spot.x, spot.y, { button: "right" });
+    expect((await effectLog(page)).menus.slice(menus)).toEqual([true]);
+  });
+}
+
+test("WebKit keeps the art unselectable and the title selectable", async ({
+  baseURL,
+}) => {
+  const browser = await webkit.launch();
+  try {
+    // Phone profile: styles and cancelled events. Desktop WebKit cannot
+    // report -webkit-touch-callout, so the iOS callout stays unverified.
+    const phoneContext = await browser.newContext({
+      ...devices["iPhone 13"],
+      baseURL,
+    });
+    const page = await phoneContext.newPage();
+    await page.goto("/about/?fill=0&slip=off");
+    await expect(page.locator(".hero__band[data-press]")).toBeAttached();
+    const styles = (selector: string) =>
+      page.locator(selector).evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [
+          style.getPropertyValue("-webkit-user-select"),
+          style.getPropertyValue("-webkit-tap-highlight-color"),
+        ];
+      });
+    for (const selector of [".dots-box", ".hero__band", ".dot-picture__still"])
+      expect(await styles(selector)).toEqual(["none", "rgba(0, 0, 0, 0)"]);
+    expect((await styles(".hero__title"))[0]).toBe("text");
+    expect(
+      await cancelled(page, [".hero__band", ".dot-picture__still"]),
+    ).toEqual(Array(2).fill([true, true, true]));
+    expect(await cancelled(page, [".hero__title"])).toEqual([
+      [false, false, false],
+    ]);
+    const art = (await page.locator(".dots-box").boundingBox())!;
+    await page.touchscreen.tap(art.x + 100, art.y + art.height / 2);
+    expect((await selection(page)).text).toBe("");
+    const titleText = (await page.locator(".hero__title").textContent())!;
+    await page
+      .locator(".hero__title")
+      .evaluate((element) => getSelection()!.selectAllChildren(element));
+    expect((await selection(page)).text).toBe(titleText.trim());
+    await phoneContext.close();
+
+    // Desktop WebKit: mouse gestures in the art select nothing.
+    const desktop = await browser.newPage({
+      baseURL,
+      viewport: { width: 1440, height: 900 },
+    });
+    await desktop.goto("/about/?fill=0&slip=off");
+    await expect(desktop.locator(".hero__band[data-press]")).toBeAttached();
+    const box = (await desktop.locator(".dots-box").boundingBox())!;
+    const heading = (await desktop.locator(".hero__title").boundingBox())!;
+    const spot = { x: box.x + box.width - 120, y: box.y + 40 };
+    await desktop.mouse.dblclick(spot.x, spot.y);
+    await desktop.mouse.click(spot.x, spot.y, { clickCount: 3 });
+    await desktop.mouse.move(spot.x, spot.y);
+    await desktop.mouse.down();
+    await desktop.mouse.move(heading.x + 24, heading.y + heading.height / 2, {
+      steps: 12,
+    });
+    await desktop.mouse.up();
+    expect((await selection(desktop)).text).toBe("");
+    await desktop.mouse.dblclick(
+      heading.x + 24,
+      heading.y + heading.height / 2,
+    );
+    const word = await selection(desktop);
+    expect(word.text.length).toBeGreaterThan(0);
+    expect(word.inTitle).toBe(true);
   } finally {
     await browser.close();
   }

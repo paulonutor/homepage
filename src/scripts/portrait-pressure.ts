@@ -10,10 +10,10 @@ export function createPortraitPressure(
   width: number,
   height: number,
   cellSize: number,
-  radiusPx: number,
 ) {
   const diffusion = 0.135 * (4 / cellSize) ** 2;
-  const radius = radiusPx / cellSize;
+  // Each contact sets its own radius, so touch can reach past the fingertip.
+  let radius = 1;
   const thickness = new Float32Array(width * height);
   const velocity = new Float32Array(thickness.length);
   const next = new Float32Array(thickness.length);
@@ -187,7 +187,8 @@ export function createPortraitPressure(
       return isActive();
     },
     clear,
-    press(point: Point, time: number) {
+    press(point: Point, time: number, radiusPx: number) {
+      radius = radiusPx / cellSize;
       if (!isActive()) {
         previousTime = time;
         lag = 0;

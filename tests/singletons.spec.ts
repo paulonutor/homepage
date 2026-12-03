@@ -329,7 +329,6 @@ test("public Work cards follow the authored order and skip duplicates and drafts
       ).toBeFocused();
       await page.keyboard.press("Enter");
       for (const link of [
-        page.getByRole("button", { name: "Pause animation" }),
         ...(await cards.all()),
         main.getByRole("link", { name: "Project enquiry form" }),
       ]) {

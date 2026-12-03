@@ -180,9 +180,6 @@ test("offscreen and Save-Data suspend effects, and live reduced motion restores 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".extend-frame")).toHaveCount(0);
   await expect(active).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "Pause animation" }),
-  ).toHaveCount(0);
   await page.mouse.up();
 });
 
@@ -213,16 +210,14 @@ test("native transition runs in both directions without naming the entire page",
 });
 
 for (const width of [375, 1920]) {
-  test(`the enabled review control passes axe at ${width}px in both themes`, async ({
+  test(`the enabled review hero passes axe at ${width}px in both themes`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
       await page.goto("/about/?fill=0");
-      await expect(
-        page.getByRole("button", { name: "Pause animation" }),
-      ).toBeVisible();
+      await expect(page.locator(".hero__band[data-press]")).toBeAttached();
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();

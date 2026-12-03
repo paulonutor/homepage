@@ -121,14 +121,6 @@
   background-image: var(--portrait-still);
 }
 
-.hero-wrap[data-extend] .hero__controls {
-  inline-size: var(--matrix-art-width);
-}
-
-.hero-wrap[data-extend] [data-hero-playback].btn--chip {
-  border-color: var(--ink);
-}
-
 @media (min-width: 36rem) {
   .hero-wrap[data-extend][data-cell="portrait"] {
     --portrait-still: var(--portrait-wide-still);
