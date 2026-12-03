@@ -199,6 +199,47 @@ test("one keyboard stop per card, then project links in order", async ({
   }
 });
 
+for (const [path, width] of [
+  ["/projects/level-meter/", 375],
+  [detail, 1440],
+] as const) {
+  test(`${path} keeps its measure and metadata rows when fonts swap at ${width}px`, async ({
+    page,
+  }) => {
+    let loadFonts!: () => void;
+    const fontsHeld = new Promise<void>((resolve) => {
+      loadFonts = resolve;
+    });
+    await page.route(/\.woff2$/, async (route) => {
+      await fontsHeld;
+      await route.continue();
+    });
+    const layout = () =>
+      page.locator(".detail-column").evaluate((column) => ({
+        measure: column.getBoundingClientRect().width,
+        meta: column.querySelector(".meta")!.getBoundingClientRect().height,
+        prose: column.querySelector(".prose")!.getBoundingClientRect().top,
+      }));
+    try {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      const fallback = await layout();
+      loadFonts();
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(
+          () =>
+            [...document.fonts].filter(({ status }) => status === "loaded")
+              .length,
+        ),
+      ).toBeGreaterThan(1);
+      expect(await layout()).toEqual(fallback);
+    } finally {
+      loadFonts();
+    }
+  });
+}
+
 test("review Home shows the first three projects and the sitemap omits draft details", async ({
   page,
   request,
