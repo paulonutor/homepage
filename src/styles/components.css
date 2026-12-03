@@ -316,7 +316,7 @@
 
 /* ---- Lists and cards ---- */
 .entries {
-  list-style: none;
+  list-style-type: "";
   padding: 0;
 }
 .entry {

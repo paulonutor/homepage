@@ -181,7 +181,10 @@ test("code and table scroll independently at 320px and retain keyboard access", 
     ).violations,
   ).toEqual([]);
   await expect(tableRegion.getByRole("table")).toBeVisible();
-  for (const scrollbox of [tableRegion, page.locator(".prose pre")]) {
+  for (const scrollbox of [
+    tableRegion,
+    page.getByRole("region", { name: "Code example" }),
+  ]) {
     await expect(scrollbox).toHaveAttribute("tabindex", "0");
     expect(
       await scrollbox.evaluate(

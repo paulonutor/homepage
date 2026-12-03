@@ -35,6 +35,16 @@ export default defineConfig({
       features: { rawHtml: true },
       hastPlugins: [wrapTables],
     }),
+    shikiConfig: {
+      transformers: [
+        {
+          pre(node) {
+            node.properties.role = "region";
+            node.properties["aria-label"] = "Code example";
+          },
+        },
+      ],
+    },
   },
   integrations: [
     {
