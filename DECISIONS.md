@@ -382,7 +382,8 @@ headers and a CV PDF script up to the deployment gate. See the
   images above the 200 × 70 px rule, and every commit records the owner's
   personal email. The [audit](docs/public-repo-audit.md) proposes one
   reviewed `git filter-repo` step; no history has been rewritten.
-- **Open:** Vercel project, production domain and the `SITE_URL` origin.
+- **Open:** Vercel project and production domain. The site origin follows
+  the production domain (see the next entry).
 - **Open:** whether previews show drafts, and Deployment Protection.
 - **Open:** contact mechanism and share image.
 - **Open:** the headers in `vercel.json` (hash-based CSP, 30-day font
@@ -398,3 +399,19 @@ headers and a CV PDF script up to the deployment gate. See the
   Ubuntu runner.
 - **Open, unchanged:** the M6 performance budgets and the WCAG 2.2.2
   policy (see the M6 entry above).
+
+## Site origin from Vercel (2026-12-04, owner request)
+
+- The owner asked for Vercel to supply the site URL, because a manual
+  `SITE_URL` is awkward for branch previews and its absence failed the
+  production build.
+- The origin resolves from `SITE_URL` when set (validated as an HTTP(S)
+  origin without a path), else on Vercel from
+  `https://${VERCEL_PROJECT_PRODUCTION_URL}`, else the `example.com`
+  placeholder. A Vercel production build that ends up with the placeholder
+  fails and names both fixes. CI outside Vercel is unchanged.
+- Previews use the production domain too, not `VERCEL_URL` or
+  `VERCEL_BRANCH_URL`. Published pages carry no `noindex` of their own, so
+  a preview canonical pointing at production is the safe default; the
+  accepted cost is that a preview's absolute URLs (RSS, sitemap, `og:url`,
+  share image) lead to production.

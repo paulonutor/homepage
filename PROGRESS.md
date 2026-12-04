@@ -1,5 +1,15 @@
 # Progress
 
+- **Site origin from Vercel (2026-12-04, owner request).** The
+  `site-url-vercel` branch from `main` fixes the failing Vercel production
+  build, which required a manual `SITE_URL`. The origin now comes from
+  `SITE_URL`, else from Vercel's `VERCEL_PROJECT_PRODUCTION_URL` on
+  production and preview builds, else the placeholder
+  ([`site-url.mjs`](src/lib/site-url.mjs), [README](README.md#preview-and-production)).
+  A Vercel production build without any origin still fails, now naming
+  both fixes. Unit tests cover the resolution order and invalid values;
+  fixture builds check canonical, `og:url`, RSS and sitemap URLs for
+  production and preview. Not verified: a real Vercel build.
 - **Phase 7 preparation (2026-12-04, not approved).** The `phase-7-prep`
   branch from `main` prepares deployment up to the approval gate. Nothing
   is pushed, connected or deployed, and no remote exists.
@@ -53,8 +63,10 @@ None is approved. See [DECISIONS.md](DECISIONS.md#phase-7-preparation-open-decis
 - [ ] Set the commit email for this repository to a GitHub no-reply address.
 - [ ] Create the Vercel project and connect the repository; choose the
       production domain.
-- [ ] Set `SITE_URL` to the production origin in Vercel (Production and
-      Preview) and as the GitHub repository variable.
+- [ ] Check that the first Vercel production build picked up the intended
+      production domain (Vercel supplies it; set `SITE_URL` only to
+      override it), and set the GitHub repository variable `SITE_URL` for
+      the CI build.
 - [ ] Decide whether previews show drafts (`INCLUDE_DRAFTS=1` for Preview)
       and turn on Vercel Deployment Protection if they do.
 - [ ] Choose the contact mechanism. No email or phone number may be

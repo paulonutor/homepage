@@ -23,8 +23,16 @@ export async function withBuildFixture(
     ASTRO_TELEMETRY_DISABLED: "1",
   };
   delete env.INCLUDE_DRAFTS;
-  delete env.VERCEL_ENV;
-  delete env.SITE_URL;
+  for (const name of [
+    "SITE_URL",
+    "VERCEL",
+    "VERCEL_ENV",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+    "VERCEL_URL",
+    "VERCEL_BRANCH_URL",
+  ]) {
+    delete env[name];
+  }
 
   try {
     await mkdir(project);

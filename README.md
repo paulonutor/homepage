@@ -136,10 +136,19 @@ stays fixed, and `dcterms:modified` carries `updatedAt` when supplied. The feed'
 time when the feed is empty. Draft review pages carry `noindex` and stay out of
 the sitemap.
 
-Set `SITE_URL` to the public HTTP(S) origin in the deployment environment.
-Canonicals, social URLs, RSS and the sitemap share that origin. Local builds
-default to `https://example.com`. A Vercel production build fails while the
-placeholder is configured.
+Canonicals, social URLs, RSS and the sitemap share one origin, which
+[`src/lib/site-url.mjs`](src/lib/site-url.mjs) resolves in this order:
+
+1. `SITE_URL`, an HTTP(S) origin without a path, when it is set.
+2. On Vercel (`VERCEL=1`), `https://` plus `VERCEL_PROJECT_PRODUCTION_URL`,
+   the project's stable production domain. Vercel sets it to the custom
+   domain once one is assigned, else to the project's `vercel.app` domain.
+   Production and preview builds both use it.
+3. The placeholder `https://example.com` (local builds and tests).
+
+A Vercel production build fails when it would use the placeholder, with a
+message naming both fixes: set `SITE_URL`, or turn on “Automatically expose
+System Environment Variables” in the Vercel project settings.
 
 ## Continuous integration
 
@@ -190,19 +199,31 @@ which builds both variants and rewrites the hashes, and commit
 
 ### Preview and production
 
-| Setting     | Production (`VERCEL_ENV=production`)         | Preview (`VERCEL_ENV=preview`)                          |
-| ----------- | -------------------------------------------- | ------------------------------------------------------- |
-| Drafts      | Never, even with `INCLUDE_DRAFTS=1`          | Only when `INCLUDE_DRAFTS=1` is set for Preview         |
-| `SITE_URL`  | Required; the build fails on the placeholder | Optional; canonicals use it, else `https://example.com` |
-| Draft pages | Not built                                    | `noindex`, left out of the sitemap                      |
-| Headers     | `vercel.json`                                | `vercel.json`                                           |
+| Setting     | Production (`VERCEL_ENV=production`)                    | Preview (`VERCEL_ENV=preview`)                                     |
+| ----------- | ------------------------------------------------------- | ------------------------------------------------------------------ |
+| Drafts      | Never, even with `INCLUDE_DRAFTS=1`                     | Only when `INCLUDE_DRAFTS=1` is set for Preview                    |
+| Origin      | `SITE_URL`, else the production domain; fails otherwise | `SITE_URL`, else the production domain, else `https://example.com` |
+| Draft pages | Not built                                               | `noindex`, left out of the sitemap                                 |
+| Headers     | `vercel.json`                                           | `vercel.json`                                                      |
 
-Set `SITE_URL` to the production origin for both environments, so preview
-canonicals point at the public site. Preview URLs are reachable by anyone
-with the link unless Vercel Deployment Protection is on, so turn it on
-before enabling drafts on previews. Vercel normally sends
-`X-Robots-Tag: noindex` on preview deployments; confirm it on the first
-preview.
+No environment variable is needed while Vercel exposes its system
+variables, which is the default for new projects. Set `SITE_URL` only to
+override the domain Vercel reports, for example to choose between the apex
+and `www` domain; set it for Production and Preview alike.
+
+Previews deliberately use the production domain rather than `VERCEL_URL`
+or `VERCEL_BRANCH_URL`. Only draft pages carry a `noindex` tag; published
+pages on a preview rely on the `X-Robots-Tag: noindex` header Vercel
+normally sends there, which the site does not control. A preview canonical
+that names the production page keeps a reachable preview from competing
+with it. The cost is that a preview's canonical, `og:url`, RSS and sitemap
+links (and a future share image URL) lead to production, so a changed share
+image shows only after it reaches production. Navigation inside a preview
+uses relative links and stays on the preview.
+
+Preview URLs are reachable by anyone with the link unless Vercel Deployment
+Protection is on, so turn it on before enabling drafts on previews. Confirm
+the `X-Robots-Tag: noindex` header on the first preview.
 
 Before the first production deployment, work through the
 [pre-publication checklist](PROGRESS.md#pre-publication-checklist) and the

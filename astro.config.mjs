@@ -5,14 +5,9 @@ import { defineConfig } from "astro/config";
 import { heroMotionConfig } from "./src/lib/hero-motion.mjs";
 import { wrapTables } from "./src/lib/markdown-tables.mjs";
 import { isNoIndexPage } from "./src/lib/robots.mjs";
+import { assertPublicSite, resolveSiteUrl } from "./src/lib/site-url.mjs";
 
-const site = new URL(process.env.SITE_URL || "https://example.com");
-if (
-  !["http:", "https:"].includes(site.protocol) ||
-  site.href !== `${site.origin}/`
-) {
-  throw new Error("SITE_URL must be an HTTP or HTTPS origin without a path.");
-}
+const site = resolveSiteUrl();
 
 let outputDirectory;
 const publicSitemap = sitemap({
@@ -61,15 +56,7 @@ export default defineConfig({
       name: "site-environment",
       hooks: {
         "astro:config:setup": ({ command, injectRoute, updateConfig }) => {
-          if (
-            command === "build" &&
-            process.env.VERCEL_ENV === "production" &&
-            site.hostname === "example.com"
-          ) {
-            throw new Error(
-              "Set SITE_URL to the public origin before building for Vercel production.",
-            );
-          }
+          if (command === "build") assertPublicSite(site);
           updateConfig({
             vite: {
               define: {

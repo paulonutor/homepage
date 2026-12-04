@@ -47,7 +47,8 @@ node scripts/cv-pdf.mjs --path /about/ --out dist/about.pdf   # any built page
 - The output goes to `dist/`, which is git-ignored and rebuilt by every
   deployment, so a local PDF never ships by accident.
 - Internal links in the PDF point at the build's canonical origin
-  (`SITE_URL`), not at the temporary local server the script uses.
+  (`SITE_URL`, or Vercel's production domain), not at the temporary local
+  server the script uses.
 - Chromium writes the page title as the PDF title and records no author
   email. The file carries the generation date in its metadata.
 
@@ -79,7 +80,7 @@ build (`--path /about/`):
   `/Lang en`, an outline and one tagged H1.
 - No email address, phone number, `mailto:` or `tel:` link in the
   extracted text or link annotations (checked with pypdf in a scratch
-  environment). Internal links use the build's `SITE_URL`.
+  environment). Internal links use the build's canonical origin.
 - Metadata: title, Chromium creator and producer, and creation dates only.
 - With a phone number and a `mailto:` link injected into the page, the
   script refused to write the PDF.
