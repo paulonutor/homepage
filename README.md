@@ -16,9 +16,18 @@ npm run dev
 - `npm run check` checks Astro and TypeScript.
 - `npm run format` applies Prettier. `npm run format:check` checks formatting.
 - `npm run build` generates `dist/`. `npm run preview` serves that build locally.
-- `npx playwright install chromium` installs the browser for first-time testing.
-  `npm test` builds the draft review site, runs Chromium and axe against Astro
-  preview, and verifies publishing in isolated production builds.
+- `npx playwright install chromium webkit` installs the browsers for
+  first-time testing. `npm test` builds the draft review site, runs Chromium,
+  WebKit touch checks and axe against Astro preview, and verifies publishing
+  in isolated production builds. Run it serially (`npm test -- --workers=1`)
+  when timing-sensitive hero tests compete for CPU.
+- `npm run test:headers` runs the same suite against `dist/` served with the
+  [Vercel headers](#deployment), and prints any CSP violation reports.
+  `npm run serve:dist` serves a build that way for manual checks.
+- `npm run csp:check` and `npm run csp:update` keep the CSP script hashes in
+  step with the build (see [Deployment](#deployment)).
+- `npm run cv:pdf` prints a built `/cv/` page to `dist/cv.pdf`. It is opt-in;
+  see the [CV PDF proposal](docs/cv-pdf.md).
 
 ## Hero effects
 
@@ -85,7 +94,7 @@ frontmatter and write the introduction in the Markdown body.
   languages, roles and education. Keep the roles newest first. Dates use
   `YYYY-MM`, with `null` for a current role's end date. Add a `now` note
   and `elsewhere` links with a `label` and `url`. There is no public CV
-  route or PDF yet.
+  route yet. The [CV PDF proposal](docs/cv-pdf.md) awaits approval.
 - Work accepts `services` with a `title` and `description`, plus `process`,
   `fit` (`good` and `poor`), `firstConversation` and `availability`.
   Add a `contact` link with a `label` and `url` when there is an approved
@@ -131,3 +140,70 @@ Set `SITE_URL` to the public HTTP(S) origin in the deployment environment.
 Canonicals, social URLs, RSS and the sitemap share that origin. Local builds
 default to `https://example.com`. A Vercel production build fails while the
 placeholder is configured.
+
+## Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes to
+`main`, on every pull request and on demand, on a macOS runner. It uses
+the Node version in
+`.nvmrc` and `npm ci`, then runs the format check, Astro check, a
+production-like build (`NODE_ENV=production` with `SITE_URL` set), the CSP
+hash check, and the serial Playwright and axe suite in Chromium and WebKit.
+Playwright browsers are cached by Playwright version. When a run fails, the
+HTML report and test results are uploaded as the `playwright-report`
+artifact for 14 days.
+
+The runner is macOS because the font-swap and layout-shift tests depend on
+the local Arial and Courier New faces that `fonts.css` uses as metric-matched
+fallbacks. Linux has neither, so those tests fail there (also on `main`).
+macOS runners are free for public repositories and cost more minutes for
+private ones.
+
+The production build uses the repository variable `SITE_URL` and falls back
+to `https://example.org`. Set the variable once the public origin exists.
+Actions are pinned to commit SHAs; the comments name the release tags.
+
+## Deployment
+
+The site is static, so any static host can serve `dist/`. The prepared
+target is Vercel with its Git integration; nothing is connected yet.
+[`vercel.json`](vercel.json) selects the Astro preset, `npm run build` and
+`dist/`, keeps trailing-slash URLs, and sets these headers:
+
+- A Content-Security-Policy with `script-src 'self'` plus the SHA-256 hash of
+  each inline script (theme, title fit, hero head gate and Home's meter, in
+  both the production and review variants). Styles allow `'unsafe-inline'`
+  for the hero's style attributes, images allow `data:` for the dot mask,
+  and framing, plugins, `<base>` and forms are blocked.
+- `X-Content-Type-Options: nosniff`, `Referrer-Policy:
+strict-origin-when-cross-origin`, a Permissions-Policy that turns off
+  camera, microphone, geolocation, payment, USB and Topics, and
+  `X-Frame-Options: DENY`.
+- `Cache-Control`: one year and `immutable` for the hashed `/_astro/`
+  files, 30 days for `/fonts/` (rename a font file when replacing it),
+  and revalidation for HTML, feeds, sitemaps and hero PNGs.
+
+When an inline script changes, `npm run csp:check` fails in CI and
+`tests/csp.spec.ts` reports the blocked script. Run `npm run csp:update`,
+which builds both variants and rewrites the hashes, and commit
+`vercel.json`.
+
+### Preview and production
+
+| Setting     | Production (`VERCEL_ENV=production`)         | Preview (`VERCEL_ENV=preview`)                          |
+| ----------- | -------------------------------------------- | ------------------------------------------------------- |
+| Drafts      | Never, even with `INCLUDE_DRAFTS=1`          | Only when `INCLUDE_DRAFTS=1` is set for Preview         |
+| `SITE_URL`  | Required; the build fails on the placeholder | Optional; canonicals use it, else `https://example.com` |
+| Draft pages | Not built                                    | `noindex`, left out of the sitemap                      |
+| Headers     | `vercel.json`                                | `vercel.json`                                           |
+
+Set `SITE_URL` to the production origin for both environments, so preview
+canonicals point at the public site. Preview URLs are reachable by anyone
+with the link unless Vercel Deployment Protection is on, so turn it on
+before enabling drafts on previews. Vercel normally sends
+`X-Robots-Tag: noindex` on preview deployments; confirm it on the first
+preview.
+
+Before the first production deployment, work through the
+[pre-publication checklist](PROGRESS.md#pre-publication-checklist) and the
+[public repository audit](docs/public-repo-audit.md).

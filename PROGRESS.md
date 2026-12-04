@@ -1,5 +1,88 @@
 # Progress
 
+- **Phase 7 preparation (2026-12-04, not approved).** The `phase-7-prep`
+  branch from `main` prepares deployment up to the approval gate. Nothing
+  is pushed, connected or deployed, and no remote exists.
+  - Cleanups: the six unused `/hero/*.css` files and their route are gone,
+    `.lead` and Writing excerpts keep their width when fonts swap (new
+    regression test), and DESIGN.md describes the shipped hero without a
+    playback control. Left as is: Record shelf's Markdown figure still
+    downloads both theme images (a raw-HTML content change in a draft), and
+    about 590 hero PNGs in `public/hero/` serve only the dev comparison.
+  - GitHub Actions CI ([`ci.yml`](.github/workflows/ci.yml)) on a macOS
+    runner: format, Astro check, a production build with `SITE_URL`, the
+    CSP hash check, and the serial Playwright and axe suite in Chromium and
+    WebKit, with cached browsers and the report uploaded on failure.
+  - Finding: the metric-matched fallback fonts use `local("Arial")` and
+    `local("Courier New")`, which Linux lacks (Android likely too). In a
+    Linux container, Home's delayed-font CLS was 0.021–0.044 and project
+    metadata rows rewrapped on font swap. Seven font tests and one zoom test
+    fail there on `main` as well, so CI runs on macOS. Adding the
+    metric-compatible Liberation faces is a possible follow-up.
+  - Vercel ([`vercel.json`](vercel.json)): hash-based CSP, `nosniff`,
+    referrer and permissions policies, frame denial, immutable `/_astro/`
+    caching and revalidated HTML. The suite passes with those headers, and
+    a CSP test runs in every `npm test`. See [Deployment](README.md#deployment).
+  - CV PDF: [proposal](docs/cv-pdf.md) and an opt-in `npm run cv:pdf`
+    script. The `/cv` page itself does not exist yet.
+  - [Public repository audit](docs/public-repo-audit.md): no phone numbers,
+    secrets, local paths or dev domains; the owner's personal email is in
+    commit metadata, and 41 MB of oversized images are in `main`.
+  - Verified locally on macOS: format, Astro check, the default, draft and
+    production-CI (`SITE_URL`) builds with the CSP check on each, and all
+    159 serial Playwright tests, including 10 new CSP tests and a font-swap
+    test. The same suite passes against `dist/` served with the
+    `vercel.json` headers with no CSP reports, and the M6 axe audit finds 0
+    violations on all routes of both builds under those headers.
+  - Not verified: a real GitHub Actions run (the workflow steps were
+    replayed in a local Linux container; the macOS runner is untested),
+    hosted Vercel headers and compression, and PDF/UA.
+    See the checklist below for what the owner still decides.
+
+## Pre-publication checklist
+
+Open owner items before the repository is public and production deploys.
+None is approved. See [DECISIONS.md](DECISIONS.md#phase-7-preparation-open-decisions-2026-12-04).
+
+- [ ] Create the GitHub repository and choose its visibility; then add the
+      remote. Push only after the history cleanup below.
+- [ ] History cleanup (separate reviewed step, before the first push):
+      remove oversized screenshots, wireframe sheets and lab media, and map
+      the personal commit email to a no-reply address. See the
+      [audit](docs/public-repo-audit.md#proposed-separate-step-needs-owner-approval).
+- [ ] Set the commit email for this repository to a GitHub no-reply address.
+- [ ] Create the Vercel project and connect the repository; choose the
+      production domain.
+- [ ] Set `SITE_URL` to the production origin in Vercel (Production and
+      Preview) and as the GitHub repository variable.
+- [ ] Decide whether previews show drafts (`INCLUDE_DRAFTS=1` for Preview)
+      and turn on Vercel Deployment Protection if they do.
+- [ ] Choose the contact mechanism. No email or phone number may be
+      committed.
+- [ ] Supply a share image, or confirm the summary cards without one.
+- [ ] Approve or change the M6 performance budgets
+      ([report](docs/a11y-perf-report.md#proposed-budgets-proposed-not-approved)).
+- [ ] Decide the WCAG 2.2.2 (Pause, Stop, Hide) policy for the unlimited
+      hero effects.
+- [ ] Confirm the AI-generated artwork provenance and permission for public
+      use ([hero notes](public/hero/README.md)).
+- [ ] Review the About portrait's likeness and approve it for publication.
+- [ ] Confirm the font licence review ([font licences](public/fonts/LICENSES.md)).
+- [ ] Record the licence for the stock photos and clips in `lab/`, or
+      remove them in the history cleanup.
+- [ ] Choose a licence for the repository's code and content, or state
+      that all rights are reserved.
+- [ ] Decide whether `public/hero/README.md` should ship on the site and
+      whether the unused hero PNG grids stay in `public/hero/`.
+- [ ] Approve the CV PDF approach and the `/cv` page ([proposal](docs/cv-pdf.md)).
+- [ ] Approve the headers in `vercel.json`, including the 30-day font cache.
+- [ ] Decide whether to fix the Linux and Android fallback fonts, which
+      would let CI move from macOS to Ubuntu.
+- [ ] Keep `AGENTS.md` and `PROJECT_BRIEF.md` untracked (or ignore them).
+- [ ] Review a Vercel preview: headers, compression, trailing-slash
+      redirects, 404, `noindex` on previews, and the Lighthouse or field
+      metrics not measured so far.
+
 - **M6 re-run on `main` (2026-12-04, not approved).** The `m6-audit-main`
   branch from `main` audits the shipped Extend heroes. Axe found zero
   violations on every route of both builds in both themes at 375 and

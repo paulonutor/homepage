@@ -369,3 +369,32 @@ Nothing here is approved. See the [audit report](docs/a11y-perf-report.md).
   no control remain as the owner chose on 2026-12-03. The report lists the
   options: stop the meter and slips after 5 s, add a site-wide motion
   toggle, or restore a pause control.
+
+## Phase 7 preparation: open decisions (2026-12-04)
+
+Nothing here is approved. The `phase-7-prep` branch prepares CI, Vercel
+headers and a CV PDF script up to the deployment gate. See the
+[pre-publication checklist](PROGRESS.md#pre-publication-checklist).
+
+- **Open:** GitHub repository, its visibility and the remote. No remote
+  exists and nothing has been pushed.
+- **Open:** history cleanup before the first push. `main` carries 41 MB of
+  images above the 200 × 70 px rule, and every commit records the owner's
+  personal email. The [audit](docs/public-repo-audit.md) proposes one
+  reviewed `git filter-repo` step; no history has been rewritten.
+- **Open:** Vercel project, production domain and the `SITE_URL` origin.
+- **Open:** whether previews show drafts, and Deployment Protection.
+- **Open:** contact mechanism and share image.
+- **Open:** the headers in `vercel.json` (hash-based CSP, 30-day font
+  cache, no HSTS of our own).
+- **Open:** CV PDF approach. The [proposal](docs/cv-pdf.md) recommends a
+  reviewed, committed PDF printed by Playwright, with a CI artifact as a
+  check. The `/cv` page is not built.
+- **Open:** artwork provenance, the About portrait likeness review, stock
+  media licences in `lab/`, and a licence for the repository.
+- **Open:** CI runs on a macOS runner because the font tests need Arial
+  and Courier New. Fixing the fallback faces for Linux and Android
+  (for example with the metric-compatible Liberation fonts) would allow an
+  Ubuntu runner.
+- **Open, unchanged:** the M6 performance budgets and the WCAG 2.2.2
+  policy (see the M6 entry above).

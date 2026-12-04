@@ -20,8 +20,8 @@ node lab/prep/prep-site-heroes.mjs
 
 The [hero collection](../../src/content/heroes/stills.json) maps the named
 stills to their accessible text. Astro validates the PNG dimensions when it
-loads the collection and generates the fixed-grid stylesheets. Builds use
-the checked-in PNGs alone.
+loads the collection. The development comparison generates fixed-grid
+stylesheets from them. Builds use the checked-in PNGs alone.
 
 ## About portrait
 
