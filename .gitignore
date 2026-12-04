@@ -11,3 +11,9 @@ test-results/
 .vercel/
 .env
 .env*.local
+
+# Local design explorations and lab files, kept out of the public repo
+lab/
+prototypes/
+wireframes/**/*.png
+docs/screenshots/
